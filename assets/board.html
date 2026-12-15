@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src file: 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none'">
+<title>Codex Swarm</title>
+<style>
+:root{font:14px/1.5 'Segoe UI',system-ui,sans-serif;--green:#00694e;--line:#dee6e3;--soft:#eef5f3;accent-color:var(--green);color:#142e30;background:#f2f6f4}
+*{box-sizing:border-box;min-width:0}body,h1,h2,ol,ul,p{margin:0;padding:0}
+body{height:100dvh;display:flex;flex-direction:column}header,.row,.meta,.buttons,button{display:flex;align-items:center;gap:9px}
+header{background:#142e30;color:white;padding:13px 2vw;gap:16px;font-size:16px}header strong{color:#91f5c8;white-space:nowrap}h1{font:inherit;flex:1;border-left:1px solid #567275;padding-left:14px;max-height:4.5em;overflow:auto}#status{font-size:13px;font-weight:bold}
+main{display:grid;grid-template-columns:minmax(228px,22fr) minmax(360px,50fr) minmax(290px,28fr);gap:14px;padding:16px 2vw;flex:1;min-height:0}
+section{display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:0}
+.row{padding:13px 15px;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap}h2{font-size:16px;font-weight:650}
+small,.meta,summary,label,output{font-size:12px;color:#526767}label,button,summary,input[type=range],select{cursor:pointer}input,button,select{color:inherit;background:white;border:1px solid #cbd9d5;border-radius:7px;padding:7px 9px;font:13px 'Segoe UI',sans-serif}
+button{justify-content:center}button:hover:not(:disabled),button[aria-pressed=true]{color:var(--green);background:#e2f6eb;border-color:#8cc3aa}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #3188df;outline-offset:-2px}
+input[type=checkbox]{vertical-align:middle}#query{flex:1 1 130px}select{flex:1 1 105px;max-width:100%}
+ul,ol,.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#bdcbc5 transparent;list-style:none;overflow-anchor:none}li{padding:13px 15px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}li:last-child{border:0}
+#roster button{justify-content:flex-start;border-color:transparent;width:100%;text-align:left;margin:-5px 0 4px -6px;padding:5px}#roster b{display:block;font-size:14px}details{margin-top:5px;font-size:13px}
+.avatar{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:10px;font-size:12px;font-weight:bold}
+.state{font-weight:600;font-size:12px;color:#526767}.state:before{content:'●';margin-right:6px}[data-state=working],[data-state=done]{color:var(--green)}[data-state=blocked],[data-state=changes]{color:#ac3b16}[data-state=review]{color:#5842a7}[data-state=waiting]{color:#865405}
+#feed{flex:1}#feed li{display:flex;gap:11px;padding:16px}.entry{flex:1}.meta{flex-wrap:wrap;gap:4px 8px;margin-bottom:4px}.meta b{font-size:14px}.target{color:var(--green)}time,output{font:12px Consolas,monospace}time{margin-left:auto}.kind{background:var(--soft);border-radius:4px;padding:2px 5px}p{white-space:pre-wrap}.current{background:#f0faf6}
+footer.row{border:0;border-top:1px solid var(--line);padding:8px 15px}#jump{padding:3px 7px}[hidden]{display:none!important}
+#player{padding:13px 15px;border-bottom:1px solid var(--line);background:#fafcfb}.buttons{gap:6px;justify-content:space-between;flex-wrap:wrap}#mode{font-size:13px;font-weight:600;color:var(--green)}#range{width:100%;padding:0;margin:10px 0}#play{flex:1;background:var(--green);color:white;border-color:var(--green)}
+svg{width:100%;max-height:275px;background:radial-gradient(#dae6e0 .75px,transparent .8px) center/14px 14px}svg text{font-size:12px;font-weight:600;paint-order:stroke;stroke:white;stroke-width:4px}
+#edges li{display:flex;align-items:center;gap:6px;padding:8px 14px;font-size:13px}#edges b{margin-left:auto;color:var(--green);padding:2px 8px;border-radius:6px;background:var(--soft)}.empty{color:#526767;font-size:13px;justify-content:center}#notice{background:#fff2c9;padding:6px 2vw}
+@media(max-width:980px){main{grid-template-columns:1fr minmax(280px,36%);grid-template-rows:3fr 2fr;padding:10px;gap:10px}#activity{grid-area:1/1/3/2}#network{grid-area:1/2}}
+@media(max-width:700px),(max-height:490px){body{height:auto}header{flex-wrap:wrap;justify-content:space-between;padding:12px;gap:8px}h1{order:3;flex-basis:100%;border:0;padding:0}main{display:flex;flex-direction:column}#activity{order:-2;height:max(430px,68dvh)}#network{order:-1;max-height:570px}#people{max-height:480px}#query{flex-basis:100%}.row{padding:10px 12px}#feed li{gap:8px;padding:12px}}
+:root{--ink:#142e30;--muted:#526767;--paper:#fafcfb;--accent:#00825f;--stamp:Consolas,'Courier New',monospace}
+header,.row,#player{flex:none}h1,button{overflow-wrap:anywhere}
+.tabs{display:flex;gap:3px;background:var(--soft);border-radius:9px;padding:3px}
+.tabs button{font-weight:600;padding:5px 10px;background:transparent;border:1px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--green);border-color:var(--line);background:white;box-shadow:0 1px 3px #143e3020}
+#scope{flex:1 1 100%;display:flex;gap:8px;justify-content:space-between;align-items:center}
+#scope span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--green)}
+#reset,#scope button,.taskLink{font-size:12px;padding:4px 8px;flex:none}
+#taskList{flex:1;scroll-padding:8px}
+#taskList li{border-left:3px solid transparent;padding:15px 17px}
+#taskList li.current{border-left-color:var(--accent)}
+.taskHead,.deps,.assignment{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.taskHead h3{font:600 16px/1.35 'Segoe UI',sans-serif;margin:0;flex:1 1 130px;letter-spacing:-.2px}
+.taskId{font:600 13px/1.4 var(--stamp);color:var(--green);background:var(--soft);border-radius:5px;padding:3px 6px}
+.assignment,.deps{margin:8px 0;font-size:12px;color:var(--muted)}
+.assignment b{font-weight:600}.assignment button{margin-left:auto;color:var(--green)}
+.deps button{display:inline;padding:3px 7px;font:600 12px/1.4 var(--stamp)}
+.deps button[data-state=done]{background:var(--soft)}
+.result{margin:10px 0 0;padding:10px 12px;background:var(--paper);border-left:2px solid var(--line);font-size:13px}
+.result b{font-size:12px;display:block;margin-bottom:3px}
+.result[data-state=done]{border-left-color:var(--green);background:var(--soft)}
+.result p{color:var(--ink)}.result p,.taskBrief{max-height:18rem;overflow:auto;scrollbar-width:thin}
+.taskBrief{font-size:13px}.taskLink:hover,.deps button:hover{text-decoration:underline}
+#feed button.taskId{border:0;padding:1px 6px}.tabs button:focus-visible,#feed button:focus-visible{outline-offset:0}
+@media(max-width:700px),(max-height:490px){#activity{height:max(460px,70dvh)}#taskList li{padding:12px}#taskList button,.tabs button{min-height:33px}.assignment{gap:6px}#network{max-height:510px}#player{padding:10px 12px}#range{margin:7px 0}.taskHead h3{font-size:15px}}
+@media(max-height:620px) and (min-width:701px) and (min-height:491px){body{height:auto}main{min-height:560px}#activity{height:560px}#people,#network{max-height:560px}}
+</style></head><body>
+<header><strong>◈ &nbsp;Codex Swarm</strong><h1 id="title">Đang tải phiên làm việc…</h1><span id="status" role="status"></span></header>
+<div id="notice" role="alert" hidden>Không đọc được data.js trong cùng thư mục. Bảng sẽ tự thử lại sau 2 giây.</div>
+<main>
+<section id="people"><div class="row"><h2>Thành viên</h2><small id="progress"></small></div><ul id="roster"></ul></section>
+<section id="activity">
+<div class="row"><h2 id="legacyHeading">Nhật ký hoạt động</h2>
+<div id="views" class="tabs" role="group" aria-label="Nội dung phiên" hidden>
+<button id="tasksView" aria-pressed="false" aria-controls="taskList">Công việc</button>
+<button id="feedView" aria-pressed="true" aria-controls="feed">Nhật ký</button></div>
+<label id="followLabel"><input type="checkbox" id="follow" checked> Theo dõi tin mới</label><small id="taskProgress" hidden></small></div>
+<div class="row" role="search">
+<input type="search" id="query" placeholder="Tìm trong nhật ký…" aria-label="Tìm kiếm">
+<select id="member" aria-label="Lọc thành viên"><option value="">Mọi thành viên</option></select>
+<select id="kind" aria-label="Loại hoạt động"><option value="">Mọi hoạt động</option></select>
+<select id="taskState" aria-label="Trạng thái công việc" hidden><option value="">Mọi trạng thái</option></select>
+<div id="scope" hidden><span id="scopeTitle"></span><button id="clearTask">Bỏ chọn ×</button></div></div>
+<ol id="taskList" tabindex="0" aria-label="Công việc tại mốc đang xem" hidden></ol>
+<ol id="feed" tabindex="0" aria-label="Nhật ký theo thời gian"></ol>
+<footer class="row"><small id="count" role="status"></small><button id="reset" hidden>Xóa bộ lọc</button><button id="jump" hidden>Đến tin mới nhất ↓</button></footer></section>
+<section id="network"><div class="row"><h2>Sơ đồ trao đổi</h2><small id="mentions"></small></div>
+<div id="player"><div class="buttons"><span id="mode"></span><output id="position" for="range"></output></div>
+<input type="range" id="range" aria-label="Mốc phát lại nhật ký" min="0" max="0" value="0">
+<div class="buttons"><button id="back" aria-label="Lùi một bước">←</button><button id="play">Phát lại</button><button id="next" aria-label="Tiến một bước">→</button><button id="latest">Mới nhất</button></div></div>
+<div class="scroll" tabindex="0" aria-label="Lượt nhắc từ người gửi đến người nhận"><svg id="graph" viewBox="0 0 300 242" aria-hidden="true"></svg><ul id="edges"></ul></div></section>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const roles={coordinator:['Điều phối','#00694e','#dbf6e9'],worker:['Thực hiện','#2656aa','#e6efff'],verifier:['Kiểm tra','#6144ab','#f0eaff'],monitor:['Giám sát','#925004','#fff0d8']};
+const states={queued:'Đang xếp hàng',working:'Đang làm',waiting:'Đang chờ',review:'Đang kiểm tra',changes:'Cần chỉnh sửa',done:'Hoàn tất',blocked:'Gặp trở ngại',stopped:'Đã dừng',active:'Đang chạy'};
+const kinds={start:'Bắt đầu',brief:'Giao việc',message:'Tin nhắn',state:'Trạng thái',task:'Công việc',finish:'Kết thúc'};
+const taskLabels={queued:'Sẵn sàng',waiting:'Chờ phụ thuộc',working:'Đang làm',review:'Chờ duyệt',changes:'Cần sửa',blocked:'Bị chặn',done:'Đã xong'};
+const actions={add:'Thêm việc',assign:'Giao việc',claim:'Nhận việc',depend:'Cập nhật phụ thuộc',submit:'Bàn giao',accept:'Đã duyệt',changes:'Yêu cầu sửa',block:'Bị chặn',release:'Trả việc',reopen:'Mở lại',invalidate:'Cần làm lại'};
+const clock=new Intl.DateTimeFormat('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+let data={members:[],posts:[]},snapshot='',cursor=null,timer=null,received=false;
+let view='feed',selectedTask='',taskMap=new Map(),boardStatus='';
+const end=()=>data.posts.length, at=()=>cursor??end();
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+function el(tag,value,cls){
+  const node=document.createElement(tag);
+  if(value!=null) node.textContent=value;
+  if(cls) node.className=cls;
+  return node;
+}
+function role(name){
+  const r=data.members.find(m=>m.name===name)?.role;
+  return Object.hasOwn(roles,r)?roles[r]:['Thành viên','#425555','#edf2ef'];
+}
+function avatar(name){
+  const node=el('span',Array.from(name).slice(0,2).join('').toUpperCase(),'avatar');
+  node.style.color=role(name)[1];node.style.background=role(name)[2];node.setAttribute('aria-hidden','true');return node;
+}
+function roster(){
+  const list=$('roster'),member=$('member'),selected=member.value,scroll=list.scrollTop;
+  const open=new Set([...list.querySelectorAll('details[open]')].map(d=>d.parentElement.firstChild.value));
+  const focus=list.contains(document.activeElement)?document.activeElement:null;
+  list.replaceChildren();member.replaceChildren(new Option('Mọi thành viên',''));
+  for(const m of data.members){
+    member.add(new Option('@'+m.name,m.name));
+    const item=el('li'),button=el('button'),info=el('span'),state=el('div',null,'state');
+    button.value=m.name;button.title='Lọc theo @'+m.name;
+    button.setAttribute('aria-pressed',String(m.name===selected));
+    button.onclick=()=>{member.value=member.value===m.name?'':m.name;filter()};
+    info.append(el('b','@'+m.name),el('small',role(m.name)[0]));button.append(avatar(m.name),info);item.append(button,state);
+    const d=el('details');d.open=open.has(m.name);d.append(el('summary','Nhiệm vụ'),el('p'));item.append(d);
+    list.append(item);
+    if(focus?.closest('li')?.firstChild.value===m.name) item.querySelector(focus.tagName)?.focus({preventScroll:true});
+  }
+  if([...member.options].some(o=>o.value===selected)) member.value=selected;
+  list.scrollTop=scroll;
+}
+function showRosterState(){
+  let status=data.status;
+  const members=new Map(data.members.map(m=>[m.name,{...m}]));
+  if(cursor!==null){
+    status='queued';
+    for(const m of members.values()){m.state='queued';if(m.role!=='coordinator')m.brief=''}
+    for(const p of data.posts.slice(0,cursor)){
+      if(p.kind==='start'){
+        status='active';
+        for(const m of members.values())m.state=m.role==='coordinator'?'working':'queued';
+      }else if(p.kind==='brief'){
+        for(const name of p.to)if(members.has(name))members.get(name).brief=p.text;
+      }else if(p.kind==='state'&&members.has(p.subject)){
+        members.get(p.subject).state=p.state;
+      }else if(p.kind==='task'){
+        for(const [name,state] of Object.entries(p.member_states||{}))if(members.has(name))members.get(name).state=state;
+      }else if(p.kind==='finish'){
+        status=p.state;
+        for(const m of members.values())if(m.role==='coordinator'||m.state!=='done')m.state=p.state;
+      }
+    }
+  }
+  let completed=0;
+  for(const item of $('roster').children){
+    const m=members.get(item.firstChild.value),state=item.querySelector('.state'),brief=item.querySelector('details');
+    state.dataset.state=m.state;state.textContent=states[m.state]||m.state;
+    brief.hidden=!m.brief;brief.querySelector('p').textContent=m.brief||'';
+    if(m.state==='done')completed++;
+  }
+  $('progress').textContent=completed+'/'+members.size+' hoàn tất';
+  boardStatus=status;
+  $('status').textContent=states[status]||status||'';
+}
+function post(p){
+  const item=el('li'),entry=el('div',null,'entry'),meta=el('div',null,'meta'),date=new Date(p.time);
+  const stamp=el('time',Number.isFinite(+date)?clock.format(date):p.time),name=el('b','@'+p.author);
+  stamp.dateTime=p.time;stamp.title=date.toLocaleString('vi-VN');name.style.color=role(p.author)[1];meta.append(name);
+  if(p.to.length) meta.append(el('span','→ '+p.to.map(n=>'@'+n).join(', '),'target'));
+  if(p.task&&taskMap.has(p.task)){
+    const id=el('button',p.task,'taskId');id.title='Xem '+p.task+' ở mốc #'+p.seq+' · '+taskMap.get(p.task).title;
+    id.setAttribute('aria-label',id.title);
+    id.onclick=()=>{seek(p.seq);selectView('tasks',p.task)};meta.append(id);
+  }
+  const action=actions[p.op]||kinds[p.kind]||p.kind;
+  const rev=['submit','changes','accept'].includes(p.op)?' · bản '+p.revision:'';
+  meta.append(el('span',action+rev,'kind'),el('span','#'+p.seq),stamp);
+  entry.append(meta,el('p',p.text));item.append(avatar(p.author),entry);
+  if(cursor!==null&&p===data.posts[cursor-1]) item.className='current';return item;
+}
+function timeline(seek){
+  const query=norm($('query').value.trim()),member=$('member').value,kind=$('kind').value;
+  const shown=data.posts.slice(0,at()).filter(p=>(!selectedTask||p.task===selectedTask)&&
+    (!member||member===p.author||member===p.subject||p.to.includes(member))&&(!kind||p.kind===kind)&&
+    (!query||norm(['#'+p.seq,'@'+p.author,...p.to.map(n=>'@'+n),p.text,kinds[p.kind],p.snapshot?.title,actions[p.op]].join(' ')).includes(query)));
+  const feed=$('feed'),top=feed.scrollTop;
+  feed.replaceChildren(...shown.map(post));
+  if(!shown.length)feed.append(el('li',at()?'Không có hoạt động khớp với bộ lọc.':end()?'Đầu phiên làm việc':'Đang chờ hoạt động đầu tiên…','empty'));
+  feed.scrollTop=seek||$('follow').checked?feed.scrollHeight:top;
+  $('count').textContent=shown.length+' / '+at()+' hoạt động'+(cursor!==null?' · Đang xem lại':'');
+  $('jump').hidden=$('follow').checked;
+}
+function taskState(task){
+  return task.state==='queued'&&task.deps.some(id=>taskMap.get(id)?.state!=='done')?'waiting':task.state;
+}
+function stateText(state){
+  return state==='queued'&&boardStatus!=='active'?'Chưa bắt đầu':taskLabels[state];
+}
+function taskRow(t){
+  const item=el('li'),head=el('div',null,'taskHead'),state=taskState(t),badge=el('span',stateText(state),'state');
+  badge.dataset.state=state;item.dataset.task=t.id;
+  if(cursor!==null&&t.id===data.posts[cursor-1]?.task)item.className='current';
+  head.append(el('span',t.id,'taskId'),el('h3',t.title),badge);
+  const assignment=el('div',null,'assignment'),log=el('button','Nhật ký →','taskLink');
+  log.setAttribute('aria-label','Xem nhật ký '+t.id);log.onclick=()=>selectView('feed',t.id);
+  assignment.append(el('b',t.owner?'@'+t.owner:'Chưa giao'),el('span',t.reviewer?'Giao duyệt · @'+t.reviewer:'Không cần duyệt'),log);
+  item.append(head,assignment);
+  if(t.brief)item.append(el('p',t.brief,'taskBrief'));
+  if(t.deps.length){
+    const deps=el('div',null,'deps');deps.append('Phụ thuộc');
+    for(const id of t.deps){
+      const dep=taskMap.get(id),link=el('button',id+(dep?.state==='done'?' ✓':''));
+      link.disabled=!dep;
+      if(dep){
+        link.dataset.state=taskState(dep);link.title=id+' · '+dep.title+' · '+stateText(link.dataset.state);
+        link.setAttribute('aria-label',link.title);link.onclick=()=>selectView('tasks',id);
+      }
+      deps.append(link);
+    }
+    item.append(deps);
+  }
+  function result(label,text,status){
+    const box=el('div',null,'result');box.dataset.state=status;
+    box.append(el('b',label),el('p',text));item.append(box);
+  }
+  if(t.evidence)result('Bản nộp '+t.revision+' · @'+t.owner,t.evidence,'submitted');
+  if(t.review){
+    const verdict=t.state==='done'?'Đã duyệt':'Yêu cầu sửa';
+    result(t.reviewed_by?verdict+' · @'+t.reviewed_by:'Phản hồi trước',t.review,t.reviewed_by?state:'previous');
+  }
+  if(t.reason&&t.reason!==t.review)result('Lý do',t.reason,state);
+  return item;
+}
+function tasks(scroll){
+  const member=$('member').value,state=$('taskState').value,query=norm($('query').value.trim());
+  const list=$('taskList'),top=list.scrollTop,rows=[...taskMap.values()];
+  const shown=rows.filter(t=>(!selectedTask||t.id===selectedTask)&&
+    (!member||member==='coordinator'||member===t.owner||member===t.reviewer||member===t.reviewed_by)&&
+    (!state||state===taskState(t))&&(!query||norm([t.id,t.title,t.brief,t.evidence,t.reason,t.review,stateText(taskState(t)),
+      ...[t.owner,t.reviewer,t.reviewed_by].filter(Boolean).map(n=>'@'+n)].join(' ')).includes(query)));
+  list.replaceChildren(...shown.map(taskRow));
+  if(!shown.length)list.append(el('li',rows.length?'Không có việc khớp với bộ lọc.':'Chưa có công việc ở mốc này.','empty'));
+  $('taskProgress').textContent=rows.filter(t=>t.state==='done').length+' / '+rows.length+' đã xong';
+  $('count').textContent=shown.length+' / '+rows.length+' công việc'+(cursor!==null?' · Đang xem lại':'');
+  list.scrollTop=top;
+  const current=list.querySelector('.current');
+  if(scroll&&current){
+    const box=list.getBoundingClientRect(),row=current.getBoundingClientRect();
+    if(row.top<box.top||row.bottom>box.bottom)list.scrollTop+=row.top-box.top;
+  }
+}
+function activity(scroll){
+  const hasTasks=!!data.tasks?.length,work=hasTasks&&view==='tasks';
+  $('legacyHeading').hidden=hasTasks;$('views').hidden=!hasTasks;
+  $('tasksView').setAttribute('aria-pressed',String(work));$('feedView').setAttribute('aria-pressed',String(!work));
+  $('taskProgress').hidden=$('taskList').hidden=$('taskState').hidden=!work;
+  $('taskState').options[1].text=stateText('queued');
+  $('followLabel').hidden=$('feed').hidden=$('kind').hidden=work;
+  $('query').placeholder=work?'Tìm trong công việc…':'Tìm trong nhật ký…';
+  $('scope').hidden=!selectedTask;
+  const selected=taskMap.get(selectedTask);
+  $('scopeTitle').textContent=selected?selectedTask+' · '+selected.title:selectedTask;
+  $('reset').hidden=!(selectedTask||$('member').value||$('query').value||$(work?'taskState':'kind').value);
+  if(work){$('jump').hidden=true;tasks(scroll)}else timeline(scroll);
+}
+function clearFilters(){
+  selectedTask='';for(const id of ['member','query','kind','taskState'])$(id).value='';
+}
+function selectView(next,task){
+  view=next;
+  if(task){clearFilters();selectedTask=task}
+  filter();
+  if(task)$(next==='tasks'?'taskList':'feed').focus({preventScroll:true});
+}
+function svg(tag,attrs,value){
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  if(value!=null)node.textContent=value;return node;
+}
+function graph(){
+  const links=new Map(),g=$('graph'),list=$('edges'),posts=data.posts.slice(0,at()),last=posts.at(-1);
+  let total=0;
+  for(const p of posts)for(const to of p.to){
+    const key=JSON.stringify([p.author,to]);
+    if(!links.has(key))links.set(key,{from:p.author,to,count:0});
+    links.get(key).count++;total++;
+  }
+  $('mentions').textContent=total+' lượt nhắc';g.replaceChildren();list.replaceChildren();
+  const names=[...new Set([...data.members.map(m=>m.name),...[...links.values()].flatMap(l=>[l.from,l.to])])];
+  const nodes=new Map(names.map((n,i)=>{const a=i*2*Math.PI/names.length;return [n,[150+102*Math.sin(a),112-91*Math.cos(a)]]}));
+  g.style.display=names.length>1?'block':'none';
+  for(const {from,to,count} of [...links.values()].sort((a,b)=>b.count-a.count)){
+    const line=el('li');line.append(el('span','@'+from),el('span','→'),el('span','@'+to),el('b',count));list.append(line);
+    const [x,y]=nodes.get(from),[u,v]=nodes.get(to),length=Math.hypot(u-x,v-y);
+    if(!length)continue;
+    const dx=(u-x)/length,dy=(v-y)/length,off=links.has(JSON.stringify([to,from]))?5:0;
+    const color=last.author===from&&last.to.includes(to)?'#00825f':'#9cb1ad';
+    const endpointX=u-16*dx-off*dy,endpointY=v-16*dy+off*dx;
+    const path=svg('line',{x1:x-dy*off,y1:y+dx*off,x2:endpointX,y2:endpointY,stroke:color,'stroke-width':Math.min(4,1.5+Math.log2(count))});
+    const arrow=svg('polygon',{points:[endpointX,endpointY,endpointX-9*dx+4*dy,endpointY-9*dy-4*dx,endpointX-9*dx-4*dy,endpointY-9*dy+4*dx].join(' '),fill:color});
+    path.append(svg('title',{},'@'+from+' → @'+to+' × '+count));g.append(path,arrow);
+  }
+  for(const [name,[x,y]] of nodes){
+    const [,color,pale]=role(name),label=name.length>11?name.slice(0,10)+'…':name;
+    const group=svg('g',{});group.append(svg('title',{},'@'+name),svg('circle',{cx:x,cy:y,r:13,fill:pale,stroke:color}),svg('circle',{cx:x,cy:y,r:5,fill:color}),svg('text',{x:Math.max(48,Math.min(252,x)),y:y+28,'text-anchor':'middle',fill:color},label));g.append(group);
+  }
+  if(!links.size)list.append(el('li','Chưa có lượt nhắc nào.','empty'));
+}
+function draw(scroll=true){
+  const n=at();$('range').max=end();$('range').value=n;$('position').textContent=n+' / '+end();
+  $('mode').textContent=cursor===null?(data.status==='active'?'Trực tiếp':'Cuối phiên'):'Xem lại';
+  $('play').textContent=timer?'Tạm dừng':n===end()||!n?'Phát lại':'Phát tiếp';
+  $('play').disabled=!end();$('back').disabled=!n;$('next').disabled=n===end();$('latest').disabled=cursor===null;
+  // Never seed a replay with today's assignments, reports or decisions.
+  taskMap=new Map();
+  if(cursor===null){for(const t of data.tasks||[])taskMap.set(t.id,t)}
+  else for(const p of data.posts.slice(0,n))if(p.task&&p.snapshot)taskMap.set(p.task,p.snapshot);
+  showRosterState();activity(scroll);graph();
+}
+function pause(){clearInterval(timer);timer=null}
+function seek(n){pause();cursor=n;$('follow').checked=n===null;draw()}
+function filter(){
+  for(const b of $('roster').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.value===$('member').value));
+  $('taskList').scrollTop=0;activity(true);
+}
+$('tasksView').onclick=()=>selectView('tasks');$('feedView').onclick=()=>selectView('feed');
+$('clearTask').onclick=()=>{selectedTask='';filter()};$('reset').onclick=()=>{clearFilters();filter()};
+$('query').oninput=$('member').onchange=$('kind').onchange=$('taskState').onchange=filter;
+for(const [v,label]of Object.entries(kinds))$('kind').add(new Option(label,v));
+for(const [v,label]of Object.entries(taskLabels))$('taskState').add(new Option(label,v));
+$('back').onclick=()=>seek(at()-1);$('next').onclick=()=>seek(at()+1);
+$('latest').onclick=$('jump').onclick=()=>seek(null);$('range').oninput=e=>seek(Number(e.target.value));
+$('follow').onchange=()=>{if($('follow').checked)seek(null);else $('jump').hidden=false};
+$('feed').onscroll=()=>{const f=$('feed');if(!f.hidden&&f.scrollHeight-f.clientHeight-f.scrollTop>30&&$('follow').checked){$('follow').checked=false;$('jump').hidden=false}};
+$('play').onclick=()=>{
+  if(timer){pause();draw(false);return}
+  if(at()===end())cursor=0;
+  $('follow').checked=false;
+  timer=setInterval(()=>{cursor++;if(cursor>=end())pause();draw()},1100);draw();
+};
+window.swarmUpdate=next=>{
+  if(!next||!Array.isArray(next.posts)||!Array.isArray(next.members))return;
+  const key=JSON.stringify(next);
+  if(key!==snapshot){
+    if(next.id!==data.id||next.posts.length<at()){
+      pause();cursor=null;$('follow').checked=true;view=next.tasks?.length?'tasks':'feed';clearFilters();
+    }
+    data=next;$('title').textContent=data.title;$('title').title=data.id;document.title=data.title+' · Codex Swarm';
+    roster();draw(false);snapshot=key;
+  }
+  received=true;$('notice').hidden=true;
+};
+function reload(){
+  received=false;
+  const script=document.createElement('script');script.src='./data.js?t='+Date.now();
+  script.onload=script.onerror=()=>{script.remove();$('notice').hidden=received;if(!received||data.status==='active')setTimeout(reload,2000)};
+  document.head.append(script);
+}
+draw();reload();
+</script></body></html>

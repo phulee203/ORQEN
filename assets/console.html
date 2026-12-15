@@ -1,0 +1,150 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Codex Swarm</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23103639'/%3E%3Cpath d='M4 16 16 4 28 16 16 28Z M4 16H28' fill='none' stroke='%2399efbb' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/console.css">
+  <script src="/console.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-folder" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11z"/><path d="M3 11h18"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v6l4 2"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.5 1.2-2 1.2-2 2.7M12 17h.01"/></symbol>
+    <symbol id="icon-quit" viewBox="0 0 24 24"><path d="M12 3v9m5-6a9 9 0 1 1-10 0"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2c0-6 14-6 14 0v2m0-15a3.5 3.5 0 0 1 0 7m2 2.5c2 .5 4 1.5 4 4V20"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="icon-branch" viewBox="0 0 24 24"><rect x="3" y="9" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 12h3m3-6h-3v12h3"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zm0 0v6h5M9 13h6m-6 4h5"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H4v13h1"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="m3 4 18 8-18 8 3-8zm3 8h14"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4L8 20l-5 1zm10-10 4 4"/></symbol>
+    <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-6 4V5a1 1 0 0 1 1-1Z"/><path d="M8 9h8m-8 4h5"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="m6 17 11-11 11 11-11 11zM6 17h22"/><circle cx="6" cy="17" r="4"/><circle cx="28" cy="17" r="4"/><circle cx="17" cy="28" r="4"/><circle class="accent" cx="17" cy="6" r="4"/></svg>Codex Swarm</div>
+    <button id="workspace" class="quiet" disabled><svg class="icon" aria-hidden="true"><use href="#icon-folder"/></svg><bdi id="path">Thư mục làm việc</bdi><svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></button>
+    <span id="connection" role="status" class="connection">Đang kết nối</span>
+    <button id="history" class="quiet" title="Lịch sử phiên" aria-label="Lịch sử phiên" disabled><svg class="icon" aria-hidden="true"><use href="#icon-history"/></svg><span>Lịch sử</span></button>
+    <button id="help" class="quiet icon-btn" title="Hướng dẫn" aria-label="Hướng dẫn"><svg class="icon" aria-hidden="true"><use href="#icon-help"/></svg></button>
+    <button id="quit" class="quiet icon-btn" title="Tắt máy chủ cục bộ" aria-label="Tắt máy chủ cục bộ" disabled><svg class="icon" aria-hidden="true"><use href="#icon-quit"/></svg></button>
+  </header>
+  <div id="alert" role="alert" hidden></div>
+  <main id="welcome" class="centered"><h1 id="splash">Đang kết nối với Swarm…</h1><noscript>Hãy bật JavaScript để điều khiển phiên làm việc.</noscript></main>
+  <main id="setup" hidden>
+    <div class="masthead">
+      <div><div class="eyebrow" id="stage">Phiên mới</div><h1 id="headline">Giao việc cho nhóm</h1></div>
+      <svg class="routing" viewBox="0 0 208 80" aria-hidden="true">
+        <path d="M0 40h50c19 0 17-24 36-24h26c17 0 17 24 34 24h51M46 40h100M50 40c19 0 17 24 36 24h26c17 0 17-24 34-24"/>
+        <circle cx="46" cy="40" r="5"/><circle cx="100" cy="16" r="5"/><circle cx="100" cy="40" r="5"/><circle cx="100" cy="64" r="5"/><circle cx="151" cy="40" r="5"/><path class="accent" d="m192 31 9 9-9 9-9-9z"/>
+      </svg>
+    </div>
+    <form id="goal-form" class="composer panel">
+      <div class="inline between"><label for="goal">Mục tiêu</label><output id="length" for="goal" class="small"></output></div>
+      <textarea id="goal" required maxlength="8000" rows="4" placeholder="Bạn muốn nhóm làm gì trong thư mục này? Mô tả kết quả cần bàn giao, cách kiểm tra và giới hạn cần tuân thủ."></textarea>
+      <div class="inline compose-actions">
+        <label class="parallel" for="parallel"><svg class="icon" aria-hidden="true"><use href="#icon-team"/></svg><select id="parallel" aria-label="Số agent tối đa chạy song song"><option value="1">1 agent</option><option value="2" selected>2 agent</option><option value="3">3 agent</option><option value="4">4 agent</option></select></label>
+        <button type="button" id="limits" class="quiet" aria-haspopup="dialog">Ngân sách và model</button>
+        <button type="button" id="manual"><svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg>Tự chia việc</button>
+        <button id="plan" class="primary"><svg class="icon" aria-hidden="true"><use href="#icon-branch"/></svg><span>Đề xuất kế hoạch</span></button>
+      </div>
+    </form>
+    <p class="hint" id="usage-hint">Codex đọc thư mục để đề xuất kế hoạch. Bạn có thể sửa từng việc trước khi duyệt chạy. Các lượt gọi Codex dùng hạn mức của bạn.</p>
+    <p id="write-tip" class="warning" hidden>Để nhóm tạo ứng dụng trên máy, bật “Cho phép sửa tệp” ở bước duyệt kế hoạch.</p>
+    <section id="suggestions">
+      <h2>Thử với mẫu chia việc sẵn</h2>
+      <div class="examples">
+        <button data-example="3"><svg class="icon" aria-hidden="true"><use href="#icon-edit"/></svg>Tạo app ghi việc</button>
+        <button data-example="0"><svg class="icon" aria-hidden="true"><use href="#icon-branch"/></svg>Tìm hiểu dự án</button>
+        <button data-example="1"><svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg>Rà soát mã nguồn</button>
+        <button data-example="2"><svg class="icon" aria-hidden="true"><use href="#icon-file"/></svg>Lập kế hoạch test</button>
+      </div>
+    </section>
+    <section id="recent" hidden><div class="inline between"><h2>Phiên gần đây</h2><button id="all-history" class="quiet">Xem tất cả <svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button></div><div id="recent-list"></div></section>
+    <section id="planning" class="panel inline" hidden><div><h2 class="busy">Codex đang lập kế hoạch</h2><p id="planning-activity" class="hint" role="status"></p></div><button id="stop-plan">Dừng lập kế hoạch</button></section>
+    <form id="draft" hidden>
+      <section><div class="inline between section-title"><h2>Phân công <span class="small" id="task-count"></span></h2><button type="button" id="add-row"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Thêm việc</button></div><div id="rows"></div></section>
+      <aside class="panel settings">
+        <h2>Trước khi chạy</h2>
+        <div id="allocation"></div>
+        <label class="toggle"><input id="auto-review" type="checkbox"><span>Codex tự kiểm tra<small>Giao cho agent khác duyệt kết quả. Tắt để tự duyệt từng việc.</small></span></label>
+        <label class="toggle" id="repair-option" hidden><input id="repair" type="checkbox"><span>Tự sửa một lần<small>Nếu kiểm tra yêu cầu sửa, chạy lại việc đó và kiểm tra lại tối đa một vòng mỗi việc.</small></span></label>
+        <label class="toggle"><input id="write" type="checkbox"><span>Cho phép sửa tệp<small id="access-note">Nhóm chỉ đọc tệp trong dự án.</small></span></label>
+        <label class="toggle warning" id="direct-option" hidden><input id="direct" type="checkbox"><span>Tôi chọn ghi trực tiếp<small>Ghi lần lượt vào dự án. Dừng phiên vẫn giữ các thay đổi. Không có nút hoàn tác.</small></span></label>
+        <p id="plan-error" class="warning" role="alert" hidden></p>
+        <button id="start" class="primary"><svg class="icon" aria-hidden="true"><use href="#icon-play"/></svg>Duyệt và chạy</button>
+        <p class="small" id="turn-count"></p>
+        <button id="discard" type="button" class="quiet">Bỏ bản phân công</button>
+      </aside>
+    </form>
+  </main>
+  <main id="run" hidden>
+    <section class="run-head">
+      <div class="run-name"><div class="inline"><b id="phase" class="state" role="status"></b><span id="run-id" class="mono"></span><button id="access" type="button" class="compact quiet" title="Cài đặt phiên"></button></div><button id="show-goal" class="quiet" title="Xem mục tiêu và thư mục"><span id="objective"></span><svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg></button></div>
+      <div id="controls" class="inline"></div>
+    </section>
+    <div id="run-note" class="note" aria-live="polite" hidden></div>
+    <div class="workspace-grid">
+      <section class="queue panel">
+        <div class="inline between queue-head"><h2>Công việc <span id="progress" class="small"></span></h2><button id="add-task" class="compact"><svg class="icon" aria-hidden="true"><use href="#icon-plus"/></svg>Thêm việc</button></div>
+        <progress id="completion" value="0" max="1" aria-label="Tiến độ hoàn thành"></progress>
+        <div class="inline filters"><select id="status-filter" aria-label="Lọc công việc theo trạng thái"><option value="">Mọi trạng thái</option><option value="action">Cần xử lý</option><option value="working">Đang làm</option><option value="queued">Đang chờ</option><option value="review">Chờ duyệt</option><option value="done">Đã xong</option></select><select id="owner-filter" aria-label="Lọc công việc theo agent"><option value="">Mọi agent</option></select></div>
+        <ul id="task-list" aria-label="Danh sách công việc"></ul>
+        <div class="queue-footer inline between"><span id="active-count"></span><button id="team-link" class="quiet compact">Xem nhóm <svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button></div>
+      </section>
+      <section id="detail" class="detail panel" tabindex="-1" aria-label="Thông tin phiên">
+        <nav id="tabs" aria-label="Nội dung phiên">
+          <button class="quiet" data-tab="thread" aria-pressed="true">Nhiệm vụ</button>
+          <button class="quiet" data-tab="graph" aria-pressed="false">Sơ đồ</button>
+          <button class="quiet" data-tab="people" aria-pressed="false">Nhóm</button>
+          <button class="quiet" data-tab="files" aria-pressed="false">Tệp <span id="file-count"></span></button>
+          <button class="quiet" data-tab="log" aria-pressed="false">Nhật ký</button>
+        </nav>
+        <section id="thread" class="pane">
+          <div class="task-head">
+            <div class="inline between"><div id="identity" class="inline"></div><button id="read-result" class="compact quiet link" hidden>Xem kết quả <svg class="icon" aria-hidden="true"><use href="#icon-next"/></svg></button></div>
+            <h2 id="task-title" tabindex="-1"></h2>
+            <div class="inline between task-tools">
+              <details id="assignment"><summary>Yêu cầu và phụ thuộc</summary><p id="brief" class="prose"></p><div id="dependencies" class="inline"></div></details>
+              <select id="feed-filter" aria-label="Lọc trao đổi trong nhiệm vụ">
+                <option value="">Toàn bộ nội dung</option><option value="group">Trao đổi nhóm</option><option value="decisions">Quyết định</option>
+              </select>
+            </div>
+          </div>
+          <div id="activity" class="inline" hidden></div>
+          <div id="feed" class="scroll" tabindex="0" aria-label="Trao đổi và kết quả"></div>
+          <button id="jump" class="compact" hidden>Đến cuối cuộc trao đổi ↓</button>
+          <div id="decisions" class="inline" hidden></div>
+          <form id="message-form"><div class="message-box"><textarea id="message" required maxlength="8000" rows="2" aria-label="Tin nhắn cho agent"></textarea><button id="send" class="primary"><svg class="icon" aria-hidden="true"><use href="#icon-send"/></svg>Gửi</button></div><div class="inline between small"><span id="message-note"></span><span class="key">Ctrl + Enter</span></div></form>
+        </section>
+        <section id="graph" class="pane scroll" hidden></section>
+        <section id="people" class="pane scroll" hidden></section>
+        <section id="files" class="pane scroll" hidden></section>
+        <section id="log" class="pane" hidden>
+          <div class="inline tools"><input type="search" id="search" aria-label="Tìm trong nhật ký" placeholder="Tìm trong nhật ký…"><button id="report"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>Tải báo cáo</button><button id="replay"><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>Tải bản phát lại</button></div>
+          <div id="events" class="scroll" tabindex="0" aria-label="Hoạt động mới nhất trước"></div>
+        </section>
+      </section>
+    </div>
+    <footer class="inline between"><span id="policy"></span><button type="button" class="compact quiet" id="usage" title="Model và hạn mức từng lượt"></button></footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="inline between dialog-head"><h2 id="dialog-title"></h2><button class="quiet icon-btn" id="dismiss" aria-label="Đóng"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button></div>
+    <form id="dialog-form"><div class="dialog-content" id="dialog-body"></div><p id="dialog-error" class="warning" role="alert" hidden></p><div class="inline dialog-actions" id="dialog-actions"></div></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

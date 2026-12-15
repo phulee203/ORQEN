@@ -1,0 +1,6 @@
+interface:
+  display_name: "Swarm"
+  short_description: "Giao việc cho nhiều agent Codex và duyệt từng kết quả"
+  default_prompt: "Mở bảng điều khiển $swarm ui cho dự án hiện tại."
+policy:
+  allow_implicit_invocation: true

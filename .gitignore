@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+/tests/ui-screenshots/
+.pytest_cache/
+.ruff_cache/
+
+/docs/*ledger*.json*
+/live*.json*
+/*results*.txt
+*.lock
