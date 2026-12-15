@@ -349,7 +349,7 @@
     $('quit').title = $('quit').disabled ? 'Hãy ngắt các lượt đang chạy trước khi tắt máy chủ' : 'Tắt máy chủ cục bộ';
     if (data.run) {
       draft = [];
-      document.title = (data.run.title || 'Phiên làm việc').slice(0, 70) + ' · Codex Swarm';
+      document.title = (data.run.title || 'Phiên làm việc').slice(0, 70) + ' · Swarm Anything';
       if (source === 'add') {
         selected = tasks().at(-1)?.id || '';
         tab = 'thread';
@@ -357,7 +357,7 @@
       }
       renderRun();
     } else {
-      document.title = 'Codex Swarm';
+      document.title = 'Swarm Anything';
       const keepEdits = old?.phase === 'planning' && draft.length &&
         (data.error || JSON.stringify(old.plan) === JSON.stringify(data.plan));
       const hydrate = !old || runChanged || source === 'reset' || switched ||
@@ -471,7 +471,7 @@
     $('draft').hidden = !editing;
     $('usage-hint').textContent = editing ?
       'Mỗi agent làm lần lượt các việc được giao. Chọn việc cần hoàn tất trước nếu có phụ thuộc.' :
-      'Codex đọc thư mục để đề xuất kế hoạch. Bạn có thể sửa từng việc trước khi duyệt chạy. Các lượt gọi Codex dùng hạn mức của bạn.';
+      'Bạn có thể chỉnh sửa kế hoạch trước khi chạy. Lập kế hoạch với Codex sẽ dùng hạn mức của bạn.';
     const planner = state.jobs.find(j => j.mode === 'plan');
     $('planning-activity').textContent = (planner?.activity || 'Đang chuẩn bị…') + (planner?.model ? ' · ' + planner.model : '');
     $('recent').hidden = editing || planning || !state.history?.length;
@@ -1489,3 +1489,25 @@
   else poll();
 })();
 
+
+
+// A field of points tracing the paths of parallel workers.
+{
+  const art = document.querySelector('.swarm-art');
+  if (art) {
+    const dots = document.createDocumentFragment();
+    for (let row = 0; row < 15; row++) {
+      for (let col = 1; col < 72; col++) {
+        const t = col / 72, k = row / 14, fade = Math.sin(t * Math.PI);
+        const point = document.createElementNS(art.namespaceURI, 'circle');
+        point.setAttribute('cx', t * 420);
+        point.setAttribute('cy', 58 + (k - .5) * 34 + 33 * Math.sin(7.9*t + 2.8*k - 2) * fade);
+        point.setAttribute('r', .55 + 1.1 * fade);
+        point.setAttribute('fill', k < .35 ? '#129eaf' : k < .7 ? '#5542dc' : '#9762e5');
+        point.setAttribute('opacity', fade * (.45 + .54 * Math.abs(Math.cos(4*t + k))));
+        dots.append(point);
+      }
+    }
+    art.append(dots);
+  }
+}
