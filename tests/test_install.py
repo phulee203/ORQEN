@@ -28,7 +28,7 @@ class InstallTests(unittest.TestCase):
         self.codex=self.root/"custom codex"
         self.codex.mkdir()
         self.instructions=self.codex/"AGENTS.md"
-        self.target=self.home/".agents/skills/swarm"
+        self.target=self.home/".agents/skills/orqen"
         self.legacy=self.codex/"skills/swarm"
 
     def run_install(self, action="install", **kwargs):
@@ -236,6 +236,27 @@ class InstallTests(unittest.TestCase):
         self.run_install()
         self.assertTrue((self.target/"node_modules/typescript/lib/typescript.js").exists())
         self.assertFalse((self.target/"node_modules/typescript/lib/unneeded.js").exists())
+
+
+    def test_v4_migration_and_uninstall_restore_receipt(self):
+        import shutil
+        v4=self.home/".agents/skills/swarm"
+        v4.parent.mkdir(parents=True)
+        shutil.copytree(self.source,v4)
+        (v4/installer.MARKER).write_text("4.3-preview")
+        original=installer.BLOCK.replace("orqen","swarm").encode()
+        self.instructions.write_bytes(original)
+        state=self.codex/"swarm-install-v4"
+        state.mkdir()
+        old_receipt=b'{"version":"4.3-preview"}'
+        (state/"receipt.json").write_bytes(old_receipt)
+        self.run_install()
+        self.assertFalse(v4.exists())
+        self.assertIn(b"use the orqen skill",self.instructions.read_bytes())
+        self.run_install("uninstall")
+        self.assertTrue(v4.exists())
+        self.assertEqual(self.instructions.read_bytes(),original)
+        self.assertEqual((state/"receipt.json").read_bytes(),old_receipt)
 
 if __name__=="__main__":
     unittest.main()

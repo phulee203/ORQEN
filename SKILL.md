@@ -1,9 +1,9 @@
 ---
-name: swarm
+name: orqen
 description: Handle coding, debugging, testing, refactoring and project documentation tasks in Codex. Automatically choose relevant skills, focused context and appropriate delegation. Skip conversation, explanation-only questions and explicit opt-outs.
 ---
 
-# Swarm V4 native preview
+# ORQEN
 
 Work in the current conversation using available tools and the user's language. Follow project instructions and preserve unrelated edits. Never recursively activate this skill in a delegated worker.
 

@@ -1,6 +1,6 @@
 interface:
-  display_name: "Swarm"
+  display_name: "ORQEN"
   short_description: "Automatically coordinate coding work inside Codex"
-  default_prompt: "Use $swarm to complete the current task with focused context and appropriate verification."
+  default_prompt: "Use $orqen to complete the current task with focused context and appropriate verification."
 policy:
   allow_implicit_invocation: true

@@ -7,7 +7,7 @@ Resolve scripts relative to the installed skill root, one directory above this r
 Use Python 3.9+ and the user's signed-in Codex CLI. On Windows they can also drag a project folder onto `Swarm.cmd` or double-click it. The examples assume the standard user installation. Substitute the real skill path and the requested project as needed. Quote each value as a separate literal argument. Omit `--goal` if empty. Avoid putting sensitive prompts in process arguments.
 
 ```powershell
-$S = Join-Path $HOME '.agents/skills/swarm/scripts'
+$S = Join-Path $HOME '.agents/skills/orqen/scripts'
 python -X utf8 -B "$S/console.py" --launch --workspace (Get-Location).Path --goal 'Tạo ứng dụng ghi việc'
 ```
 

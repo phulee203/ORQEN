@@ -8,7 +8,7 @@ Use this protocol only when persistent tracking is useful. For small work keep t
 2. Create a board for the real roster, then add actual tasks with owners and reviewers. Save the returned ID. Give the user a short roster and a clickable absolute `html` viewer path. On Windows use forward slashes in links. Reset `$B` in each new PowerShell session.
 
 ```powershell
-$B = Join-Path $HOME '.agents/skills/swarm/scripts/board.py'
+$B = Join-Path $HOME '.agents/skills/orqen/scripts/board.py'
 python -B $B start 'Search pagination' --worker api 'Own handler' --worker tests 'Own regression tests' --verifier review 'Verify both changes'
 python -B $B add ID 'Fix page boundaries' --owner api --reviewer review --brief 'Change search.py only. Check empty pages.'
 python -B $B add ID 'Regression tests' --owner tests --reviewer review --brief 'Own test_search.py. Cover repeated results.'

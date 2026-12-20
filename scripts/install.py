@@ -13,10 +13,10 @@ import uuid
 
 START = "<!-- swarm-v4 start -->"
 END = "<!-- swarm-v4 end -->"
-BLOCK = START + "\nFor coding, testing, refactoring and project documentation tasks, use the swarm skill when available. Keep simple work local. Respect project rules and user opt-outs. Skip general conversation and explanation-only questions.\n" + END
+BLOCK = START + "\nFor coding, testing, refactoring and project documentation tasks, use the orqen skill when available. Keep simple work local. Respect project rules and user opt-outs. Skip general conversation and explanation-only questions.\n" + END
 VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
 MARKER = ".swarm-managed"
-PAYLOAD = ("SKILL.md", "agents", "references", "scripts", "assets", "docs", "VERSION", "Swarm.cmd")
+PAYLOAD = ("SKILL.md", "agents", "references", "scripts", "assets", "docs", "VERSION", "Swarm.cmd", "ORQEN.cmd")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "plans", "screenshots")
 
 def exists(path):
@@ -138,14 +138,14 @@ def recover(journal):
     return True
 
 def diagnostic(home, codex):
-    target = home / ".agents/skills/swarm"
+    target = home / ".agents/skills/orqen"
     legacy = codex / "skills/swarm"
     duplicates = []
     for base in (home / ".agents/skills", codex / "skills"):
         if base.exists():
             for file in base.glob("*/SKILL.md"):
                 try:
-                    if any(line.strip() == "name: swarm" for line in file.read_text(encoding="utf-8-sig").splitlines()[:12]):
+                    if any(line.strip() in ("name: swarm", "name: orqen") for line in file.read_text(encoding="utf-8-sig").splitlines()[:12]):
                         duplicates.append(str(file))
                 except OSError:
                     pass
@@ -176,8 +176,9 @@ def run(action, home, codex, source, skill_only=False, dry=False):
                     note="No writes. Pending recovery and unmanaged installations must be resolved.")
     with locked(state):
         recovered = recover(journal)
-        target = home / ".agents/skills/swarm"
+        target = home / ".agents/skills/orqen"
         legacy = codex / "skills/swarm"
+        v4 = home / ".agents/skills/swarm"
         instructions = codex / "AGENTS.md"
         receipt_path = state / "receipt.json"
         receipt = json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
@@ -191,8 +192,10 @@ def run(action, home, codex, source, skill_only=False, dry=False):
                 raise ValueError("AGENTS.override.md shadows global instructions. Resolve it or use --skill-only.")
             if exists(legacy) and not known_legacy(legacy):
                 raise ValueError("Unrecognized legacy skill. It was left untouched.")
+            if exists(v4) and not (v4 / MARKER).is_file():
+                raise ValueError("Unmanaged V4 installation was left untouched.")
             others = [p for p in diagnostic(home, codex)["skill_registrations"]
-                      if Path(p).parent not in (target, legacy)]
+                      if Path(p).parent not in (target, legacy, v4)]
             if others:
                 raise ValueError("Other Swarm registrations exist: " + ", ".join(others))
         data = instructions.read_bytes() if instructions.exists() else b""
@@ -217,7 +220,16 @@ def run(action, home, codex, source, skill_only=False, dry=False):
             if exists(target):
                 move(target, txn / "previous-skill")
             if action == "uninstall":
-                if receipt.get("legacy_backup"):
+                if receipt.get("v4_backup"):
+                    saved_v4 = Path(receipt["v4_backup"])
+                    if exists(saved_v4):
+                        if exists(v4):
+                            raise ValueError("V4 restoration path is occupied.")
+                        move(saved_v4, v4)
+                        old_block = receipt.get("v4_block")
+                        if old_block:
+                            revised += base64.b64decode(old_block)
+                if not receipt.get("v4_backup") and receipt.get("legacy_backup"):
                     saved = Path(receipt["legacy_backup"])
                     if exists(saved):
                         if exists(legacy):
@@ -229,8 +241,14 @@ def run(action, home, codex, source, skill_only=False, dry=False):
                     instructions.unlink()
                 elif revised != data:
                     change_file(instructions, revised)
-                change_file(receipt_path, b"{}")
+                change_file(receipt_path, base64.b64decode(receipt["v4_receipt"]) if receipt.get("v4_receipt") else b"{}")
             else:
+                if exists(v4):
+                    receipt["v4_receipt"] = base64.b64encode(receipt_path.read_bytes() if receipt_path.exists() else b"{}").decode()
+                    move(v4, txn / "v4-skill")
+                    receipt["v4_backup"] = str(txn / "v4-skill")
+                    if START.encode() in data:
+                        receipt["v4_block"] = base64.b64encode(data[data.index(START.encode()):data.index(END.encode())+len(END)]).decode()
                 if exists(legacy):
                     move(legacy, txn / "legacy-skill")
                     receipt["legacy_backup"] = str(txn / "legacy-skill")
