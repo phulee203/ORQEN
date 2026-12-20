@@ -53,3 +53,11 @@ The final regression run passed 194 tests in 267.959 seconds. The version-badge 
 The current source contains local verification, project profiles, content-keyed source cache, minimal local history and recorded-usage statistics. Snapshot evidence is in docs/v5-development-evidence.json.
 
 ORQEN remains an internal name. No stable release is claimed. Commercial naming, licensing, paid-run authorization, standard-permission runtime validation and real customer evidence remain open. The live benchmark runner and marketing materials still require completion beyond the core technical beta. Goal status stays active.
+
+## Benchmark preparation checkpoint
+
+- Source checkout can prepare 18 English screening jobs across six cases and three variants without model calls.
+- Each seed is rejected by its independent oracle. Known reference fixes pass all six oracles in disposable snapshots.
+- Benchmark reporting retains failed-attempt costs and rejects unmatched cases or attempt counts.
+- Native local collection now includes bounded Python call-site candidates. These hints are explicitly incomplete and require inspection.
+- Four benchmark tests and two reference-hint tests passed. No live variant isolation, model benchmark or customer validation has been performed.

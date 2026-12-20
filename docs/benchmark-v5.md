@@ -1,6 +1,6 @@
 # Native benchmark preparation
 
-scripts/benchmark_plan.py prepares six synthetic maintenance cases across baseline, V4 and V5. It rotates variant order and hashes the initial source and oracle programs. It does not start Codex or consume model turns.
+From the source checkout, scripts/benchmark_plan.py prepares six synthetic maintenance cases across baseline, V4 and V5. It rotates variant order and hashes the initial source and oracle programs. It does not start Codex or consume model turns.
 
 ~~~powershell
 python -X utf8 scripts/benchmark_plan.py --out D:/Temp/orqen-screening
