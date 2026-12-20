@@ -9,7 +9,7 @@ Work in the current conversation using available tools and the user's language. 
 
 1. Inspect relevant instructions and the smallest useful code scope. Define observable success checks.
 2. For a clear small change, edit directly and run a targeted check. No planner, board, server, subagent or independent reviewer is needed.
-3. For larger work, inspect visible skill descriptions and load only relevant skills. Search symbols first, then widen to callers, imports and tests when needed. Reuse scripts/context.py when useful.
+3. For uncertain or multi-part work, use scripts/native_route.py with host permissions, slots and budget. It shares UI routing without AI calls. Read references/native-routing.md only when needed. Load relevant skills and source selectively. Use --workspace only to request focused code.
 4. Delegate only independent scopes when allowed by host instructions and beneficial. Keep coupled changes with one writer. Inherit the host model unless another choice is permitted. Cap concurrency at available slots and budget. If delegation is unavailable, work sequentially.
 5. Give workers only their goal, owned files, constraints and checks. Request a short handoff with paths, checks, blockers and risks. Read further evidence only as needed.
 6. Verify actual files and targeted tests. Escalate independent review for risky changes or uncertain evidence. Report results and remaining limits honestly.

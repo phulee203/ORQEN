@@ -1,0 +1,51 @@
+{
+  "version": "4.2.0-preview",
+  "platform": "Windows",
+  "full_regression": {
+    "tests": 156,
+    "seconds": 403.276,
+    "result": "OK"
+  },
+  "final_engine_checks": {
+    "tests": 10,
+    "result": "OK",
+    "parity_combinations": 30
+  },
+  "installer_checks": {
+    "tests": 20,
+    "result": "OK"
+  },
+  "semantic_checks": {
+    "tests": 6,
+    "result": "OK"
+  },
+  "panel_auto_checks": {
+    "tests": 17,
+    "result": "OK"
+  },
+  "ui_e2e": {
+    "result": "PASSED",
+    "viewports": [
+      320,
+      360,
+      768,
+      1280
+    ]
+  },
+  "installed_files_verified": {
+    "SKILL.md": "c2c11a5e579e51c4a41dbee56f0d4dbff6a6bfb33170c2aaa73d0be8ad3122d1",
+    "scripts/engine.py": "f0b10d44bb2c03959db7c60022cb255f1cff2b0612153c494dfce4a8f63ef52f",
+    "scripts/native_route.py": "945f86631c2a8eea07c9d9883ec646001a05c41d5eb8156c460efbb24aefecc7",
+    "scripts/router.py": "7fec1abe061f95ead25635d8bb32e0b9d9a96c673194b4d7be241984831afdc1",
+    "scripts/auto_planner.py": "f687e5c4e2042e0551a9c4021f6fd35ad89dce021bb311bd145be7c238287487",
+    "scripts/session.py": "cdb3a3dedf0721ace6fa81a71e7d94a6132010064d17861ef68dfcaf1b3a3e3c",
+    "scripts/install.py": "7ba08c3a2c34de7630fca8778d4fbfc34e651c271700bcd375d826b24a8f0492",
+    "references/native-routing.md": "bc46b7cc11c5b01cc39fe3540359ce59669f6e417b215a1f9ed9c68a0625706d"
+  },
+  "live_model_benchmark_run": false,
+  "limitations": [
+    "No comparative token savings claim",
+    "Native execution uses the host conversation; panel execution retains its scheduler",
+    "Native usage accounting remains host-owned, not a shared panel budget ledger"
+  ]
+}

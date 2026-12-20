@@ -22,57 +22,6 @@ def status(workspace):
     return isolation.git(workspace, 'status', '--short', '--branch')[:12000]
 
 
-def route(goal, payload):
-    """Start conservatively. Auto never opts into direct writes."""
-    write = payload.get('write', False)
-    if type(write) is not bool:
-        raise ValueError('Quyền ghi không hợp lệ.')
-    text = normalize(goal)
-    risk = re.search(r'auth|token|login|password|permission|security|migration|payment|billing|deploy|database|secret|review|audit|phan quyen|dang nhap|mat khau|bao mat|thanh toan|kiem toan|ra soat|duyet doc lap', text)
-    simple = re.fullmatch(r'(?:fix typo|sua loi chinh ta|replace|thay) ["“]([^"”]+)["”] (?:with|bang) ["“]([^"”]+)["”] (?:in|trong) (readme(?:[.]vi)?[.]md)', goal.strip(), re.I)
-    # Only a literal, independently verifiable README edit may skip code review.
-    literal = list(simple.groups()) if simple and write and not risk else None
-    brief = goal
-    plan = [dict(title=goal.splitlines()[0][:150], brief=brief, owner='agent-1', deps=[],
-                 criteria=[brief])]
-    if literal:
-        plan[0]['scope'] = [literal[2]]
-    # Split explicit independent read-only lists only. Do not infer independence from punctuation.
-    lines = [line.strip() for line in goal.splitlines() if line.strip()]
-    budget = payload.get('budget', {})
-    if not isinstance(budget, dict):
-        raise ValueError('Ngân sách không hợp lệ.')
-    cap = budget.get('maxTurns', 0)
-    if (not write and not risk and 3 <= len(lines) <= 5
-            and normalize(lines[0]).rstrip(':') in ('song song', 'parallel')
-            and all(line.startswith('- ') and len(line) > 2 for line in lines[1:])
-            and type(cap) is int and (not cap or cap >= len(lines)-1)
-            and not budget.get('tokenLimit')):
-        plan = [dict(title=line[2:152], brief=line[2:], owner=f'agent-{i}', deps=[], readOnly=True,
-                     criteria=[line[2:]])
-                for i, line in enumerate(lines[1:], 1)]
-    if __package__:
-        from . import auto_planner
-    else:
-        import auto_planner
-    if len(plan) == 1 and not literal:
-        plan = auto_planner.divide(goal, write, budget, risk) or plan
-    opts = dict(goal=goal, parallel=len({t['owner'] for t in plan}), plan=plan, write=write, mode='isolated' if write else 'readonly',
-                autoReview=bool(write or risk), autoRepair=False, budget=payload.get('budget', {}),
-                route=dict(version=3, literal=literal, risk=bool(risk),
-                           reason='Một worker, không gọi planner. ' + (
-                               'Đối chiếu trực tiếp với Git.' if literal else
-                               'Duyệt độc lập.' if write or risk else 'Chỉ đọc, trả kết quả để bạn xem.')))
-    if len(plan) == 1 and len(plan[0].get('scope', [])) > 1:
-        opts['route'].update(grouped=True, reason='Hai tệp liên quan, một worker và một lượt duyệt chung.')
-    if len(plan) > 1:
-        parallel = opts['parallel']
-        reason = (f'{len(plan)} việc theo thứ tự phụ thuộc, một agent.' if parallel == 1 else
-                  f'{parallel} agent chạy song song trên các phần việc riêng.')
-        opts['route'].update(split=True, reason=reason)
-    return opts
-
-
 def verified_literal(cfg, task, candidate):
     spec = cfg['route'].get('literal')
     if not spec or task['id'] != 'T1' or task['revision'] != 1 or not candidate:
@@ -172,3 +121,20 @@ def history(root, cfg, models, completed=None):
             return recommend(rows, models)
     except sqlite3.Error:
         return None
+
+
+def route(goal, payload):
+    """Panel compatibility adapter for the shared decision engine."""
+    if __package__:
+        from . import engine
+    else:
+        import engine
+    return engine.decide(goal, payload)
+
+
+def planning_limit(opts, route, remaining):
+    if __package__:
+        from . import engine
+    else:
+        import engine
+    return engine.planning_limit(opts, route, remaining)

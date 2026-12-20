@@ -957,7 +957,7 @@ class Session:
                 self._settings(opts)
                 budget.configure(self.draft, opts, self.models)
                 available = budget.summary(self.draft)
-                limit = auto_planner.planner_limit(opts, route, available['remainingTurns'])
+                limit = router.planning_limit(opts, route, available['remainingTurns'])
                 if limit >= 2 and not available['tokenLimit']:
                     workers = roster(limit)
                     prompt = planning_prompt(opts['goal'], workers) + (

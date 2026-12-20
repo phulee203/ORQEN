@@ -68,7 +68,7 @@ def paths(text):
 
 
 
-def select(text, home=None):
+def _select_root(text, home):
 
     """Use local skill packs, never project-supplied instructions."""
 
@@ -172,6 +172,22 @@ def select(text, home=None):
 
 
 
+
+
+def select(text, home=None):
+    """Prefer modern user skills, then legacy packs and built-in procedures."""
+    if home is not None:
+        return _select_root(text, home)
+    roots = (Path.home()/'.agents/skills',
+             Path(os.getenv('CODEX_HOME') or Path.home()/'.codex')/'skills')
+    fallback = ('general', '')
+    for root in roots:
+        candidate = _select_root(text, root)
+        if candidate[0] != 'general' and not candidate[0].startswith('builtin/'):
+            return candidate
+        if fallback[0] == 'general':
+            fallback = candidate
+    return fallback
 
 
 def divide(goal, write, budget, risk):
