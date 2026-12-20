@@ -1,6 +1,6 @@
 // Only marked interface labels are localized. Preserve all task and source content.
 window.swarmLocale = (() => {
-  const messages = {"Thư mục làm việc": "Choose project", "Đang kết nối": "Connecting", "Lịch sử phiên": "Session history", "Lịch sử": "History", "Hướng dẫn": "Help", "Tắt máy chủ cục bộ": "Stop local server", "Phiên mới": "NEW TASK", "Giao việc cho nhóm": "What would you like to build?", "Mục tiêu": "Your task", "Chạy Auto": "Start task", "Ngân sách và model": "Advanced settings", "Tự chia việc": "Create plan manually", "Đề xuất kế hoạch": "Suggest a plan", "Phiên gần đây": "Recent sessions", "Xem tất cả": "View all", "Phân công": "Tasks", "Thêm việc": "Add task", "Trước khi chạy": "Before you start", "Dừng lập kế hoạch": "Stop planning", "Codex đang lập kế hoạch": "Planning your task", "Đóng": "Close", "Khảo sát dự án": "Explore project", "Rà soát mã nguồn": "Review code", "Lập kế hoạch test": "Plan tests", "Đang kết nối với Swarm…": "Connecting to Swarm…", "Mô tả việc bạn muốn nhóm thực hiện…": "Describe what you want to accomplish…", "Tạo phiên mới": "New task", "Cho phép sửa tệp": "Allow file edits", "Chỉ đọc": "Read-only", "Hãy bật JavaScript để điều khiển phiên làm việc.": "Enable JavaScript to use the workspace.", "Sửa trong Git cô lập": "Edit in isolated Git worktrees", "Học từ lịch sử cục bộ": "Learn from local history", "Mẫu công việc": "Start with an example", "Tạo app ghi việc": "Build a task app", "Xây dựng ứng dụng quản lý việc cần làm.": "Build an offline task manager.", "Tìm hiểu dự án": "Explore the project", "Khám phá cấu trúc và luồng xử lý chính.": "Understand the structure and main workflows.", "Tìm lỗi và đề xuất cách cải thiện.": "Find issues and suggest improvements.", "Xác định tình huống và kết quả cần kiểm tra.": "Identify missing cases and expected results.", "Codex tự kiểm tra": "Independent review", "Giao cho agent khác duyệt kết quả. Tắt để tự duyệt từng việc.": "Another agent reviews each result. Turn off to review manually.", "Tự sửa một lần": "Repair once", "Nếu kiểm tra yêu cầu sửa, chạy lại việc đó và kiểm tra lại tối đa một vòng mỗi việc.": "Allow one repair and review cycle per task.", "Nhóm chỉ đọc tệp trong dự án.": "Agents can only read project files.", "Tôi chọn ghi trực tiếp": "Use direct edits", "Ghi lần lượt vào dự án. Dừng phiên vẫn giữ các thay đổi. Không có nút hoàn tác.": "Write directly to the project, one task at a time. Stopping keeps changes. Rollback is unavailable.", "Duyệt và chạy": "Approve and run", "Bỏ bản phân công": "Discard plan", "Công việc": "Tasks", "Mọi trạng thái": "All statuses", "Cần xử lý": "Needs attention", "Đang làm": "In progress", "Đang chờ": "Waiting", "Chờ duyệt": "Awaiting review", "Đã xong": "Completed", "Mọi agent": "All agents", "Xem nhóm": "View team", "Nhiệm vụ": "Tasks", "Sơ đồ": "Dependencies", "Nhóm": "Team", "Tệp": "Files", "Nhật ký": "Activity", "Xem kết quả": "View results", "Yêu cầu và phụ thuộc": "Assignment and dependencies", "Toàn bộ nội dung": "Full content", "Trao đổi nhóm": "Team conversation", "Quyết định": "Decisions", "Đến cuối cuộc trao đổi ↓": "Jump to latest ↓", "Gửi": "Send", "Tải báo cáo": "Download report", "Tải bản phát lại": "Download replay", "Codex đọc thư mục để đề xuất kế hoạch. Bạn có thể sửa từng việc trước khi duyệt chạy. Các lượt gọi Codex dùng hạn mức của bạn.": "Codex inspects the project to suggest a plan. Edit tasks before approving. Model calls use your Codex quota.", "Để nhóm tạo ứng dụng trên máy, bật “Cho phép sửa tệp” ở bước duyệt kế hoạch.": "To make code changes, enable file edits before approving the plan.", "Chờ việc khác": "Waiting for dependencies", "Cần sửa": "Changes requested", "Bị chặn": "Blocked", "Đã dừng": "Stopped", "Đang chạy": "Running", "Tạm dừng": "Pause", "Có thể kết thúc": "Ready to finish", "Đã đóng": "Closed", "Đang lập kế hoạch": "Planning", "Đang trả lời": "Replying", "Điều phối": "Coordinator", "Thực hiện": "Worker", "Kiểm tra": "Reviewer", "Giám sát": "Monitor", "Lập kế hoạch": "Plan", "Trả lời": "Reply", "Bắt đầu": "Start", "Giao việc": "Assign", "Kết thúc": "Finish", "Trạng thái": "Status", "Tin nhắn": "Message", "Bàn giao": "Handoff", "Yêu cầu sửa": "Request changes", "Mở lại": "Reopen", "Đã duyệt": "Accepted", "Nhận việc": "Claim task", "Chưa giao": "Unassigned", "Cả nhóm": "Everyone", "Agent phụ trách": "Assigned agent", "Sao chép": "Copy", "Đã sao chép.": "Copied.", "Quay lại": "Back", "Mất kết nối": "Disconnected", "Đã kết nối": "Connected", "Đang gửi…": "Sending…", "Phiên làm việc": "Session", "Số lượt tối đa": "Maximum turns", "Ngưỡng token": "Token limit", "Model theo vai trò": "Models by role", "Mặc định CLI": "CLI default", "Mặc định": "Default", "Mức suy luận": "Reasoning effort", "Lưu ngân sách": "Save settings", "Bản phân công": "Task plan", "Kiểm tra kế hoạch": "Review the plan", "Đề xuất lại": "Regenerate plan", "Đang chuẩn bị…": "Preparing…", "Chưa đặt tên": "Untitled", "Không phụ thuộc": "No dependencies", "Thử lại": "Retry", "Kiểm tra lại": "Check again", "Hỏi thêm": "Ask a follow-up", "Bạn": "You", "Đã xếp hàng": "Queued", "Lý do bị chặn": "Block reason", "Nhận xét": "Feedback", "Sơ đồ phụ thuộc": "Dependency graph", "Thành viên": "Team members", "Agent báo cáo": "Agent report", "Đã tạo": "Created", "Đã sửa": "Modified", "Đã xóa": "Deleted", "Kiểm tra bản ghép": "Verify combined changes", "Cách kiểm tra": "Verification method", "Chạy unittest": "Run unittest", "Xác nhận đã kiểm tra": "Confirm verification", "Áp dụng bản hoàn tác?": "Apply rollback?", "Áp dụng vào dự án?": "Apply to project?", "Xác nhận áp dụng": "Confirm apply", "Toàn bộ bản ghép": "All combined changes", "Tạo bản hoàn tác?": "Create rollback?", "Phạm vi hoàn tác": "Rollback scope", "Tạo bản hoàn tác": "Create rollback", "Đã áp dụng": "Applied", "Bạn đã kiểm tra": "Manually verified", "unittest đã đạt": "Unittest passed", "Chưa kiểm tra": "Not verified", "Bản ghép của phiên": "Combined session changes", "Áp dụng vào dự án": "Apply to project", "Xem thay đổi": "Review changes", "Đang tải thay đổi…": "Loading changes…", "Sao chép thay đổi": "Copy diff", "Tệp của phiên": "Session files", "Mở thư mục": "Open folder", "Không có hoạt động phù hợp.": "No matching activity.", "Mô tả việc bạn muốn nhóm thực hiện và kết quả mong đợi…": "Describe the task and the result you expect…", "Số agent tối đa chạy song song": "Maximum parallel agents", "Cài đặt phiên": "Session settings", "Xem mục tiêu và thư mục": "View goal and project", "Tiến độ hoàn thành": "Completion progress", "Lọc công việc theo trạng thái": "Filter tasks by status", "Lọc công việc theo agent": "Filter tasks by agent", "Danh sách công việc": "Task list", "Thông tin phiên": "Session information", "Nội dung phiên": "Session content", "Lọc trao đổi trong nhiệm vụ": "Filter task conversation", "Trao đổi và kết quả": "Conversation and results", "Tin nhắn cho agent": "Message the agent", "Tìm trong nhật ký": "Search activity", "Tìm trong nhật ký…": "Search activity…", "Hoạt động mới nhất trước": "Newest activity first", "Model và hạn mức từng lượt": "Models and usage per turn", "Đã tắt": "Stopped", "Hủy phiên": "Cancel session", "Tiếp tục": "Resume", "Dừng phiên": "Stop session", "Tạm dừng phiên": "Pause session", "Kết thúc phiên": "Finish session", "Xem kế hoạch": "View plan", "Chấp nhận": "Accept", "Từ chối": "Reject", "Duyệt": "Accept", "Ngắt lượt": "Interrupt turn", "Đổi thư mục": "Change project", "Không có phiên gần đây.": "No recent sessions.", "Lưu": "Save", "Hủy": "Cancel", "Mở": "Open", "Đang tải…": "Loading…", "Quyền sửa tệp": "File editing permission", "Cô lập Git": "Git isolation", "Bạn duyệt kết quả": "Manual review", "Chưa có kết quả cho việc này.": "No result for this task yet.", "Chưa ghi nhận thay đổi nào.": "No changes recorded yet.", "Chưa có thay đổi tệp nào được ghi nhận.": "No file changes recorded.", "Phiên chỉ đọc. Xem báo cáo trong từng nhiệm vụ.": "Read-only session. Open a task to read its report.", "Chưa có trao đổi của nhóm về việc này.": "No team conversation for this task yet.", "Chưa ghi nhận quyết định cho việc này.": "No decisions recorded for this task.", "Chọn một việc để xem lại trao đổi.": "Select a task to read its conversation.", "Chọn một việc để xem trao đổi và gửi chỉ dẫn.": "Select a task to read the conversation and send instructions.", "Chưa có trao đổi. Bạn có thể bổ sung chỉ dẫn trước khi agent bắt đầu.": "No messages yet. Add instructions before the agent starts.", "Agent đang thực hiện yêu cầu. Bạn có thể gửi thêm chỉ dẫn bên dưới.": "The agent is working. Send additional instructions below.", "Các việc bên trái phải hoàn tất trước việc bên phải. Chọn một việc để mở trao đổi.": "Tasks on the left must finish first. Select a task to open its conversation.", "Bật quyền sửa tệp để kiểm tra và áp dụng bản ghép.": "Enable file edits to verify and apply the combined changes.", "Tôi đã tự kiểm tra bản ghép": "I verified these combined changes", "Chạy unittest trên bản ghép": "Run unittest on combined changes", "Chỉ xác nhận nếu bạn đã kiểm tra đúng commit trên và kết quả đạt yêu cầu.": "Confirm only after checking the exact commit above and its results.", "unittest sẽ chạy mã của dự án trên máy này. Chỉ tiếp tục nếu bạn tin cậy mã trong bản ghép.": "Unittest executes project code on this computer. Continue only if you trust it.", "Git sẽ cập nhật nhánh hiện tại đến commit đã kiểm tra. Thao tác sẽ dừng nếu dự án đã thay đổi.": "Git updates the current branch to the verified commit. It stops if the project changed.", "Ngắt tất cả": "Interrupt all", "Chỉ dẫn được chuyển đến lượt đang chạy.": "Instructions are sent to the active turn.", "Chỉ dẫn được lưu cho lượt thực hiện tiếp theo.": "Instructions are saved for the next turn.", "Chờ kiểm tra xong để nhắn cho agent.": "Wait for review to finish before messaging the agent.", "Hỏi đáp ở chế độ chỉ đọc.": "Follow-up questions are read-only.", "Auto mặc định chỉ đọc. Việc phức tạp có thể dùng thêm một lượt Codex để chia việc. Nhập git status để xem nhanh không tốn lượt AI.": "Auto starts read-only. Complex tasks may use a planning turn. Enter git status for a local check without an AI turn.", "Đường dẫn tuyệt đối": "Absolute project path", "Đường dẫn tuyệt đối trên máy này": "Absolute path on this computer", "Chọn thư mục…": "Browse folders…", "Dùng thư mục này": "Use this folder", "Cách làm việc với Swarm": "Getting started with Swarm", "1. Chọn dự án và mục tiêu": "1. Choose a project and task", "2. Chia việc và duyệt chạy": "2. Review the plan", "3. Điều phối từng việc": "3. Follow and guide the work", "4. Duyệt và áp dụng": "4. Review and apply changes", "Nhấn đường dẫn trên thanh công cụ để chọn thư mục. Mô tả kết quả bạn cần và cách kiểm tra. Chọn số agent có thể chạy cùng lúc.": "Choose a project using the path in the toolbar. Describe the result you need and how to verify it. Auto can choose the work plan.", "Hãy để Codex đề xuất kế hoạch hoặc tự giao việc. Với việc cần kết quả từ việc khác, mở “Không phụ thuộc” để chọn việc cần xong trước. Nếu bật sửa tệp, giao mỗi tệp cho một agent.": "Let Codex suggest a plan or assign tasks manually. Set dependencies when one task needs another result. Review file permissions before starting.", "Chọn một việc để nhắn thêm chỉ dẫn, ngắt lượt hoặc xem kết quả. Tạm dừng sẽ ngừng giao việc mới. Ngắt tất cả sẽ dừng các lượt hiện tại. Cả hai đều cho phép tiếp tục.": "Open a task to send instructions, interrupt its turn or read its result. Pause stops new assignments. Interrupt all stops active turns. You can resume either way.", "Mở “Xem thay đổi” để đọc từng bản sửa. Khi chạy cô lập, chọn “Xem bản ghép” sau khi duyệt hết, kiểm tra kết quả rồi mới áp dụng. Để hoàn tác, tạo bản đảo và duyệt lại trước khi kết thúc. Phiên đã đóng chỉ dùng để xem lại.": "Open Review changes to inspect the diff. With Git isolation, verify the combined changes before applying them. Create and verify a rollback before finishing if needed. Closed sessions remain available as history.", "Tab Sơ đồ cho biết việc nào phải xong trước. Dùng phím mũi tên trái hoặc phải để chuyển tab, Ctrl + Enter để gửi và Esc để đóng hộp thoại.": "The Dependencies tab shows which tasks must finish first. Use arrow keys to switch tabs, Ctrl + Enter to send and Esc to close dialogs.", "Các lượt lập kế hoạch, thực hiện, hỏi đáp và kiểm tra đều dùng hạn mức Codex. Đóng thẻ trình duyệt không tắt máy chủ. Dùng nút nguồn để tắt.": "Planning, execution, reviews and follow-ups use Codex quota. Closing the browser does not stop the local server. Use the power button to stop it."};
+  const messages = {"Thư mục làm việc": "Choose project", "Đang kết nối": "Connecting", "Lịch sử phiên": "Session history", "Lịch sử": "History", "Hướng dẫn": "Help", "Tắt máy chủ cục bộ": "Stop local server", "Phiên mới": "NEW TASK", "Giao việc cho nhóm": "What would you like to build?", "Mục tiêu": "Your task", "Chạy Auto": "Start task", "Ngân sách và model": "Advanced settings", "Tự chia việc": "Create plan manually", "Đề xuất kế hoạch": "Suggest a plan", "Phiên gần đây": "Recent sessions", "Xem tất cả": "View all", "Phân công": "Tasks", "Thêm việc": "Add task", "Trước khi chạy": "Before you start", "Dừng lập kế hoạch": "Stop planning", "Codex đang lập kế hoạch": "Planning your task", "Đóng": "Close", "Khảo sát dự án": "Explore project", "Rà soát mã nguồn": "Review code", "Lập kế hoạch test": "Plan tests", "Đang kết nối với Swarm…": "Connecting to Swarm…", "Mô tả việc bạn muốn nhóm thực hiện…": "Describe what you want to accomplish…", "Tạo phiên mới": "New task", "Cho phép sửa tệp": "Allow file edits", "Chỉ đọc": "Read-only", "Hãy bật JavaScript để điều khiển phiên làm việc.": "Enable JavaScript to use the workspace.", "Sửa trong Git cô lập": "Edit in isolated Git worktrees", "Học từ lịch sử cục bộ": "Learn from local history", "Mẫu công việc": "Start with an example", "Tạo app ghi việc": "Build a task app", "Xây dựng ứng dụng quản lý việc cần làm.": "Build an offline task manager.", "Tìm hiểu dự án": "Explore the project", "Khám phá cấu trúc và luồng xử lý chính.": "Understand the structure and main workflows.", "Tìm lỗi và đề xuất cách cải thiện.": "Find issues and suggest improvements.", "Xác định tình huống và kết quả cần kiểm tra.": "Identify missing cases and expected results.", "Codex tự kiểm tra": "Independent review", "Giao cho agent khác duyệt kết quả. Tắt để tự duyệt từng việc.": "Another agent reviews each result. Turn off to review manually.", "Tự sửa một lần": "Repair once", "Nếu kiểm tra yêu cầu sửa, chạy lại việc đó và kiểm tra lại tối đa một vòng mỗi việc.": "Allow one repair and review cycle per task.", "Nhóm chỉ đọc tệp trong dự án.": "Agents can only read project files.", "Tôi chọn ghi trực tiếp": "Use direct edits", "Ghi lần lượt vào dự án. Dừng phiên vẫn giữ các thay đổi. Không có nút hoàn tác.": "Write directly to the project, one task at a time. Stopping keeps changes. Rollback is unavailable.", "Duyệt và chạy": "Approve and run", "Bỏ bản phân công": "Discard plan", "Công việc": "Tasks", "Mọi trạng thái": "All statuses", "Cần xử lý": "Needs attention", "Đang làm": "In progress", "Đang chờ": "Waiting", "Chờ duyệt": "Awaiting review", "Đã xong": "Completed", "Mọi agent": "All agents", "Xem nhóm": "View team", "Nhiệm vụ": "Tasks", "Sơ đồ": "Dependencies", "Nhóm": "Team", "Tệp": "Files", "Nhật ký": "Activity", "Xem kết quả": "View results", "Yêu cầu và phụ thuộc": "Assignment and dependencies", "Toàn bộ nội dung": "Full content", "Trao đổi nhóm": "Team conversation", "Quyết định": "Decisions", "Đến cuối cuộc trao đổi ↓": "Jump to latest ↓", "Gửi": "Send", "Tải báo cáo": "Download report", "Tải bản phát lại": "Download replay", "Codex đọc thư mục để đề xuất kế hoạch. Bạn có thể sửa từng việc trước khi duyệt chạy. Các lượt gọi Codex dùng hạn mức của bạn.": "Codex inspects the project to suggest a plan. Edit tasks before approving. Model calls use your Codex quota.", "Để nhóm tạo ứng dụng trên máy, bật “Cho phép sửa tệp” ở bước duyệt kế hoạch.": "To make code changes, enable file edits before approving the plan.", "Chờ việc khác": "Waiting for dependencies", "Cần sửa": "Changes requested", "Bị chặn": "Blocked", "Đã dừng": "Stopped", "Đang chạy": "Running", "Tạm dừng": "Pause", "Có thể kết thúc": "Ready to finish", "Đã đóng": "Closed", "Đang lập kế hoạch": "Planning", "Đang trả lời": "Replying", "Điều phối": "Coordinator", "Thực hiện": "Worker", "Kiểm tra": "Reviewer", "Giám sát": "Monitor", "Lập kế hoạch": "Plan", "Trả lời": "Reply", "Bắt đầu": "Start", "Giao việc": "Assign", "Kết thúc": "Finish", "Trạng thái": "Status", "Tin nhắn": "Message", "Bàn giao": "Handoff", "Yêu cầu sửa": "Request changes", "Mở lại": "Reopen", "Đã duyệt": "Accepted", "Nhận việc": "Claim task", "Chưa giao": "Unassigned", "Cả nhóm": "Everyone", "Agent phụ trách": "Assigned agent", "Sao chép": "Copy", "Đã sao chép.": "Copied.", "Quay lại": "Back", "Mất kết nối": "Disconnected", "Đã kết nối": "Connected", "Đang gửi…": "Sending…", "Phiên làm việc": "Session", "Số lượt tối đa": "Maximum turns", "Ngưỡng token": "Token limit", "Model theo vai trò": "Models by role", "Mặc định CLI": "CLI default", "Mặc định": "Default", "Mức suy luận": "Reasoning effort", "Lưu ngân sách": "Save settings", "Bản phân công": "Task plan", "Kiểm tra kế hoạch": "Review the plan", "Đề xuất lại": "Regenerate plan", "Đang chuẩn bị…": "Preparing…", "Chưa đặt tên": "Untitled", "Không phụ thuộc": "No dependencies", "Thử lại": "Retry", "Kiểm tra lại": "Check again", "Hỏi thêm": "Ask a follow-up", "Bạn": "You", "Đã xếp hàng": "Queued", "Lý do bị chặn": "Block reason", "Nhận xét": "Feedback", "Sơ đồ phụ thuộc": "Dependency graph", "Thành viên": "Team members", "Agent báo cáo": "Agent report", "Đã tạo": "Created", "Đã sửa": "Modified", "Đã xóa": "Deleted", "Kiểm tra bản ghép": "Verify combined changes", "Cách kiểm tra": "Verification method", "Chạy unittest": "Run unittest", "Xác nhận đã kiểm tra": "Confirm verification", "Áp dụng bản hoàn tác?": "Apply rollback?", "Áp dụng vào dự án?": "Apply to project?", "Xác nhận áp dụng": "Confirm apply", "Toàn bộ bản ghép": "All combined changes", "Tạo bản hoàn tác?": "Create rollback?", "Phạm vi hoàn tác": "Rollback scope", "Tạo bản hoàn tác": "Create rollback", "Đã áp dụng": "Applied", "Bạn đã kiểm tra": "Manually verified", "unittest đã đạt": "Unittest passed", "Chưa kiểm tra": "Not verified", "Bản ghép của phiên": "Combined session changes", "Áp dụng vào dự án": "Apply to project", "Xem thay đổi": "Review changes", "Đang tải thay đổi…": "Loading changes…", "Sao chép thay đổi": "Copy diff", "Tệp của phiên": "Session files", "Mở thư mục": "Open folder", "Không có hoạt động phù hợp.": "No matching activity.", "Mô tả việc bạn muốn nhóm thực hiện và kết quả mong đợi…": "Describe the task and the result you expect…", "Số agent tối đa chạy song song": "Maximum parallel agents", "Cài đặt phiên": "Session settings", "Xem mục tiêu và thư mục": "View goal and project", "Tiến độ hoàn thành": "Completion progress", "Lọc công việc theo trạng thái": "Filter tasks by status", "Lọc công việc theo agent": "Filter tasks by agent", "Danh sách công việc": "Task list", "Thông tin phiên": "Session information", "Nội dung phiên": "Session content", "Lọc trao đổi trong nhiệm vụ": "Filter task conversation", "Trao đổi và kết quả": "Conversation and results", "Tin nhắn cho agent": "Message the agent", "Tìm trong nhật ký": "Search activity", "Tìm trong nhật ký…": "Search activity…", "Hoạt động mới nhất trước": "Newest activity first", "Model và hạn mức từng lượt": "Models and usage per turn", "Đã tắt": "Stopped", "Hủy phiên": "Cancel session", "Tiếp tục": "Resume", "Dừng phiên": "Stop session", "Tạm dừng phiên": "Pause session", "Kết thúc phiên": "Finish session", "Xem kế hoạch": "View plan", "Chấp nhận": "Accept", "Từ chối": "Reject", "Duyệt": "Accept", "Ngắt lượt": "Interrupt turn", "Đổi thư mục": "Change project", "Không có phiên gần đây.": "No recent sessions.", "Lưu": "Save", "Hủy": "Cancel", "Mở": "Open", "Đang tải…": "Loading…", "Quyền sửa tệp": "File editing permission", "Cô lập Git": "Git isolation", "Bạn duyệt kết quả": "Manual review", "Chưa có kết quả cho việc này.": "No result for this task yet.", "Chưa ghi nhận thay đổi nào.": "No changes recorded yet.", "Chưa có thay đổi tệp nào được ghi nhận.": "No file changes recorded.", "Phiên chỉ đọc. Xem báo cáo trong từng nhiệm vụ.": "Read-only session. Open a task to read its report.", "Chưa có trao đổi của nhóm về việc này.": "No team conversation for this task yet.", "Chưa ghi nhận quyết định cho việc này.": "No decisions recorded for this task.", "Chọn một việc để xem lại trao đổi.": "Select a task to read its conversation.", "Chọn một việc để xem trao đổi và gửi chỉ dẫn.": "Select a task to read the conversation and send instructions.", "Chưa có trao đổi. Bạn có thể bổ sung chỉ dẫn trước khi agent bắt đầu.": "No messages yet. Add instructions before the agent starts.", "Agent đang thực hiện yêu cầu. Bạn có thể gửi thêm chỉ dẫn bên dưới.": "The agent is working. Send additional instructions below.", "Các việc bên trái phải hoàn tất trước việc bên phải. Chọn một việc để mở trao đổi.": "Tasks on the left must finish first. Select a task to open its conversation.", "Bật quyền sửa tệp để kiểm tra và áp dụng bản ghép.": "Enable file edits to verify and apply the combined changes.", "Tôi đã tự kiểm tra bản ghép": "I verified these combined changes", "Chạy unittest trên bản ghép": "Run unittest on combined changes", "Chỉ xác nhận nếu bạn đã kiểm tra đúng commit trên và kết quả đạt yêu cầu.": "Confirm only after checking the exact commit above and its results.", "unittest sẽ chạy mã của dự án trên máy này. Chỉ tiếp tục nếu bạn tin cậy mã trong bản ghép.": "Unittest executes project code on this computer. Continue only if you trust it.", "Git sẽ cập nhật nhánh hiện tại đến commit đã kiểm tra. Thao tác sẽ dừng nếu dự án đã thay đổi.": "Git updates the current branch to the verified commit. It stops if the project changed.", "Ngắt tất cả": "Interrupt all", "Chỉ dẫn được chuyển đến lượt đang chạy.": "Instructions are sent to the active turn.", "Chỉ dẫn được lưu cho lượt thực hiện tiếp theo.": "Instructions are saved for the next turn.", "Chờ kiểm tra xong để nhắn cho agent.": "Wait for review to finish before messaging the agent.", "Hỏi đáp ở chế độ chỉ đọc.": "Follow-up questions are read-only.", "Auto mặc định chỉ đọc. Việc phức tạp có thể dùng thêm một lượt Codex để chia việc. Nhập git status để xem nhanh không tốn lượt AI.": "Auto starts read-only. Complex tasks may use a planning turn. Enter git status for a local check without an AI turn.", "Đường dẫn tuyệt đối": "Absolute project path", "Đường dẫn tuyệt đối trên máy này": "Absolute path on this computer", "Chọn thư mục…": "Browse folders…", "Dùng thư mục này": "Use this folder", "Cách làm việc với Swarm": "Getting started with Swarm", "1. Chọn dự án và mục tiêu": "1. Choose a project and task", "2. Chia việc và duyệt chạy": "2. Review the plan", "3. Điều phối từng việc": "3. Follow and guide the work", "4. Duyệt và áp dụng": "4. Review and apply changes", "Nhấn đường dẫn trên thanh công cụ để chọn thư mục. Mô tả kết quả bạn cần và cách kiểm tra. Chọn số agent có thể chạy cùng lúc.": "Choose a project using the path in the toolbar. Describe the result you need and how to verify it. Auto can choose the work plan.", "Hãy để Codex đề xuất kế hoạch hoặc tự giao việc. Với việc cần kết quả từ việc khác, mở “Không phụ thuộc” để chọn việc cần xong trước. Nếu bật sửa tệp, giao mỗi tệp cho một agent.": "Let Codex suggest a plan or assign tasks manually. Set dependencies when one task needs another result. Review file permissions before starting.", "Chọn một việc để nhắn thêm chỉ dẫn, ngắt lượt hoặc xem kết quả. Tạm dừng sẽ ngừng giao việc mới. Ngắt tất cả sẽ dừng các lượt hiện tại. Cả hai đều cho phép tiếp tục.": "Open a task to send instructions, interrupt its turn or read its result. Pause stops new assignments. Interrupt all stops active turns. You can resume either way.", "Mở “Xem thay đổi” để đọc từng bản sửa. Khi chạy cô lập, chọn “Xem bản ghép” sau khi duyệt hết, kiểm tra kết quả rồi mới áp dụng. Để hoàn tác, tạo bản đảo và duyệt lại trước khi kết thúc. Phiên đã đóng chỉ dùng để xem lại.": "Open Review changes to inspect the diff. With Git isolation, verify the combined changes before applying them. Create and verify a rollback before finishing if needed. Closed sessions remain available as history.", "Tab Sơ đồ cho biết việc nào phải xong trước. Dùng phím mũi tên trái hoặc phải để chuyển tab, Ctrl + Enter để gửi và Esc để đóng hộp thoại.": "The Dependencies tab shows which tasks must finish first. Use arrow keys to switch tabs, Ctrl + Enter to send and Esc to close dialogs.", "Các lượt lập kế hoạch, thực hiện, hỏi đáp và kiểm tra đều dùng hạn mức Codex. Đóng thẻ trình duyệt không tắt máy chủ. Dùng nút nguồn để tắt.": "Planning, execution, reviews and follow-ups use Codex quota. Closing the browser does not stop the local server. Use the power button to stop it.", "Đang kiểm tra": "Verifying", "Xung đột": "Conflict", "Chưa ghép": "Not integrated", "Đã ghép": "Integrated", "Chờ ghép": "Pending integration", "Chờ chạy lại": "Retry pending", "Chờ kiểm tra": "Awaiting verification", "Dùng lại kế hoạch": "Reuse plan", "Kết thúc phiên?": "Finish session?", "Cho phép nhóm nhận việc tiếp": "Allow agents to receive more tasks", "Ngừng giao việc mới và để lượt hiện tại chạy xong": "Stop assigning new tasks and let active turns finish", "Ngắt mọi lượt đang chạy?": "Interrupt all active turns?", "Hủy hẳn phiên này?": "Permanently cancel this session?", "Xem đề xuất điều chỉnh": "Review proposed changes", "Tạm ngừng giao việc mới. Lượt hiện tại vẫn có thể chạy.": "New assignments are paused. Active turns can continue.", "Nhóm đã tạm dừng. Chọn Tiếp tục để giao việc mới.": "The session is paused. Select Resume to assign new tasks.", "Bản hoàn tác": "Rollback", "Bản ghép": "Combined changes", "đã áp dụng": "applied", "đã kiểm tra": "verified", "chưa áp dụng": "not applied", "Xem bản ghép": "View combined changes", "Đổi quyền sửa tệp": "Change file permissions", "Hoàn tác": "Rollback", "Đã duyệt mọi việc. Bạn có thể hỏi thêm, yêu cầu sửa hoặc kết thúc phiên.": "All tasks accepted. Ask a follow-up, request changes or finish the session.", "Đang chờ các lượt dừng hẳn…": "Waiting for active turns to stop…", "Không có việc phù hợp.": "No matching tasks.", "Xóa bộ lọc": "Clear filters", "Ghi trực tiếp": "Direct editing", "Quyền của phiên": "Session permissions", "Cài đặt quyền, ngân sách và chế độ kiểm tra": "Configure permissions, budget and review", "Tự kiểm tra và sửa một lần": "Review with one repair cycle", "Nêu rõ điểm cần sửa và cách kiểm tra": "Describe the change and how to verify it", "Việc được xếp hàng tới khi bạn tiếp tục phiên.": "The task is queued until you resume.", "Gửi yêu cầu sửa": "Send change request", "Tệp cần khôi phục": "Files to recover", "Thử lại sẽ chạy lượt mới trên bản riêng khác.": "Retry starts a new turn in another isolated checkout.", "Đưa vào chờ duyệt": "Submit for review", "Tên việc": "Task name", "Phạm vi, đầu ra và cách kiểm tra": "Scope, deliverables and verification", "Yêu cầu": "Assignment", "Việc mới sẽ chờ đến khi bạn tiếp tục phiên.": "New tasks wait until you resume the session.", "Việc mới có thể chạy ngay nếu agent rảnh và các việc phụ thuộc đã được duyệt.": "New tasks can start when an agent is available and dependencies are accepted.", "việc mới": "new task", "Phụ thuộc": "Dependencies", "Xem bản dở": "Inspect saved work", "Thử ghép lại": "Retry integration", "Duyệt kết quả": "Accept result", "Đã xếp hàng. Chọn Tiếp tục để chạy.": "Queued. Select Resume to run.", "Đã yêu cầu thử lại.": "Retry requested.", "Đang kiểm tra độc lập…": "Independent review in progress…", "Đã thêm vào yêu cầu": "Added to the assignment", "Đã chuyển, chờ xác nhận": "Sent, awaiting confirmation", "Codex đã nhận": "Received by Codex", "Đã lưu, chưa xác nhận": "Saved, not confirmed", "Việc cần xong trước và việc phụ thuộc": "Prerequisites and dependent tasks", "Sao chép thủ công": "Copy manually", "Chọn nội dung để sao chép": "Select content to copy", "Nhấn Ctrl + C để sao chép phần đã chọn.": "Press Ctrl + C to copy the selection.", "Chưa thể mở bảng điều khiển": "Unable to open the workspace", "Liên kết hết hiệu lực. Mở lại bằng liên kết do Swarm cung cấp.": "This link expired. Reopen using the link provided by Swarm.", "Không kết nối được với máy chủ Swarm. Bảng sẽ thử lại sau 3 giây.": "Cannot reach the Swarm server. Retrying in 3 seconds.", "Mất kết nối. Hãy kiểm tra trạng thái trước khi thử lại.": "Disconnected. Check session status before retrying.", "Git status · 0 token AI": "Git status · no AI tokens", "Đã mở phiên đang chạy trong tab khác. Bạn có thể đóng tab này.": "Opened the active session in another tab. You can close this tab.", "Máy chủ Swarm đã tắt. Bạn có thể đóng thẻ này.": "The Swarm server stopped. You can close this tab.", "Chưa tìm thấy Codex CLI. Hãy kiểm tra cài đặt và mở lại Swarm.": "Codex CLI was not found. Check the installation and reopen Swarm.", "Hãy ngắt các lượt đang chạy trước khi tắt máy chủ": "Interrupt active turns before stopping the server", "Đã khôi phục bản nháp. Kiểm tra quyền sửa tệp trước khi chạy.": "Draft restored. Review file permissions before starting.", "Nhập mục tiêu của phiên làm việc.": "Enter a goal for this session.", "CLI chưa báo danh sách model. Nhóm sẽ dùng cấu hình mặc định của CLI.": "CLI model inventory is unavailable. Using CLI defaults.", "Đặt ngân sách và chọn model cho từng vai trò": "Set usage limits and models for each role", "Mỗi agent làm lần lượt các việc được giao. Chọn việc cần hoàn tất trước nếu có phụ thuộc.": "Each agent runs its tasks sequentially. Set dependencies for tasks that must finish first.", "Giới hạn tệp được ghép": "Limit files included in integration", "Mỗi dòng một tệp hoặc thư mục tương đối. Để trống để xét các tệp agent khai báo.": "Enter one relative file or folder per line. Leave blank to use agent-reported paths.", "Tắt máy chủ Swarm?": "Stop the Swarm server?", "Tắt máy chủ": "Stop server", "Còn thay đổi chưa lưu. Xem bản dở trước khi thử lại.": "Unsaved work remains. Inspect it before retrying.", "Chưa thể ghép. Kiểm tra các tệp liên quan.": "Unable to integrate. Inspect the affected files.", "Cần xem lại kết quả.": "Review the result.", "Duyệt điều chỉnh": "Approve revised plan", "Không đủ lượt. Kiểm tra ngân sách trước khi duyệt đề xuất này.": "Insufficient turns. Review the budget before approving.", "Yêu cầu thất bại (": "Request failed (", "Model · ": "Model · ", "Mức suy luận · ": "Reasoning · ", " lượt": " turns", "Chờ ": "Waiting for ", "Phạm vi tệp ": "File scope ", "Phạm vi · ": "Scope · ", " đường dẫn": " paths", "Tên việc ": "Task name ", "Mô tả phạm vi, đầu ra và cách kiểm tra cho ": "Describe scope, deliverables and verification for ", "Xóa việc ": "Delete task ", "Mục tiêu của phiên": "Session goal", "Thư mục dự án": "Project folder", "Sao chép đường dẫn": "Copy path", "Ghi trực tiếp từng lượt": "Direct edits, one turn at a time", "Cho phép sửa trong bản cô lập": "Allow isolated edits", "Ngân sách": "Budget", "Lưu cài đặt": "Save settings", " · giữ ": " · reserved ", " suất": " slots", "chưa rõ số token của ": "usage unavailable for ", "Đổi ngân sách và model": "Change budget and models", "CLI chưa báo tên model": "CLI has not reported the model", "Đang kết nối…": "Connecting…", "Đã yêu cầu ": "Requested ", "Độ dài yêu cầu · ": "Prompt length · ", " ký tự": " characters", "Đã ngắt · ": "Interrupted · ", "Lỗi · ": "Error · ", "Vào ": "Input ", " · Ra ": " · Output ", "Chưa rõ số token": "Token usage unavailable", " lệnh": " commands", " mã thoát khác 0)": " nonzero exit codes)", "Phiên này chưa có thông tin chi tiết từng lượt.": "No per-turn details are available for this session.", "Model và token từng lượt": "Models and tokens per turn", "Kết quả v": "Result v", "Kết quả ": "Result ", "Đổi thư mục sẽ xóa mục tiêu và bản phân công chưa chạy.": "Changing project clears the goal and unstarted plan.", "Xung đột ở ": "Conflict in ", ". Yêu cầu sửa trên bản mới nhất.": ". Request changes against the latest version.", " lượt · thêm ": " turns · additional ", " lượt so với kế hoạch cũ.": " turns compared with the previous plan.", "Điều chỉnh kế hoạch · ": "Revised plan · ", "Tối đa ": "Maximum ", " việc mỗi phiên": " tasks per session", " việc cần duyệt.": " tasks await review.", " tệp": " files", " lượt đang chạy": " active turns", "Xem chi tiết từng lượt. Trong đó ": "View details for each turn. Includes ", " token đầu vào đã được lưu trong bộ nhớ đệm.": " cached input tokens.", "Yêu cầu gửi đến ": "Request sent to ", "Các việc phụ thuộc sẽ phải chạy lại. Kiểm tra ": "Dependent tasks must run again. Check ", " trước khi gửi.": " before sending.", "Yêu cầu sửa ": "Request changes ", "Khôi phục bản dở · ": "Recover saved work · ", "Ngắt lượt ": "Interrupt turn ", "Chỉ ngắt lượt của ": "Interrupt only the turn for ", ". Các việc khác vẫn tiếp tục. Tệp đã sửa được giữ nguyên.": ". Other tasks continue. File changes are preserved.", "Hỏi thêm ": "Ask ", "Nhắn cho ": "Message ", " về ": " about ", " Chọn Yêu cầu sửa để giao lại.": " Select Request changes to reassign.", "Tệp bị loại khỏi bản ghép · ": "Excluded from integration · ", "Đang chờ duyệt ": "Awaiting review ", " lượt đã kết thúc · ": " completed turns · ", "Thay đổi của ": "Changes for ", "Tệp bị loại · ": "Excluded files · ", "Mở lại bằng liên kết đầy đủ do Swarm cung cấp để kết nối với máy chủ cục bộ.": "Reopen with the full Swarm link to connect to the local server.", "Mỗi lượt sửa trong một thư mục Git riêng. Chỉ áp dụng vào dự án sau khi bạn xác nhận.": "Each turn edits a separate Git checkout. Changes reach the project only after confirmation.", "Mỗi lần kiểm tra dùng thêm một lượt Codex. Khi bật, các việc đang chờ duyệt có thể được kiểm tra ngay.": "Each review uses another Codex turn. Enabling this can start pending reviews immediately.", "Nếu cần sửa, mỗi việc được thêm tối đa một lượt thực hiện và một lượt kiểm tra.": "Allow at most one additional worker turn and one review for each task needing changes.", "Chờ các lượt đang chạy hoàn tất hoặc chọn Ngắt tất cả trước khi đổi quyền và cách kiểm tra.": "Wait for active turns or select Interrupt all before changing permissions or review settings.", " Mọi sửa đổi đều ghi vào dự án. Dừng phiên vẫn giữ thay đổi. Không có nút hoàn tác.": " All edits go directly to the project. Stopping preserves changes. Rollback is unavailable.", "Bản ghép chưa áp dụng vào dự án. Đóng phiên chỉ lưu kết quả để xem lại. Bạn sẽ không thể áp dụng từ phiên đã đóng.": "Changes have not been applied. Closing stores results as history. Closed sessions cannot apply changes.", "Sau khi đóng phiên, bạn chỉ có thể xem lại kết quả. Nếu cần hoàn tác, hãy thực hiện trước khi kết thúc.": "Closed sessions are read-only. Perform any rollback before finishing.", "Swarm sẽ tạm dừng. Chọn Tiếp tục để thử lại các việc bị ngắt. Các thay đổi tệp vẫn được giữ.": "Swarm will pause. Select Resume to retry interrupted tasks. File changes are preserved.", "Các lượt sẽ dừng và phiên sẽ đóng vĩnh viễn. Các thay đổi trên đĩa vẫn được giữ. Để tiếp tục sau, chọn Tạm dừng hoặc Ngắt tất cả.": "Turns stop and the session closes permanently. Files remain on disk. Use Pause or Interrupt all if you want to resume later.", "Swarm sẽ tạo commit đảo trên nhánh riêng. Bạn cần xem, kiểm tra và áp dụng bản hoàn tác để cập nhật dự án.": "Swarm creates a reverse commit on a separate branch. Review, verify and apply it to update the project.", "Phiên được giữ trong lịch sử của dự án. Để tiếp tục, mở lại Swarm và chọn phiên từ lịch sử.": "The session stays in project history. Reopen Swarm and choose it to continue.", "Mục tiêu và bản phân công chưa chạy sẽ mất khi tắt. Các phiên đã lưu vẫn nằm trong lịch sử.": "The unstarted goal and plan will be lost. Saved sessions remain in history.", "Kiểm tra thư mục được giữ lại. Chọn những tệp cần đưa vào bản chờ duyệt, mỗi dòng một đường dẫn tương đối.": "Inspect the preserved folder. Select files to submit for review, one relative path per line."};
   let language = 'en';
   try { language = localStorage.getItem('swarm.language') === 'vi' ? 'vi' : 'en'; } catch {}
   function apply() {
@@ -24,7 +24,8 @@ window.swarmLocale = (() => {
         if (child.nodeType !== Node.TEXT_NODE) continue;
         const current = child.textContent.trim();
         const previous = node.dataset.translationKey;
-        const key = previous && [previous, messages[previous]].includes(current) ? previous : current;
+        const key = previous && [previous, messages[previous]].includes(current) ? previous :
+          (Object.keys(messages).find(key => messages[key] === current) || current);
         if (!messages[key]) continue;
         node.dataset.translationKey = key;
         const value = language === 'vi' ? key : messages[key];
@@ -62,16 +63,16 @@ window.swarmLocale = (() => {
   const all = selector => [...document.querySelectorAll(selector)];
   const dialog = $('dialog');
   const states = {
-    queued: 'Đang chờ', working: 'Đang làm', waiting: 'Chờ việc khác', review: 'Chờ duyệt',
-    changes: 'Cần sửa', done: 'Đã xong', blocked: 'Bị chặn', stopped: 'Đã dừng',
-    active: 'Đang chạy', running: 'Đang chạy', paused: 'Tạm dừng', ready: 'Có thể kết thúc',
-    closed: 'Đã đóng', planning: 'Đang lập kế hoạch', chat: 'Đang trả lời',
+    queued: window.swarmLocale.text('Đang chờ'), working: window.swarmLocale.text('Đang làm'), waiting: window.swarmLocale.text('Chờ việc khác'), review: window.swarmLocale.text('Chờ duyệt'),
+    changes: window.swarmLocale.text('Cần sửa'), done: window.swarmLocale.text('Đã xong'), blocked: window.swarmLocale.text('Bị chặn'), stopped: window.swarmLocale.text('Đã dừng'),
+    active: window.swarmLocale.text('Đang chạy'), running: window.swarmLocale.text('Đang chạy'), paused: window.swarmLocale.text('Tạm dừng'), ready: window.swarmLocale.text('Có thể kết thúc'),
+    closed: window.swarmLocale.text('Đã đóng'), planning: window.swarmLocale.text('Đang lập kế hoạch'), chat: window.swarmLocale.text('Đang trả lời'),
   };
-  const roles = {coordinator: 'Điều phối', worker: 'Thực hiện', verifier: 'Kiểm tra', monitor: 'Giám sát'};
-  const modes = {plan: 'Lập kế hoạch', work: 'Thực hiện', review: 'Kiểm tra', chat: 'Trả lời'};
-  const labels = {start: 'Bắt đầu', brief: 'Giao việc', finish: 'Kết thúc', state: 'Trạng thái',
-    task: 'Công việc', message: 'Tin nhắn', submit: 'Bàn giao', changes: 'Yêu cầu sửa',
-    reopen: 'Mở lại', accept: 'Đã duyệt', claim: 'Nhận việc', block: 'Bị chặn', add: 'Thêm việc'};
+  const roles = {coordinator: window.swarmLocale.text('Điều phối'), worker: window.swarmLocale.text('Thực hiện'), verifier: window.swarmLocale.text('Kiểm tra'), monitor: window.swarmLocale.text('Giám sát')};
+  const modes = {plan: window.swarmLocale.text('Lập kế hoạch'), work: window.swarmLocale.text('Thực hiện'), review: window.swarmLocale.text('Kiểm tra'), chat: window.swarmLocale.text('Trả lời')};
+  const labels = {start: window.swarmLocale.text('Bắt đầu'), brief: window.swarmLocale.text('Giao việc'), finish: window.swarmLocale.text('Kết thúc'), state: window.swarmLocale.text('Trạng thái'),
+    task: window.swarmLocale.text('Công việc'), message: window.swarmLocale.text('Tin nhắn'), submit: window.swarmLocale.text('Bàn giao'), changes: window.swarmLocale.text('Yêu cầu sửa'),
+    reopen: window.swarmLocale.text('Mở lại'), accept: window.swarmLocale.text('Đã duyệt'), claim: window.swarmLocale.text('Nhận việc'), block: window.swarmLocale.text('Bị chặn'), add: window.swarmLocale.text('Thêm việc')};
   const examples = [
     'Khảo sát dự án này ở chế độ chỉ đọc. Chia nhóm tìm hiểu kiến trúc, cách chạy và các phần chính. Bàn giao hướng dẫn cho người mới, kèm đường dẫn tới tệp liên quan.',
     'Rà soát mã nguồn ở chế độ chỉ đọc. Chia phạm vi theo từng mô-đun. Nêu lỗi logic hoặc nguy cơ hồi quy theo mức ảnh hưởng, dẫn đường dẫn, số dòng và đề xuất cách kiểm tra.',
@@ -122,7 +123,7 @@ window.swarmLocale = (() => {
   const getJob = id => state.jobs.find(job => job.task === id);
   const params = t => ({runId: state.run.id, task: t.id, revision: t.revision, commit: t.commit});
   const locked = () => state.integration?.applied || state.integration?.rollback;
-  const nameOf = name => !name ? 'Chưa giao' : name === '@all' ? 'Cả nhóm' : '@' + name;
+  const nameOf = name => !name ? window.swarmLocale.text('Chưa giao') : name === '@all' ? window.swarmLocale.text('Cả nhóm') : '@' + name;
   const label = (map, key) => Object.hasOwn(map, key) ? map[key] : key;
   const normalize = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
   const selectedDeps = box => [...box.querySelectorAll('input:checked')].map(input => input.value);
@@ -179,7 +180,7 @@ window.swarmLocale = (() => {
   }
   function selectOwner(names, current) {
     const control = el('select');
-    control.setAttribute('aria-label', 'Agent phụ trách');
+    control.setAttribute('aria-label', window.swarmLocale.text('Agent phụ trách'));
     names.forEach(name => control.add(new Option(nameOf(name), name)));
     if (names.includes(current)) control.value = current;
     return control;
@@ -194,18 +195,18 @@ window.swarmLocale = (() => {
       noticeTimer = setTimeout(() => { box.hidden = true; }, error ? 8500 : 3200);
     }
   }
-  function copyButton(text, caption = 'Sao chép') {
+  function copyButton(text, caption = window.swarmLocale.text('Sao chép')) {
     return button(caption, async () => {
       try {
         await navigator.clipboard.writeText(text);
         if (dialog.open) {
           $('dialog-error').hidden = false;
-          $('dialog-error').textContent = 'Đã sao chép.';
-        } else announce('Đã sao chép.');
+          $('dialog-error').textContent = window.swarmLocale.text('Đã sao chép.');
+        } else announce(window.swarmLocale.text('Đã sao chép.'));
       } catch {
-        const area = textField('textarea', text, 'Chọn nội dung để sao chép');
+        const area = textField('textarea', text, window.swarmLocale.text('Chọn nội dung để sao chép'));
         area.readOnly = true;
-        modal('Sao chép thủ công', [paragraph('Nhấn Ctrl + C để sao chép phần đã chọn.'), area]);
+        modal(window.swarmLocale.text('Sao chép thủ công'), [paragraph(window.swarmLocale.text('Nhấn Ctrl + C để sao chép phần đã chọn.')), area]);
         area.select();
       }
     }, 'compact', 'copy');
@@ -220,7 +221,7 @@ window.swarmLocale = (() => {
     if (submit) {
       const confirm = button(submitText, null, type);
       confirm.type = 'submit';
-      actions.append(button('Quay lại', () => dialog.close(), 'quiet'), confirm);
+      actions.append(button(window.swarmLocale.text('Quay lại'), () => dialog.close(), 'quiet'), confirm);
     }
     $('dialog-form').onsubmit = async event => {
       event.preventDefault();
@@ -288,7 +289,7 @@ window.swarmLocale = (() => {
     if (result.ok && ['/api/viewer', '/api/report'].includes(url)) return result.blob();
     const data = await result.json().catch(() => ({}));
     if (!result.ok) {
-      const error = new Error(data.error || 'Yêu cầu thất bại (' + result.status + ').');
+      const error = new Error(data.error || window.swarmLocale.text('Yêu cầu thất bại (') + result.status + ').');
       error.status = result.status;
       throw error;
     }
@@ -305,10 +306,10 @@ window.swarmLocale = (() => {
     if (!stopped) pollTimer = setTimeout(poll, ms);
   }
   function disconnected(message, terminal) {
-    connection('Mất kết nối', false);
+    connection(window.swarmLocale.text('Mất kết nối'), false);
     $('alert').textContent = message;
     $('alert').hidden = false;
-    if (!state) $('splash').textContent = 'Chưa thể mở bảng điều khiển';
+    if (!state) $('splash').textContent = window.swarmLocale.text('Chưa thể mở bảng điều khiển');
     if (terminal) stopped = true;
   }
   async function poll() {
@@ -319,8 +320,8 @@ window.swarmLocale = (() => {
     catch (error) {
       if (key !== generation) return;
       const unauthorized = [401, 403].includes(error.status);
-      disconnected(unauthorized ? 'Liên kết hết hiệu lực. Mở lại bằng liên kết do Swarm cung cấp.' :
-        'Không kết nối được với máy chủ Swarm. Bảng sẽ thử lại sau 3 giây.', unauthorized);
+      disconnected(unauthorized ? window.swarmLocale.text('Liên kết hết hiệu lực. Mở lại bằng liên kết do Swarm cung cấp.') :
+        window.swarmLocale.text('Không kết nối được với máy chủ Swarm. Bảng sẽ thử lại sau 3 giây.'), unauthorized);
       schedule(3000);
       return;
     }
@@ -335,14 +336,14 @@ window.swarmLocale = (() => {
     document.body.setAttribute('aria-busy', 'true');
     $('decisions').inert = true;
     $('dialog-actions').inert = true;
-    connection('Đang gửi…', true);
+    connection(window.swarmLocale.text('Đang gửi…'), true);
     let next;
     try {
       const run = state?.run ? {runId: state.run.id} : {};
       next = await request('/api/action', {action: actionName, expectedWorkspace: state?.workspace, ...run, ...fields});
     } catch (err) {
-      announce(err.status ? err.message : 'Mất kết nối. Hãy kiểm tra trạng thái trước khi thử lại.', true);
-      if (!err.status) connection('Mất kết nối', false);
+      announce(err.status ? err.message : window.swarmLocale.text('Mất kết nối. Hãy kiểm tra trạng thái trước khi thử lại.'), true);
+      if (!err.status) connection(window.swarmLocale.text('Mất kết nối'), false);
       return false;
     } finally {
       sending = false;
@@ -352,12 +353,12 @@ window.swarmLocale = (() => {
       schedule(next ? 1200 : 150);
     }
     if (typeof next.localResult === 'string') {
-      modal('Git status · 0 token AI', [paragraph(next.localResult, 'mono prose')]);
-      connection('Đã kết nối', true);
+      modal(window.swarmLocale.text('Git status · 0 token AI'), [paragraph(next.localResult, 'mono prose')]);
+      connection(window.swarmLocale.text('Đã kết nối'), true);
       return true;
     }
     if (next.reconnected) {
-      announce('Đã mở phiên đang chạy trong tab khác. Bạn có thể đóng tab này.');
+      announce(window.swarmLocale.text('Đã mở phiên đang chạy trong tab khác. Bạn có thể đóng tab này.'));
       return true;
     }
     if (actionName === 'quit') {
@@ -369,17 +370,17 @@ window.swarmLocale = (() => {
       document.body.classList.remove('in-run');
       $('setup').hidden = $('run').hidden = $('alert').hidden = true;
       $('welcome').hidden = false;
-      $('splash').textContent = 'Máy chủ Swarm đã tắt. Bạn có thể đóng thẻ này.';
+      $('splash').textContent = window.swarmLocale.text('Máy chủ Swarm đã tắt. Bạn có thể đóng thẻ này.');
       $('history').disabled = $('quit').disabled = $('workspace').disabled = true;
-      connection('Đã tắt', false);
+      connection(window.swarmLocale.text('Đã tắt'), false);
     } else applyState(next, actionName);
     return true;
   }
   function applyState(data, source = '') {
     const old = state;
     state = data;
-    connection('Đã kết nối', true);
-    const issue = [data.error, data.codex === false && 'Chưa tìm thấy Codex CLI. Hãy kiểm tra cài đặt và mở lại Swarm.'].filter(Boolean).join(' ');
+    connection(window.swarmLocale.text('Đã kết nối'), true);
+    const issue = [data.error, data.codex === false && window.swarmLocale.text('Chưa tìm thấy Codex CLI. Hãy kiểm tra cài đặt và mở lại Swarm.')].filter(Boolean).join(' ');
     $('alert').hidden = !issue;
     if ($('alert').textContent !== issue) $('alert').textContent = issue;
     const snapshot = JSON.stringify(data);
@@ -409,10 +410,10 @@ window.swarmLocale = (() => {
     $('workspace').disabled = data.phase === 'planning';
     $('history').disabled = false;
     $('quit').disabled = !!data.jobs.length || data.phase === 'planning';
-    $('quit').title = $('quit').disabled ? 'Hãy ngắt các lượt đang chạy trước khi tắt máy chủ' : 'Tắt máy chủ cục bộ';
+    $('quit').title = $('quit').disabled ? window.swarmLocale.text('Hãy ngắt các lượt đang chạy trước khi tắt máy chủ') : window.swarmLocale.text('Tắt máy chủ cục bộ');
     if (data.run) {
       draft = [];
-      document.title = (data.run.title || 'Phiên làm việc').slice(0, 70) + ' · Swarm Anything';
+      document.title = (data.run.title || window.swarmLocale.text('Phiên làm việc')).slice(0, 70) + ' · Swarm Anything';
       if (source === 'add') {
         selected = tasks().at(-1)?.id || '';
         tab = 'thread';
@@ -436,7 +437,7 @@ window.swarmLocale = (() => {
         $('repair').checked = false;
         draft = (sourcePlan.plan || []).map(t => ({...t, deps: [...t.deps]}));
         renderRows();
-        if (local && draft.length) announce('Đã khôi phục bản nháp. Kiểm tra quyền sửa tệp trước khi chạy.');
+        if (local && draft.length) announce(window.swarmLocale.text('Đã khôi phục bản nháp. Kiểm tra quyền sửa tệp trước khi chạy.'));
       }
       renderSetup();
       saveDraft();
@@ -454,7 +455,7 @@ window.swarmLocale = (() => {
   function writeTip() { $('write-tip').hidden = $('write').checked || !$('goal').value.includes('swarm-todo'); }
   function validGoal() {
     const field = $('goal');
-    field.setCustomValidity(field.value.trim() ? '' : 'Nhập mục tiêu của phiên làm việc.');
+    field.setCustomValidity(field.value.trim() ? '' : window.swarmLocale.text('Nhập mục tiêu của phiên làm việc.'));
     return field.reportValidity();
   }
   function limitFields(budget) {
@@ -465,33 +466,33 @@ window.swarmLocale = (() => {
       return field;
     };
     const turns = number('max-turns', budget.maxTurns), tokens = number('token-limit', budget.tokenLimit);
-    const row = line(labeled('Số lượt tối đa', turns), labeled('Ngưỡng token', tokens));
+    const row = line(labeled(window.swarmLocale.text('Số lượt tối đa'), turns), labeled(window.swarmLocale.text('Ngưỡng token'), tokens));
     row.classList.add('limit-row');
     root.append(row, paragraph('Đặt 0 để bỏ giới hạn. Mỗi lượt lập kế hoạch, thực hiện, kiểm tra hay hỏi đáp đều chiếm một suất. Các lượt đang chạy có thể vượt ngưỡng token.', 'small'));
     if (state.budget?.usedTurns) root.append(paragraph(usageText(), 'mono'));
     const controls = {};
     const models = Object.keys(state.models || {});
-    root.append(el('h3', 'Model theo vai trò'));
-    if (!models.length) root.append(paragraph('CLI chưa báo danh sách model. Nhóm sẽ dùng cấu hình mặc định của CLI.', 'hint'));
+    root.append(el('h3', window.swarmLocale.text('Model theo vai trò')));
+    if (!models.length) root.append(paragraph(window.swarmLocale.text('CLI chưa báo danh sách model. Nhóm sẽ dùng cấu hình mặc định của CLI.'), 'hint'));
     for (const key of ['plan', 'work', 'review']) {
       const current = budget.roles?.[key] || {};
       const model = el('select'), effort = el('select');
       model.id = 'model-' + key;
       effort.id = 'effort-' + key;
-      model.setAttribute('aria-label', 'Model · ' + modes[key]);
-      effort.setAttribute('aria-label', 'Mức suy luận · ' + modes[key]);
-      model.add(new Option('Mặc định CLI', ''));
+      model.setAttribute('aria-label', window.swarmLocale.text('Model · ') + modes[key]);
+      effort.setAttribute('aria-label', window.swarmLocale.text('Mức suy luận · ') + modes[key]);
+      model.add(new Option(window.swarmLocale.text('Mặc định CLI'), ''));
       for (const name of models) model.add(new Option(name, name));
       if (models.includes(current.model)) model.value = current.model;
       model.onchange = () => {
         const choices = model.value ? state.models[model.value] : [];
-        effort.replaceChildren(new Option('Mặc định', ''), ...choices.map(v => new Option(v, v)));
+        effort.replaceChildren(new Option(window.swarmLocale.text('Mặc định'), ''), ...choices.map(v => new Option(v, v)));
         effort.disabled = !choices.length;
       };
       model.onchange();
       if (model.value && [...effort.options].some(o => o.value === current.effort)) effort.value = current.effort;
       if (models.length) {
-        const role = line(labeled(modes[key], model), labeled('Mức suy luận', effort));
+        const role = line(labeled(modes[key], model), labeled(window.swarmLocale.text('Mức suy luận'), effort));
         role.classList.add('limit-row');
         root.append(role);
       }
@@ -506,7 +507,7 @@ window.swarmLocale = (() => {
   }
   $('limits').onclick = () => {
     const editor = limitFields(limits);
-    modal('Ngân sách và model', [editor.root], 'Lưu ngân sách', () => {
+    modal(window.swarmLocale.text('Ngân sách và model'), [editor.root], window.swarmLocale.text('Lưu ngân sách'), () => {
       limits = editor.read();
       renderSetup();
       saveDraft();
@@ -517,13 +518,13 @@ window.swarmLocale = (() => {
     const planning = state.phase === 'planning';
     const editing = !planning && !!draft.length;
     $('setup').classList.toggle('editing', editing);
-    $('stage').textContent = window.swarmLocale.text(editing ? 'Bản phân công' : 'Phiên mới');
-    $('headline').textContent = window.swarmLocale.text(editing ? 'Kiểm tra kế hoạch' : 'Giao việc cho nhóm');
+    $('stage').textContent = window.swarmLocale.text(editing ? window.swarmLocale.text('Bản phân công') : window.swarmLocale.text('Phiên mới'));
+    $('headline').textContent = window.swarmLocale.text(editing ? window.swarmLocale.text('Kiểm tra kế hoạch') : window.swarmLocale.text('Giao việc cho nhóm'));
     $('goal').disabled = $('parallel').disabled = planning;
     $('limits').hidden = planning;
-    const summary = [limits.maxTurns && num.format(limits.maxTurns) + ' lượt', limits.tokenLimit && num.format(limits.tokenLimit) + ' token'].filter(Boolean);
-    $('limits').textContent = summary.join(' · ') || 'Ngân sách và model';
-    $('limits').title = 'Đặt ngân sách và chọn model cho từng vai trò';
+    const summary = [limits.maxTurns && num.format(limits.maxTurns) + window.swarmLocale.text(' lượt'), limits.tokenLimit && num.format(limits.tokenLimit) + ' token'].filter(Boolean);
+    $('limits').textContent = summary.join(' · ') || window.swarmLocale.text('Ngân sách và model');
+    $('limits').title = window.swarmLocale.text('Đặt ngân sách và chọn model cho từng vai trò');
     $('goal').rows = editing ? 2 : 4;
     $('suggestions').hidden = planning || editing;
     $('planning').hidden = !planning;
@@ -533,13 +534,13 @@ window.swarmLocale = (() => {
     $('manual').hidden = planning || editing;
     $('plan').hidden = planning;
     $('plan').disabled = !state.codex;
-    $('plan').querySelector('span').textContent = editing ? 'Đề xuất lại' : 'Đề xuất kế hoạch';
+    $('plan').querySelector('span').textContent = editing ? window.swarmLocale.text('Đề xuất lại') : window.swarmLocale.text('Đề xuất kế hoạch');
     $('draft').hidden = !editing;
     $('usage-hint').textContent = editing ?
-      'Mỗi agent làm lần lượt các việc được giao. Chọn việc cần hoàn tất trước nếu có phụ thuộc.' :
-      'Auto mặc định chỉ đọc. Việc phức tạp có thể dùng thêm một lượt Codex để chia việc. Nhập git status để xem nhanh không tốn lượt AI.';
+      window.swarmLocale.text('Mỗi agent làm lần lượt các việc được giao. Chọn việc cần hoàn tất trước nếu có phụ thuộc.') :
+      window.swarmLocale.text('Auto mặc định chỉ đọc. Việc phức tạp có thể dùng thêm một lượt Codex để chia việc. Nhập git status để xem nhanh không tốn lượt AI.');
     const planner = state.jobs.find(j => j.mode === 'plan');
-    $('planning-activity').textContent = (planner?.activity || 'Đang chuẩn bị…') + (planner?.model ? ' · ' + planner.model : '');
+    $('planning-activity').textContent = (planner?.activity || window.swarmLocale.text('Đang chuẩn bị…')) + (planner?.model ? ' · ' + planner.model : '');
     $('recent').hidden = editing || planning || !state.history?.length;
     if (!$('recent').hidden && changed('recent', state.history)) {
       $('recent-list').replaceChildren(...state.history.slice(0, 4).map(historyRow));
@@ -557,12 +558,12 @@ window.swarmLocale = (() => {
       field.value = entry.id;
       field.checked = selectedValues.includes(entry.id);
       const l = el('label');
-      l.append(field, el('span', entry.id + ' · ' + (entry.title || 'Chưa đặt tên')));
+      l.append(field, el('span', entry.id + ' · ' + (entry.title || window.swarmLocale.text('Chưa đặt tên'))));
       wrap.append(l);
     }
     function describe() {
       const ids = selectedDeps(wrap);
-      summary.textContent = ids.length ? 'Chờ ' + ids.join(', ') : 'Không phụ thuộc';
+      summary.textContent = ids.length ? window.swarmLocale.text('Chờ ') + ids.join(', ') : window.swarmLocale.text('Không phụ thuộc');
       return ids;
     }
     describe();
@@ -581,17 +582,17 @@ window.swarmLocale = (() => {
   const paths = input => [...new Set(input.value.split('\n').map(s => s.trim()).filter(Boolean))];
   function scopeField(row, id, onChange) {
     const box = el('details', null, 'scope');
-    const field = textField('textarea', (row.scope || []).join('\n'), 'Phạm vi tệp ' + id);
+    const field = textField('textarea', (row.scope || []).join('\n'), window.swarmLocale.text('Phạm vi tệp ') + id);
     field.placeholder = 'src\ntests/test_app.py';
     field.required = false;
     field.rows = 2;
     const summary = el('summary');
     function describe() {
-      summary.textContent = row.scope?.length ? 'Phạm vi · ' + row.scope.length + ' đường dẫn' : 'Giới hạn tệp được ghép';
+      summary.textContent = row.scope?.length ? window.swarmLocale.text('Phạm vi · ') + row.scope.length + window.swarmLocale.text(' đường dẫn') : window.swarmLocale.text('Giới hạn tệp được ghép');
     }
     describe();
     field.oninput = () => { row.scope = paths(field); describe(); onChange?.(); };
-    box.append(summary, paragraph('Mỗi dòng một tệp hoặc thư mục tương đối. Để trống để xét các tệp agent khai báo.', 'small'), field);
+    box.append(summary, paragraph(window.swarmLocale.text('Mỗi dòng một tệp hoặc thư mục tương đối. Để trống để xét các tệp agent khai báo.'), 'small'), field);
     return box;
   }
   function renderRows() {
@@ -599,10 +600,10 @@ window.swarmLocale = (() => {
     const rows = draft.map((t, i) => {
       const card = el('article', null, 'panel draft-row');
       const id = 'T' + (i + 1);
-      const title = textField('input', t.title, 'Tên việc ' + id, 180);
-      const brief = textField('textarea', t.brief, 'Mô tả phạm vi, đầu ra và cách kiểm tra cho ' + id);
+      const title = textField('input', t.title, window.swarmLocale.text('Tên việc ') + id, 180);
+      const brief = textField('textarea', t.brief, window.swarmLocale.text('Mô tả phạm vi, đầu ra và cách kiểm tra cho ') + id);
       const remove = button('', () => removeRow(i), 'quiet icon-btn danger', 'close');
-      remove.title = 'Xóa việc ' + id;
+      remove.title = window.swarmLocale.text('Xóa việc ') + id;
       remove.setAttribute('aria-label', remove.title);
       remove.disabled = draft.length === 1;
       const header = el('div', null, 'row-title');
@@ -616,11 +617,11 @@ window.swarmLocale = (() => {
       });
       const info = line(labeled('Giao cho', owner), deps);
       info.classList.add('row-meta');
-      card.append(header, brief, info, t.readOnly ? badge('review', 'Chỉ đọc') : scopeField(t, id, updatePlan));
+      card.append(header, brief, info, t.readOnly ? badge('review', window.swarmLocale.text('Chỉ đọc')) : scopeField(t, id, updatePlan));
       title.oninput = () => {
         t.title = title.value;
         for (const input of all('#rows .deps input')) {
-          if (input.value === id) input.nextElementSibling.textContent = id + ' · ' + (t.title || 'Chưa đặt tên');
+          if (input.value === id) input.nextElementSibling.textContent = id + ' · ' + (t.title || window.swarmLocale.text('Chưa đặt tên'));
         }
         updatePlan();
       };
@@ -666,7 +667,7 @@ window.swarmLocale = (() => {
     const write = $('write').checked;
     $('direct-option').hidden = !write || canIsolate;
     if ($('direct-option').hidden) $('direct').checked = false;
-    $('access-note').textContent = !write ? 'Nhóm chỉ đọc tệp trong dự án.' : canIsolate ?
+    $('access-note').textContent = !write ? window.swarmLocale.text('Nhóm chỉ đọc tệp trong dự án.') : canIsolate ?
       'Git cô lập từng lượt. Bạn sẽ xem và áp dụng bản ghép sau khi duyệt các việc.' :
       (state.probe?.reason || 'Chưa thể cô lập bằng Git.') + ' Bỏ chọn để tiếp tục ở chế độ chỉ đọc.';
     $('rows').classList.toggle('can-scope', !!(write && canIsolate));
@@ -706,7 +707,7 @@ window.swarmLocale = (() => {
       return action('auto', {goal: payload.goal, budget: limits, learn: $('auto-learn').checked, write: $('auto-write').checked});
     }
     const propose = () => action('plan', payload);
-    if (draft.length) confirmAction('Đề xuất kế hoạch mới?', 'Kế hoạch mới của Codex sẽ thay thế bản phân công hiện tại.', 'Đề xuất lại', propose, 'primary');
+    if (draft.length) confirmAction('Đề xuất kế hoạch mới?', 'Kế hoạch mới của Codex sẽ thay thế bản phân công hiện tại.', window.swarmLocale.text('Đề xuất lại'), propose, 'primary');
     else propose();
   };
   $('manual').onclick = () => {
@@ -793,18 +794,18 @@ window.swarmLocale = (() => {
     if (!items.length) children.push(paragraph('Chưa có phiên nào trong thư mục này.', 'hint'));
     const list = el('div');
     list.append(...items.map(historyRow));
-    modal('Lịch sử phiên', [...children, list]);
+    modal(window.swarmLocale.text('Lịch sử phiên'), [...children, list]);
   }
   $('history').onclick = $('all-history').onclick = showHistory;
   function showGoal() {
-    modal('Mục tiêu của phiên', [paragraph(state.goal || state.run.title, 'prose'),
-      el('h3', 'Thư mục dự án'), paragraph(state.workspace, 'mono'), copyButton(state.workspace, 'Sao chép đường dẫn'),
+    modal(window.swarmLocale.text('Mục tiêu của phiên'), [paragraph(state.goal || state.run.title, 'prose'),
+      el('h3', window.swarmLocale.text('Thư mục dự án')), paragraph(state.workspace, 'mono'), copyButton(state.workspace, window.swarmLocale.text('Sao chép đường dẫn')),
       paragraph($('policy').textContent, 'hint')]);
   }
   $('show-goal').onclick = showGoal;
   function settings() {
     if (state.jobs.length) {
-      modal('Cài đặt phiên', [paragraph('Chờ các lượt đang chạy hoàn tất hoặc chọn Ngắt tất cả trước khi đổi quyền và cách kiểm tra.'), paragraph($('policy').textContent, 'hint')]);
+      modal(window.swarmLocale.text('Cài đặt phiên'), [paragraph(window.swarmLocale.text('Chờ các lượt đang chạy hoàn tất hoặc chọn Ngắt tất cả trước khi đổi quyền và cách kiểm tra.')), paragraph($('policy').textContent, 'hint')]);
       return;
     }
     const id = state.run.id;
@@ -820,11 +821,11 @@ window.swarmLocale = (() => {
       return box;
     };
     const direct = state.mode === 'direct' || (!state.integration && !state.probe?.eligible);
-    const write = toggle('write', direct ? 'Ghi trực tiếp từng lượt' : 'Cho phép sửa trong bản cô lập', direct ?
-      (state.probe?.reason || '') + ' Mọi sửa đổi đều ghi vào dự án. Dừng phiên vẫn giữ thay đổi. Không có nút hoàn tác.' :
-      'Mỗi lượt sửa trong một thư mục Git riêng. Chỉ áp dụng vào dự án sau khi bạn xác nhận.');
-    const review = toggle('autoReview', 'Codex tự kiểm tra', 'Mỗi lần kiểm tra dùng thêm một lượt Codex. Khi bật, các việc đang chờ duyệt có thể được kiểm tra ngay.');
-    const repair = toggle('autoRepair', 'Tự sửa một lần', 'Nếu cần sửa, mỗi việc được thêm tối đa một lượt thực hiện và một lượt kiểm tra.');
+    const write = toggle('write', direct ? window.swarmLocale.text('Ghi trực tiếp từng lượt') : window.swarmLocale.text('Cho phép sửa trong bản cô lập'), direct ?
+      (state.probe?.reason || '') + window.swarmLocale.text(' Mọi sửa đổi đều ghi vào dự án. Dừng phiên vẫn giữ thay đổi. Không có nút hoàn tác.') :
+      window.swarmLocale.text('Mỗi lượt sửa trong một thư mục Git riêng. Chỉ áp dụng vào dự án sau khi bạn xác nhận.'));
+    const review = toggle('autoReview', window.swarmLocale.text('Codex tự kiểm tra'), window.swarmLocale.text('Mỗi lần kiểm tra dùng thêm một lượt Codex. Khi bật, các việc đang chờ duyệt có thể được kiểm tra ngay.'));
+    const repair = toggle('autoRepair', window.swarmLocale.text('Tự sửa một lần'), window.swarmLocale.text('Nếu cần sửa, mỗi việc được thêm tối đa một lượt thực hiện và một lượt kiểm tra.'));
     fields.autoReview.onchange = () => {
       repair.hidden = !fields.autoReview.checked;
       if (repair.hidden) fields.autoRepair.checked = false;
@@ -832,8 +833,8 @@ window.swarmLocale = (() => {
     fields.autoReview.onchange();
     const budget = limitFields(state.budget || {});
     for (const field of Object.values(fields)) field.disabled = !!locked();
-    modal('Cài đặt phiên', [paragraph(state.workspace, 'mono'), write, review, repair,
-      el('h3', 'Ngân sách'), budget.root], 'Lưu cài đặt',
+    modal(window.swarmLocale.text('Cài đặt phiên'), [paragraph(state.workspace, 'mono'), write, review, repair,
+      el('h3', window.swarmLocale.text('Ngân sách')), budget.root], window.swarmLocale.text('Lưu cài đặt'),
       () => action('settings', {runId: id, write: fields.write.checked, budget: budget.read(),
         mode: !fields.write.checked ? 'readonly' : direct ? 'direct' : 'isolated',
         autoReview: fields.autoReview.checked, autoRepair: fields.autoRepair.checked}));
@@ -844,60 +845,60 @@ window.swarmLocale = (() => {
   function usageText() {
     const budget = state.budget || {};
     const count = budget.usedTurns ?? state.turns.length;
-    const reserved = budget.reserved ? ' · giữ ' + budget.reserved + ' suất' : '';
+    const reserved = budget.reserved ? window.swarmLocale.text(' · giữ ') + budget.reserved + window.swarmLocale.text(' suất') : '';
     const tokens = budget.tokens ?? (state.usage.input + state.usage.output);
     const missing = budget.unknown ?? state.turns.filter(t => !usageKnown(t)).length;
     const amount = (n, max) => num.format(n) + (max ? '/' + num.format(max) : '');
-    return amount(count, budget.maxTurns) + ' lượt' + reserved + ' · ' + tokenText(tokens, missing, budget.tokenLimit);
+    return amount(count, budget.maxTurns) + window.swarmLocale.text(' lượt') + reserved + ' · ' + tokenText(tokens, missing, budget.tokenLimit);
   }
   function tokenText(tokens, missing, max) {
     const total = tokens || !missing ? num.format(tokens) + (max ? '/' + num.format(max) : '') + ' token' : '';
-    const unknown = missing ? 'chưa rõ số token của ' + missing + ' lượt' : '';
+    const unknown = missing ? window.swarmLocale.text('chưa rõ số token của ') + missing + window.swarmLocale.text(' lượt') : '';
     return [total, unknown].filter(Boolean).join(' · ');
   }
   function turnDetails() {
     const nodes = [paragraph(usageText(), 'mono'), paragraph('Số liệu do CLI báo, gồm ' + num.format(state.usage.cached || 0) + ' token đã lưu trong bộ nhớ đệm. Tổng token không tính các lượt chưa rõ mức dùng.', 'hint')];
-    if (state.phase !== 'closed') nodes.push(button('Đổi ngân sách và model', settings, 'compact'));
+    if (state.phase !== 'closed') nodes.push(button(window.swarmLocale.text('Đổi ngân sách và model'), settings, 'compact'));
     for (const job of [...state.jobs, ...[...state.turns].reverse()]) {
       const box = el('article', null, 'turn-record');
       const task = job.mode === 'plan' ? '' : ' · ' + job.task;
       box.append(el('strong', nameOf(job.agent) + task + ' · ' + label(modes, job.mode)),
-        paragraph(modelName(job) || (job.ended ? 'CLI chưa báo tên model' : 'Đang kết nối…'), 'mono'));
-      if (job.requestedModel) box.append(paragraph('Đã yêu cầu ' + modelName({model: job.requestedModel, effort: job.requestedEffort}), 'small'));
-      if (job.promptChars) box.append(paragraph('Độ dài yêu cầu · ' + num.format(job.promptChars) + ' ký tự', 'small'));
+        paragraph(modelName(job) || (job.ended ? window.swarmLocale.text('CLI chưa báo tên model') : window.swarmLocale.text('Đang kết nối…')), 'mono'));
+      if (job.requestedModel) box.append(paragraph(window.swarmLocale.text('Đã yêu cầu ') + modelName({model: job.requestedModel, effort: job.requestedEffort}), 'small'));
+      if (job.promptChars) box.append(paragraph(window.swarmLocale.text('Độ dài yêu cầu · ') + num.format(job.promptChars) + window.swarmLocale.text(' ký tự'), 'small'));
       if (job.ended) {
-        const result = job.interrupted ? 'Đã ngắt · ' : job.error ? 'Lỗi · ' : '';
-        const usage = usageKnown(job) ? 'Vào ' + num.format(job.usage.input) + ' · Ra ' + num.format(job.usage.output) : 'Chưa rõ số token';
-        box.append(paragraph(result + usage + ' · ' + job.commands + ' lệnh' + (job.failedCommands ? ' (' + job.failedCommands + ' mã thoát khác 0)' : ''), 'small'));
+        const result = job.interrupted ? window.swarmLocale.text('Đã ngắt · ') : job.error ? window.swarmLocale.text('Lỗi · ') : '';
+        const usage = usageKnown(job) ? window.swarmLocale.text('Vào ') + num.format(job.usage.input) + window.swarmLocale.text(' · Ra ') + num.format(job.usage.output) : window.swarmLocale.text('Chưa rõ số token');
+        box.append(paragraph(result + usage + ' · ' + job.commands + window.swarmLocale.text(' lệnh') + (job.failedCommands ? ' (' + job.failedCommands + window.swarmLocale.text(' mã thoát khác 0)') : ''), 'small'));
       } else box.append(paragraph(job.activity, 'hint'));
       nodes.push(box);
     }
     if (state.route) nodes.unshift(paragraph(state.route.reason, 'hint'));
-    if (!state.turns.length && !state.jobs.length) nodes.push(paragraph('Phiên này chưa có thông tin chi tiết từng lượt.'));
-    modal('Model và token từng lượt', nodes);
+    if (!state.turns.length && !state.jobs.length) nodes.push(paragraph(window.swarmLocale.text('Phiên này chưa có thông tin chi tiết từng lượt.')));
+    modal(window.swarmLocale.text('Model và token từng lượt'), nodes);
   }
   $('usage').onclick = turnDetails;
   $('read-result').onclick = () => {
     const t = getTask(selected);
     if (!t?.evidence) return;
-    const children = [paragraph(t.title), resultBox('Kết quả v' + t.revision + ' · ' + nameOf(t.owner), t.evidence)];
+    const children = [paragraph(t.title), resultBox(window.swarmLocale.text('Kết quả v') + t.revision + ' · ' + nameOf(t.owner), t.evidence)];
     if (t.feedback) children.push(feedbackBox(t));
-    modal('Kết quả ' + t.id, children);
+    modal(window.swarmLocale.text('Kết quả ') + t.id, children);
     dialog.classList.add('wide');
   };
   $('workspace').onclick = () => {
     if (state.run) return showGoal();
-    const path = textField('input', state.workspace, 'Đường dẫn tuyệt đối', 4096);
-    const picker = button('Chọn thư mục…', async () => {
+    const path = textField('input', state.workspace, window.swarmLocale.text('Đường dẫn tuyệt đối'), 4096);
+    const picker = button(window.swarmLocale.text('Chọn thư mục…'), async () => {
       picker.disabled = true;
       if (await action('pick')) dialog.close();
       picker.disabled = false;
     }, 'compact', 'folder');
-    const children = [labeled('Đường dẫn tuyệt đối trên máy này', path), picker];
-    if (draft.length || $('goal').value.trim()) children.push(paragraph('Đổi thư mục sẽ xóa mục tiêu và bản phân công chưa chạy.', 'warning'));
-    modal('Thư mục làm việc', children, 'Dùng thư mục này', () => path.value.trim() === state.workspace || action('workspace', {path: path.value.trim()}));
+    const children = [labeled(window.swarmLocale.text('Đường dẫn tuyệt đối trên máy này'), path), picker];
+    if (draft.length || $('goal').value.trim()) children.push(paragraph(window.swarmLocale.text('Đổi thư mục sẽ xóa mục tiêu và bản phân công chưa chạy.'), 'warning'));
+    modal(window.swarmLocale.text('Thư mục làm việc'), children, window.swarmLocale.text('Dùng thư mục này'), () => path.value.trim() === state.workspace || action('workspace', {path: path.value.trim()}));
   };
-  $('help').onclick = () => modal('Cách làm việc với Swarm', [
+  $('help').onclick = () => modal(window.swarmLocale.text('Cách làm việc với Swarm'), [
     el('h3', window.swarmLocale.text("1. Chọn dự án và mục tiêu")),
     paragraph(window.swarmLocale.text("Nhấn đường dẫn trên thanh công cụ để chọn thư mục. Mô tả kết quả bạn cần và cách kiểm tra. Chọn số agent có thể chạy cùng lúc.")),
     el('h3', window.swarmLocale.text("2. Chia việc và duyệt chạy")),
@@ -909,9 +910,9 @@ window.swarmLocale = (() => {
     paragraph(window.swarmLocale.text("Tab Sơ đồ cho biết việc nào phải xong trước. Dùng phím mũi tên trái hoặc phải để chuyển tab, Ctrl + Enter để gửi và Esc để đóng hộp thoại.")),
     paragraph(window.swarmLocale.text("Các lượt lập kế hoạch, thực hiện, hỏi đáp và kiểm tra đều dùng hạn mức Codex. Đóng thẻ trình duyệt không tắt máy chủ. Dùng nút nguồn để tắt."), 'hint'),
   ]);
-  $('quit').onclick = () => confirmAction('Tắt máy chủ Swarm?', state.run ?
-    'Phiên được giữ trong lịch sử của dự án. Để tiếp tục, mở lại Swarm và chọn phiên từ lịch sử.' :
-    'Mục tiêu và bản phân công chưa chạy sẽ mất khi tắt. Các phiên đã lưu vẫn nằm trong lịch sử.', 'Tắt máy chủ', () => action('quit'));
+  $('quit').onclick = () => confirmAction(window.swarmLocale.text('Tắt máy chủ Swarm?'), state.run ?
+    window.swarmLocale.text('Phiên được giữ trong lịch sử của dự án. Để tiếp tục, mở lại Swarm và chọn phiên từ lịch sử.') :
+    window.swarmLocale.text('Mục tiêu và bản phân công chưa chạy sẽ mất khi tắt. Các phiên đã lưu vẫn nằm trong lịch sử.'), window.swarmLocale.text('Tắt máy chủ'), () => action('quit'));
 
   const held = t => ['conflict', 'held'].includes(t.integration);
   const blocked = t => held(t) || t.recoverable || ['changes', 'blocked'].includes(t.state) || t.manualReview;
@@ -920,22 +921,22 @@ window.swarmLocale = (() => {
   function priority() { return tasks().find(t => needsAction(t) && blocked(t)) || tasks().find(needsAction) || tasks().find(t => getJob(t.id)) || tasks().at(0); }
   function waiting(t) { return t.deps.filter(id => !complete(getTask(id))); }
   function obstacle(t) {
-    if (t.conflicts?.length) return 'Xung đột ở ' + t.conflicts.join(', ') + '. Yêu cầu sửa trên bản mới nhất.';
-    if (t.recoverable) return 'Còn thay đổi chưa lưu. Xem bản dở trước khi thử lại.';
-    if (held(t)) return t.feedback || 'Chưa thể ghép. Kiểm tra các tệp liên quan.';
-    return t.feedback || t.reason || 'Cần xem lại kết quả.';
+    if (t.conflicts?.length) return window.swarmLocale.text('Xung đột ở ') + t.conflicts.join(', ') + window.swarmLocale.text('. Yêu cầu sửa trên bản mới nhất.');
+    if (t.recoverable) return window.swarmLocale.text('Còn thay đổi chưa lưu. Xem bản dở trước khi thử lại.');
+    if (held(t)) return t.feedback || window.swarmLocale.text('Chưa thể ghép. Kiểm tra các tệp liên quan.');
+    return t.feedback || t.reason || window.swarmLocale.text('Cần xem lại kết quả.');
   }
   function replan() {
     const proposal = state.proposal;
     const target = {runId: state.run.id, proposalId: proposal.id};
-    const reject = button('Từ chối', async () => { if (await action('rejectReplan', target)) dialog.close(); }, 'danger');
-    const cost = 'Dự kiến ' + proposal.estimatedTurns + ' lượt · thêm ' + proposal.additionalTurns + ' lượt so với kế hoạch cũ.';
-    modal('Điều chỉnh kế hoạch · ' + proposal.task + ' v' + proposal.revision, [
+    const reject = button(window.swarmLocale.text('Từ chối'), async () => { if (await action('rejectReplan', target)) dialog.close(); }, 'danger');
+    const cost = 'Dự kiến ' + proposal.estimatedTurns + window.swarmLocale.text(' lượt · thêm ') + proposal.additionalTurns + window.swarmLocale.text(' lượt so với kế hoạch cũ.');
+    modal(window.swarmLocale.text('Điều chỉnh kế hoạch · ') + proposal.task + ' v' + proposal.revision, [
       paragraph(proposal.reason, 'warning'), paragraph(proposal.diff, 'prose'), paragraph(cost, 'hint'), paragraph(usageText(), 'mono')
-    ], 'Duyệt điều chỉnh', () => action('approveReplan', target), 'primary', [reject]);
+    ], window.swarmLocale.text('Duyệt điều chỉnh'), () => action('approveReplan', target), 'primary', [reject]);
     const remaining = state.budget?.remainingTurns;
     if (remaining != null && remaining < proposal.estimatedTurns) {
-      $('dialog-body').append(paragraph('Không đủ lượt. Kiểm tra ngân sách trước khi duyệt đề xuất này.', 'warning'));
+      $('dialog-body').append(paragraph(window.swarmLocale.text('Không đủ lượt. Kiểm tra ngân sách trước khi duyệt đề xuất này.'), 'warning'));
       $('dialog-actions').querySelector('[type=submit]').disabled = true;
     }
   }
@@ -943,12 +944,12 @@ window.swarmLocale = (() => {
     const job = getJob(t.id);
     if (state.phase === 'closed' && t.state !== 'done') return badge('stopped');
     if (job?.mode === 'chat') return badge('chat');
-    if (job?.mode === 'review') return badge('review', 'Đang kiểm tra');
-    if (held(t)) return badge('blocked', t.integration === 'conflict' ? 'Xung đột' : 'Chưa ghép');
-    if (t.integration === 'integrated') return badge('done', 'Đã ghép');
-    if (t.integration === 'pending' && t.state === 'done') return badge('review', 'Chờ ghép');
-    if (t.retryPending && !job) return badge('queued', 'Chờ chạy lại');
-    if (t.state === 'review' && state.autoReview && !t.manualReview) return badge('queued', 'Chờ kiểm tra');
+    if (job?.mode === 'review') return badge('review', window.swarmLocale.text('Đang kiểm tra'));
+    if (held(t)) return badge('blocked', t.integration === 'conflict' ? window.swarmLocale.text('Xung đột') : window.swarmLocale.text('Chưa ghép'));
+    if (t.integration === 'integrated') return badge('done', window.swarmLocale.text('Đã ghép'));
+    if (t.integration === 'pending' && t.state === 'done') return badge('review', window.swarmLocale.text('Chờ ghép'));
+    if (t.retryPending && !job) return badge('queued', window.swarmLocale.text('Chờ chạy lại'));
+    if (t.state === 'review' && state.autoReview && !t.manualReview) return badge('queued', window.swarmLocale.text('Chờ kiểm tra'));
     return badge(t.state);
   }
   function renderControls() {
@@ -959,63 +960,63 @@ window.swarmLocale = (() => {
     const id = {runId: run.id};
     $('add-task').hidden = closed || !!locked();
     $('add-task').disabled = tasks().length >= limit;
-    $('add-task').title = 'Tối đa ' + limit + ' việc mỗi phiên';
+    $('add-task').title = window.swarmLocale.text('Tối đa ') + limit + window.swarmLocale.text(' việc mỗi phiên');
     if (!changed('controls', [phase, run.status, jobs.length, actionable, integration, state.write, budget?.reason, proposal])) return;
     const controls = $('controls');
     controls.replaceChildren();
     const phaseKey = closed ? run.status : phase;
     $('phase').textContent = label(states, phaseKey);
     $('phase').dataset.state = phaseKey;
-    if (closed || phase === 'ready') controls.append(button('Tải báo cáo', report, '', 'download'));
+    if (closed || phase === 'ready') controls.append(button(window.swarmLocale.text('Tải báo cáo'), report, '', 'download'));
     if (closed) {
-      const fresh = button('Phiên mới', () => action('reset', id), 'primary', 'plus');
+      const fresh = button(window.swarmLocale.text('Phiên mới'), () => action('reset', id), 'primary', 'plus');
       fresh.disabled = !!jobs.length;
-      const reuse = button('Dùng lại kế hoạch', () => action('reuse', id), '', 'copy');
+      const reuse = button(window.swarmLocale.text('Dùng lại kế hoạch'), () => action('reuse', id), '', 'copy');
       reuse.disabled = !!jobs.length;
-      controls.append(button('Tải bản phát lại', replay, '', 'download'), reuse, fresh);
+      controls.append(button(window.swarmLocale.text('Tải bản phát lại'), replay, '', 'download'), reuse, fresh);
     } else if (phase === 'ready') {
       const pending = integration && !integration.applied && integration.base !== integration.tip;
-      controls.append(button('Kết thúc phiên', () => confirmAction('Kết thúc phiên?', pending ?
-        'Bản ghép chưa áp dụng vào dự án. Đóng phiên chỉ lưu kết quả để xem lại. Bạn sẽ không thể áp dụng từ phiên đã đóng.' :
-        'Sau khi đóng phiên, bạn chỉ có thể xem lại kết quả. Nếu cần hoàn tác, hãy thực hiện trước khi kết thúc.',
-        'Kết thúc phiên', () => action('finish', id), pending ? 'danger' : 'primary'), pending ? '' : 'primary', 'check'));
+      controls.append(button(window.swarmLocale.text('Kết thúc phiên'), () => confirmAction(window.swarmLocale.text('Kết thúc phiên?'), pending ?
+        window.swarmLocale.text('Bản ghép chưa áp dụng vào dự án. Đóng phiên chỉ lưu kết quả để xem lại. Bạn sẽ không thể áp dụng từ phiên đã đóng.') :
+        window.swarmLocale.text('Sau khi đóng phiên, bạn chỉ có thể xem lại kết quả. Nếu cần hoàn tác, hãy thực hiện trước khi kết thúc.'),
+        window.swarmLocale.text('Kết thúc phiên'), () => action('finish', id), pending ? 'danger' : 'primary'), pending ? '' : 'primary', 'check'));
     } else {
-      const pause = paused ? button('Tiếp tục', () => action('resume', id), 'primary', 'play') :
-        button('Tạm dừng', () => action('pause', id), '', 'pause');
-      pause.title = paused ? 'Cho phép nhóm nhận việc tiếp' : 'Ngừng giao việc mới và để lượt hiện tại chạy xong';
+      const pause = paused ? button(window.swarmLocale.text('Tiếp tục'), () => action('resume', id), 'primary', 'play') :
+        button(window.swarmLocale.text('Tạm dừng'), () => action('pause', id), '', 'pause');
+      pause.title = paused ? window.swarmLocale.text('Cho phép nhóm nhận việc tiếp') : window.swarmLocale.text('Ngừng giao việc mới và để lượt hiện tại chạy xong');
       controls.append(pause);
-      if (jobs.length) controls.append(button('Ngắt tất cả', () => confirmAction('Ngắt mọi lượt đang chạy?',
-        'Swarm sẽ tạm dừng. Chọn Tiếp tục để thử lại các việc bị ngắt. Các thay đổi tệp vẫn được giữ.',
-        'Ngắt tất cả', () => action('stop', id)), '', 'stop'));
-      controls.append(button('Hủy phiên', () => confirmAction('Hủy hẳn phiên này?',
-        'Các lượt sẽ dừng và phiên sẽ đóng vĩnh viễn. Các thay đổi trên đĩa vẫn được giữ. Để tiếp tục sau, chọn Tạm dừng hoặc Ngắt tất cả.',
-        'Hủy phiên', () => action('cancel', id)), 'danger'));
+      if (jobs.length) controls.append(button(window.swarmLocale.text('Ngắt tất cả'), () => confirmAction(window.swarmLocale.text('Ngắt mọi lượt đang chạy?'),
+        window.swarmLocale.text('Swarm sẽ tạm dừng. Chọn Tiếp tục để thử lại các việc bị ngắt. Các thay đổi tệp vẫn được giữ.'),
+        window.swarmLocale.text('Ngắt tất cả'), () => action('stop', id)), '', 'stop'));
+      controls.append(button(window.swarmLocale.text('Hủy phiên'), () => confirmAction(window.swarmLocale.text('Hủy hẳn phiên này?'),
+        window.swarmLocale.text('Các lượt sẽ dừng và phiên sẽ đóng vĩnh viễn. Các thay đổi trên đĩa vẫn được giữ. Để tiếp tục sau, chọn Tạm dừng hoặc Ngắt tất cả.'),
+        window.swarmLocale.text('Hủy phiên'), () => action('cancel', id)), 'danger'));
     }
     const note = $('run-note');
     note.replaceChildren();
     const first = actionable[0];
     note.classList.toggle('attention', !!(budget?.reason || integration?.error || (first && blocked(first))));
-    if (!closed && budget?.reason) note.append(el('strong', budget.reason), button('Ngân sách', settings, 'compact'));
+    if (!closed && budget?.reason) note.append(el('strong', budget.reason), button(window.swarmLocale.text('Ngân sách'), settings, 'compact'));
     if (!closed && integration?.error) note.append(el('strong', integration.error));
     if (!closed && first) {
-      const reason = blocked(first) ? first.id + ' · ' + obstacle(first) : actionable.length + ' việc cần duyệt.';
+      const reason = blocked(first) ? first.id + ' · ' + obstacle(first) : actionable.length + window.swarmLocale.text(' việc cần duyệt.');
       const summary = el('span', reason, 'reason');
       summary.title = reason;
       note.append(summary, button('Xem ' + first.id, () => chooseTask(first.id, true), 'compact', 'next'));
     }
-    if (!closed && proposal) note.append(command('proposal', 'Xem đề xuất điều chỉnh', replan, 'compact', 'branch'));
-    if (paused) note.append(el('span', jobs.length ? 'Tạm ngừng giao việc mới. Lượt hiện tại vẫn có thể chạy.' : 'Nhóm đã tạm dừng. Chọn Tiếp tục để giao việc mới.'));
+    if (!closed && proposal) note.append(command('proposal', window.swarmLocale.text('Xem đề xuất điều chỉnh'), replan, 'compact', 'branch'));
+    if (paused) note.append(el('span', jobs.length ? window.swarmLocale.text('Tạm ngừng giao việc mới. Lượt hiện tại vẫn có thể chạy.') : window.swarmLocale.text('Nhóm đã tạm dừng. Chọn Tiếp tục để giao việc mới.')));
     if (phase === 'ready' && integration) {
-      const noun = integration.rollback ? 'Bản hoàn tác' : 'Bản ghép';
-      const status = integration.applied ? 'đã áp dụng' : integration.verified ? 'đã kiểm tra' : 'chưa áp dụng';
-      note.append(el('strong', noun + ' ' + status + ' · ' + Object.keys(integration.files || {}).length + ' tệp'),
-        command('merge-preview', 'Xem bản ghép', preview, 'compact', 'code'));
-      if (!state.write && !closed) note.append(button('Đổi quyền sửa tệp', settings, 'compact'));
-      if (state.write && integration.applied && !integration.rollback) note.append(command('rollback', 'Hoàn tác', rollback, 'compact', 'history'));
+      const noun = integration.rollback ? window.swarmLocale.text('Bản hoàn tác') : window.swarmLocale.text('Bản ghép');
+      const status = integration.applied ? window.swarmLocale.text('đã áp dụng') : integration.verified ? window.swarmLocale.text('đã kiểm tra') : window.swarmLocale.text('chưa áp dụng');
+      note.append(el('strong', noun + ' ' + status + ' · ' + Object.keys(integration.files || {}).length + window.swarmLocale.text(' tệp')),
+        command('merge-preview', window.swarmLocale.text('Xem bản ghép'), preview, 'compact', 'code'));
+      if (!state.write && !closed) note.append(button(window.swarmLocale.text('Đổi quyền sửa tệp'), settings, 'compact'));
+      if (state.write && integration.applied && !integration.rollback) note.append(command('rollback', window.swarmLocale.text('Hoàn tác'), rollback, 'compact', 'history'));
     } else if (phase === 'ready') {
-      note.append(el('span', 'Đã duyệt mọi việc. Bạn có thể hỏi thêm, yêu cầu sửa hoặc kết thúc phiên.'));
+      note.append(el('span', window.swarmLocale.text('Đã duyệt mọi việc. Bạn có thể hỏi thêm, yêu cầu sửa hoặc kết thúc phiên.')));
     }
-    if (closed && jobs.length) note.append(el('span', 'Đang chờ các lượt dừng hẳn…'));
+    if (closed && jobs.length) note.append(el('span', window.swarmLocale.text('Đang chờ các lượt dừng hẳn…')));
     note.hidden = !note.childElementCount;
   }
   function clearFilters() { $('status-filter').value = $('owner-filter').value = ''; }
@@ -1031,7 +1032,7 @@ window.swarmLocale = (() => {
     b.append(line(el('span', t.id, 'mono'), taskBadge(t), el('span', nameOf(t.owner), 'owner mono')),
       el('span', t.title, 'title'));
     const deps = waiting(t);
-    if (deps.length) b.append(el('span', 'Chờ ' + deps.join(', '), 'waiting'));
+    if (deps.length) b.append(el('span', window.swarmLocale.text('Chờ ') + deps.join(', '), 'waiting'));
     const item = el('li');
     item.append(b);
     return item;
@@ -1039,7 +1040,7 @@ window.swarmLocale = (() => {
   function renderQueue() {
     const names = state.run.members.filter(m => m.role === 'worker').map(m => m.name);
     if (changed('owners', names)) {
-      $('owner-filter').replaceChildren(new Option('Mọi agent', ''), ...names.map(n => new Option(nameOf(n), n)));
+      $('owner-filter').replaceChildren(new Option(window.swarmLocale.text('Mọi agent'), ''), ...names.map(n => new Option(nameOf(n), n)));
     }
     const list = $('task-list');
     const shown = filteredTasks();
@@ -1047,8 +1048,8 @@ window.swarmLocale = (() => {
       const focus = list.contains(document.activeElement) ? document.activeElement.value : null;
       list.replaceChildren(...shown.map(taskButton));
       if (!shown.length) {
-        const none = el('li', 'Không có việc phù hợp.', 'empty');
-        none.append(button('Xóa bộ lọc', () => { clearFilters(); renderQueue(); }, 'compact'));
+        const none = el('li', window.swarmLocale.text('Không có việc phù hợp.'), 'empty');
+        none.append(button(window.swarmLocale.text('Xóa bộ lọc'), () => { clearFilters(); renderQueue(); }, 'compact'));
         list.append(none);
       }
       if (focus) all('.task').find(b => b.value === focus)?.focus({preventScroll: true});
@@ -1107,18 +1108,18 @@ window.swarmLocale = (() => {
     if (!getTask(selected)) selected = priority()?.id || '';
     $('objective').textContent = goal || run.title;
     $('run-id').textContent = '#' + run.id;
-    $('access').textContent = write ? state.mode === 'isolated' ? 'Cô lập Git' : 'Ghi trực tiếp' : 'Chỉ đọc';
+    $('access').textContent = write ? state.mode === 'isolated' ? window.swarmLocale.text('Cô lập Git') : window.swarmLocale.text('Ghi trực tiếp') : window.swarmLocale.text('Chỉ đọc');
     $('access').disabled = state.phase === 'closed';
-    $('access').title = state.phase === 'closed' ? 'Quyền của phiên' : 'Cài đặt quyền, ngân sách và chế độ kiểm tra';
+    $('access').title = state.phase === 'closed' ? window.swarmLocale.text('Quyền của phiên') : window.swarmLocale.text('Cài đặt quyền, ngân sách và chế độ kiểm tra');
     const n = tasks().filter(complete).length;
     $('completion').max = tasks().length || 1;
     $('completion').value = n;
     $('progress').textContent = n + '/' + tasks().length;
-    $('active-count').textContent = jobs.length + '/' + parallel + ' lượt đang chạy';
+    $('active-count').textContent = jobs.length + '/' + parallel + window.swarmLocale.text(' lượt đang chạy');
     $('file-count').textContent = files.length;
-    $('policy').textContent = (state.route ? 'Auto · ' : '') + (autoReview ? (state.autoRepair ? 'Tự kiểm tra và sửa một lần' : 'Codex tự kiểm tra') : 'Bạn duyệt kết quả') + ' · ' + $('access').textContent;
+    $('policy').textContent = (state.route ? 'Auto · ' : '') + (autoReview ? (state.autoRepair ? window.swarmLocale.text('Tự kiểm tra và sửa một lần') : window.swarmLocale.text('Codex tự kiểm tra')) : window.swarmLocale.text('Bạn duyệt kết quả')) + ' · ' + $('access').textContent;
     $('usage').textContent = usageText();
-    $('usage').title = 'Xem chi tiết từng lượt. Trong đó ' + num.format(usage.cached || 0) + ' token đầu vào đã được lưu trong bộ nhớ đệm.';
+    $('usage').title = window.swarmLocale.text('Xem chi tiết từng lượt. Trong đó ') + num.format(usage.cached || 0) + window.swarmLocale.text(' token đầu vào đã được lưu trong bộ nhớ đệm.');
     renderControls();
     renderQueue();
     switchTab(tab);
@@ -1132,9 +1133,9 @@ window.swarmLocale = (() => {
   }
   function editTask(t) {
     const target = params(t);
-    const notes = textField('textarea', '', 'Nêu rõ điểm cần sửa và cách kiểm tra');
+    const notes = textField('textarea', '', window.swarmLocale.text('Nêu rõ điểm cần sửa và cách kiểm tra'));
     notes.rows = 5;
-    const children = [paragraph(t.title), labeled('Yêu cầu gửi đến ' + nameOf(t.owner), notes)];
+    const children = [paragraph(t.title), labeled(window.swarmLocale.text('Yêu cầu gửi đến ') + nameOf(t.owner), notes)];
     if (held(t)) children.push(paragraph(obstacle(t), 'warning'));
     const affected = new Set([t.id]);
     if (t.state === 'done') {
@@ -1142,33 +1143,33 @@ window.swarmLocale = (() => {
         for (const row of tasks()) if (row.deps.some(id => affected.has(id))) affected.add(row.id);
       }
       affected.delete(t.id);
-      if (affected.size) children.push(paragraph('Các việc phụ thuộc sẽ phải chạy lại. Kiểm tra ' + [...affected].join(', ') + ' trước khi gửi.', 'warning'));
+      if (affected.size) children.push(paragraph(window.swarmLocale.text('Các việc phụ thuộc sẽ phải chạy lại. Kiểm tra ') + [...affected].join(', ') + window.swarmLocale.text(' trước khi gửi.'), 'warning'));
     }
-    if (state.phase === 'paused') children.push(paragraph('Việc được xếp hàng tới khi bạn tiếp tục phiên.', 'hint'));
-    modal('Yêu cầu sửa ' + t.id + ' · v' + t.revision, children, 'Gửi yêu cầu sửa', () => action('changes', {...target, text: notes.value.trim()}));
+    if (state.phase === 'paused') children.push(paragraph(window.swarmLocale.text('Việc được xếp hàng tới khi bạn tiếp tục phiên.'), 'hint'));
+    modal(window.swarmLocale.text('Yêu cầu sửa ') + t.id + ' · v' + t.revision, children, window.swarmLocale.text('Gửi yêu cầu sửa'), () => action('changes', {...target, text: notes.value.trim()}));
   }
   function recover(t) {
     const target = params(t);
-    const files = textField('textarea', (t.scope || []).join('\n'), 'Tệp cần khôi phục');
-    modal('Khôi phục bản dở · ' + t.id, [
-      paragraph('Kiểm tra thư mục được giữ lại. Chọn những tệp cần đưa vào bản chờ duyệt, mỗi dòng một đường dẫn tương đối.'),
-      paragraph(t.recoveryPath, 'mono'), copyButton(t.recoveryPath, 'Sao chép đường dẫn'),
-      labeled('Tệp cần khôi phục', files), paragraph('Thử lại sẽ chạy lượt mới trên bản riêng khác.', 'hint')
-    ], 'Đưa vào chờ duyệt', () => action('recover', {...target, files: paths(files)}));
+    const files = textField('textarea', (t.scope || []).join('\n'), window.swarmLocale.text('Tệp cần khôi phục'));
+    modal(window.swarmLocale.text('Khôi phục bản dở · ') + t.id, [
+      paragraph(window.swarmLocale.text('Kiểm tra thư mục được giữ lại. Chọn những tệp cần đưa vào bản chờ duyệt, mỗi dòng một đường dẫn tương đối.')),
+      paragraph(t.recoveryPath, 'mono'), copyButton(t.recoveryPath, window.swarmLocale.text('Sao chép đường dẫn')),
+      labeled(window.swarmLocale.text('Tệp cần khôi phục'), files), paragraph(window.swarmLocale.text('Thử lại sẽ chạy lượt mới trên bản riêng khác.'), 'hint')
+    ], window.swarmLocale.text('Đưa vào chờ duyệt'), () => action('recover', {...target, files: paths(files)}));
   }
   $('add-task').onclick = () => {
     const options = state.run.members.filter(m => m.role === 'worker').map(m => m.name);
     const owner = selectOwner(options, options.find(name => !state.jobs.some(job => job.agent === name)));
-    const title = textField('input', '', 'Tên việc', 180);
-    const brief = textField('textarea', '', 'Phạm vi, đầu ra và cách kiểm tra');
+    const title = textField('input', '', window.swarmLocale.text('Tên việc'), 180);
+    const brief = textField('textarea', '', window.swarmLocale.text('Phạm vi, đầu ra và cách kiểm tra'));
     const deps = dependencyPicker(tasks(), []);
     const runId = state.run.id;
-    const children = [labeled('Tên việc', title), labeled('Yêu cầu', brief), labeled('Giao cho', owner), deps,
-      paragraph(state.phase === 'paused' ? 'Việc mới sẽ chờ đến khi bạn tiếp tục phiên.' :
-        'Việc mới có thể chạy ngay nếu agent rảnh và các việc phụ thuộc đã được duyệt.', 'hint')];
+    const children = [labeled(window.swarmLocale.text('Tên việc'), title), labeled(window.swarmLocale.text('Yêu cầu'), brief), labeled('Giao cho', owner), deps,
+      paragraph(state.phase === 'paused' ? window.swarmLocale.text('Việc mới sẽ chờ đến khi bạn tiếp tục phiên.') :
+        window.swarmLocale.text('Việc mới có thể chạy ngay nếu agent rảnh và các việc phụ thuộc đã được duyệt.'), 'hint')];
     const row = {};
-    if (state.integration) children.push(scopeField(row, 'việc mới'));
-    modal('Thêm việc', children, 'Giao việc', () => action('add', {runId, title: title.value.trim(),
+    if (state.integration) children.push(scopeField(row, window.swarmLocale.text('việc mới')));
+    modal(window.swarmLocale.text('Thêm việc'), children, window.swarmLocale.text('Giao việc'), () => action('add', {runId, title: title.value.trim(),
       brief: brief.value.trim(), owner: owner.value, deps: selectedDeps(deps), scope: row.scope}));
   };
   function renderThread(jump) {
@@ -1187,14 +1188,14 @@ window.swarmLocale = (() => {
       const deps = $('dependencies');
       $('task-title').textContent = t.title;
       $('identity').replaceChildren(el('span', t.id, 'mono'), taskBadge(t), el('span', nameOf(t.owner), 'mono'));
-      if (t.readOnly) $('identity').append(badge('review', 'Chỉ đọc'));
+      if (t.readOnly) $('identity').append(badge('review', window.swarmLocale.text('Chỉ đọc')));
       if (t.skill) $('identity').append(el('span', t.skill, 'mono'));
       if (t.focus) $('identity').append(el('span', t.focus, 'mono'));
       if (t.revision) $('identity').append(el('span', 'v' + t.revision, 'mono'));
       $('brief').textContent = t.brief + (t.scope?.length ? '\n\nPhạm vi · ' + t.scope.join(', ') : '');
       deps.replaceChildren();
       if (t.deps.length) {
-        deps.append(el('span', 'Phụ thuộc', 'small'));
+        deps.append(el('span', window.swarmLocale.text('Phụ thuộc'), 'small'));
         for (const id of t.deps) deps.append(taskLink(id, id + (complete(getTask(id)) ? ' ✓' : '')));
       }
     }
@@ -1206,9 +1207,9 @@ window.swarmLocale = (() => {
         const text = el('span', job.activity, 'activity-text');
         text.title = job.activity;
         active.append(el('strong', nameOf(job.agent) + ' · ' + label(modes, job.mode) + (job.model ? ' · ' + job.model : ''), 'busy'), text);
-        if (!closed) active.append(button('Ngắt lượt', () => confirmAction('Ngắt lượt ' + t.id + '?',
-          'Chỉ ngắt lượt của ' + nameOf(job.agent) + '. Các việc khác vẫn tiếp tục. Tệp đã sửa được giữ nguyên.',
-          'Ngắt lượt', () => action('interrupt', target)), 'compact', 'stop'));
+        if (!closed) active.append(button(window.swarmLocale.text('Ngắt lượt'), () => confirmAction(window.swarmLocale.text('Ngắt lượt ') + t.id + '?',
+          window.swarmLocale.text('Chỉ ngắt lượt của ') + nameOf(job.agent) + window.swarmLocale.text('. Các việc khác vẫn tiếp tục. Tệp đã sửa được giữ nguyên.'),
+          window.swarmLocale.text('Ngắt lượt'), () => action('interrupt', target)), 'compact', 'stop'));
       }
     }
     const actions = $('decisions');
@@ -1216,16 +1217,16 @@ window.swarmLocale = (() => {
       actions.replaceChildren();
       if ((state.write && !t.readOnly) || t.commit || t.excluded?.length || state.files.some(f => f.task === t.id)) actions.append(diffButton(t));
       if (!job && !closed && !locked()) {
-        if (t.recoverable) actions.append(command('recover', 'Xem bản dở', () => recover(t), 'compact', 'history'));
-        if (t.integration === 'held') actions.append(button('Thử ghép lại', () => action('integrate', target), 'primary', 'branch'));
-        if (!state.write && !t.readOnly && t.state === 'blocked') actions.append(button('Đổi quyền sửa tệp', settings, 'compact'));
+        if (t.recoverable) actions.append(command('recover', window.swarmLocale.text('Xem bản dở'), () => recover(t), 'compact', 'history'));
+        if (t.integration === 'held') actions.append(button(window.swarmLocale.text('Thử ghép lại'), () => action('integrate', target), 'primary', 'branch'));
+        if (!state.write && !t.readOnly && t.state === 'blocked') actions.append(button(window.swarmLocale.text('Đổi quyền sửa tệp'), settings, 'compact'));
         if (t.state === 'review' || t.state === 'done' || held(t)) {
-          actions.append(button('Yêu cầu sửa', () => editTask(t), '', 'edit'));
-          if (t.state === 'review' && !held(t)) actions.append(button('Duyệt kết quả', () => action('accept', target), 'primary', 'check'));
+          actions.append(button(window.swarmLocale.text('Yêu cầu sửa'), () => editTask(t), '', 'edit'));
+          if (t.state === 'review' && !held(t)) actions.append(button(window.swarmLocale.text('Duyệt kết quả'), () => action('accept', target), 'primary', 'check'));
         }
         if (!held(t) && ((!t.retryPending && ['changes', 'blocked'].includes(t.state)) || (t.state === 'review' && t.manualReview && state.autoReview))) {
-          actions.append(button(t.state === 'review' ? 'Kiểm tra lại' : 'Thử lại', async () => {
-            if (await action('retry', target)) announce(state.phase === 'paused' ? 'Đã xếp hàng. Chọn Tiếp tục để chạy.' : 'Đã yêu cầu thử lại.');
+          actions.append(button(t.state === 'review' ? window.swarmLocale.text('Kiểm tra lại') : window.swarmLocale.text('Thử lại'), async () => {
+            if (await action('retry', target)) announce(state.phase === 'paused' ? window.swarmLocale.text('Đã xếp hàng. Chọn Tiếp tục để chạy.') : window.swarmLocale.text('Đã yêu cầu thử lại.'));
           }, t.state === 'review' ? '' : 'primary', 'play'));
         }
       }
@@ -1235,10 +1236,10 @@ window.swarmLocale = (() => {
     const question = ['done', 'review'].includes(t.state);
     const reviewer = job?.mode === 'review';
     $('message').disabled = reviewer;
-    $('message').placeholder = reviewer ? 'Đang kiểm tra độc lập…' : (question ? 'Hỏi thêm ' : 'Nhắn cho ') + nameOf(t.owner) + ' về ' + t.id + '…';
-    $('message-note').textContent = reviewer ? 'Chờ kiểm tra xong để nhắn cho agent.' :
-      question ? 'Hỏi đáp ở chế độ chỉ đọc.' + (locked() ? '' : ' Chọn Yêu cầu sửa để giao lại.') : job ?
-      'Chỉ dẫn được chuyển đến lượt đang chạy.' : 'Chỉ dẫn được lưu cho lượt thực hiện tiếp theo.';
+    $('message').placeholder = reviewer ? window.swarmLocale.text('Đang kiểm tra độc lập…') : (question ? window.swarmLocale.text('Hỏi thêm ') : window.swarmLocale.text('Nhắn cho ')) + nameOf(t.owner) + window.swarmLocale.text(' về ') + t.id + '…';
+    $('message-note').textContent = reviewer ? window.swarmLocale.text('Chờ kiểm tra xong để nhắn cho agent.') :
+      question ? window.swarmLocale.text('Hỏi đáp ở chế độ chỉ đọc.') + (locked() ? '' : window.swarmLocale.text(' Chọn Yêu cầu sửa để giao lại.')) : job ?
+      window.swarmLocale.text('Chỉ dẫn được chuyển đến lượt đang chạy.') : window.swarmLocale.text('Chỉ dẫn được lưu cho lượt thực hiện tiếp theo.');
     updateSend();
     renderFeed(t, newTask || jump);
   }
@@ -1277,14 +1278,14 @@ window.swarmLocale = (() => {
     const stamp = el('time', isNaN(+date) ? post.time : timeFormat.format(date));
     stamp.dateTime = post.time;
     stamp.title = date.toLocaleString('vi-VN');
-    const meta = line(el('strong', own ? 'Bạn' : nameOf(who)));
+    const meta = line(el('strong', own ? window.swarmLocale.text('Bạn') : nameOf(who)));
     meta.classList.add('meta');
     if (post.to?.length && (log || post.peer || own)) meta.append(el('span', '→ ' + post.to.map(nameOf).join(', ')));
     if (log && post.task) meta.append(taskLink(post.task));
     if (log) meta.append(el('span', label(labels, post.op || post.kind)), el('span', '#' + post.seq, 'mono'));
-    if (post.delivery) meta.append(el('span', label({queued: 'Đã xếp hàng', included: 'Đã thêm vào yêu cầu', pending: 'Đã chuyển, chờ xác nhận',
-      sent: 'Codex đã nhận', saved: 'Đã lưu, chưa xác nhận'}, post.delivery)));
-    if (post.question) meta.append(el('span', 'Hỏi thêm'));
+    if (post.delivery) meta.append(el('span', label({queued: window.swarmLocale.text('Đã xếp hàng'), included: window.swarmLocale.text('Đã thêm vào yêu cầu'), pending: window.swarmLocale.text('Đã chuyển, chờ xác nhận'),
+      sent: window.swarmLocale.text('Codex đã nhận'), saved: window.swarmLocale.text('Đã lưu, chưa xác nhận')}, post.delivery)));
+    if (post.question) meta.append(el('span', window.swarmLocale.text('Hỏi thêm')));
     meta.append(stamp);
     node.append(meta, paragraph(post.text, 'prose'));
     return node;
@@ -1318,7 +1319,7 @@ window.swarmLocale = (() => {
     const oldTop = feed.scrollTop, follow = feed.scrollHeight - oldTop - feed.clientHeight < 42;
     if (filter) {
       const rows = filteredFeed(t, filter, posts);
-      const empty = filter === 'group' ? 'Chưa có trao đổi của nhóm về việc này.' : 'Chưa ghi nhận quyết định cho việc này.';
+      const empty = filter === 'group' ? window.swarmLocale.text('Chưa có trao đổi của nhóm về việc này.') : window.swarmLocale.text('Chưa ghi nhận quyết định cho việc này.');
       feed.replaceChildren(...(rows.length ? rows : [paragraph(empty, 'empty')]));
       feed.scrollTop = jump || follow ? feed.scrollHeight : oldTop;
       return updateJump();
@@ -1327,7 +1328,7 @@ window.swarmLocale = (() => {
     let evidenceShown = false, feedbackShown = false;
     for (const p of posts) {
       if (p.op === 'submit' && p.revision === t.revision && t.evidence) {
-        parts.push(resultBox('Kết quả v' + t.revision + ' · ' + nameOf(t.owner), t.evidence));
+        parts.push(resultBox(window.swarmLocale.text('Kết quả v') + t.revision + ' · ' + nameOf(t.owner), t.evidence));
         evidenceShown = true;
       } else if (t.feedback && (p.text === t.feedback || p.text === t.id + ' · ' + t.feedback) && !feedbackShown) {
         parts.push(feedbackBox(t));
@@ -1336,15 +1337,15 @@ window.swarmLocale = (() => {
         parts.push(eventNode(p));
       }
     }
-    if (t.evidence && !evidenceShown) parts.push(resultBox('Kết quả v' + t.revision + ' · ' + nameOf(t.owner), t.evidence));
+    if (t.evidence && !evidenceShown) parts.push(resultBox(window.swarmLocale.text('Kết quả v') + t.revision + ' · ' + nameOf(t.owner), t.evidence));
     if (t.feedback && !feedbackShown) parts.push(feedbackBox(t));
     if (held(t) || t.recoverable) parts.push(paragraph(obstacle(t), 'warning'));
-    if (t.excluded?.length) parts.push(paragraph('Tệp bị loại khỏi bản ghép · ' + t.excluded.join(', '), 'warning'));
+    if (t.excluded?.length) parts.push(paragraph(window.swarmLocale.text('Tệp bị loại khỏi bản ghép · ') + t.excluded.join(', '), 'warning'));
     if (!parts.length) {
       const deps = waiting(t);
-      const text = state.phase === 'closed' ? 'Chưa có kết quả cho việc này.' :
-        deps.length ? 'Đang chờ duyệt ' + deps.join(', ') + '.' : t.state === 'working' ?
-        'Agent đang thực hiện yêu cầu. Bạn có thể gửi thêm chỉ dẫn bên dưới.' : 'Chưa có trao đổi. Bạn có thể bổ sung chỉ dẫn trước khi agent bắt đầu.';
+      const text = state.phase === 'closed' ? window.swarmLocale.text('Chưa có kết quả cho việc này.') :
+        deps.length ? window.swarmLocale.text('Đang chờ duyệt ') + deps.join(', ') + '.' : t.state === 'working' ?
+        window.swarmLocale.text('Agent đang thực hiện yêu cầu. Bạn có thể gửi thêm chỉ dẫn bên dưới.') : window.swarmLocale.text('Chưa có trao đổi. Bạn có thể bổ sung chỉ dẫn trước khi agent bắt đầu.');
       parts.push(paragraph(text, 'empty'));
     }
     feed.replaceChildren(...parts);
@@ -1357,7 +1358,7 @@ window.swarmLocale = (() => {
     updateJump();
   }
   function feedbackBox(t) {
-    const heading = t.state === 'blocked' ? 'Lý do bị chặn' : t.state === 'changes' ? 'Cần sửa' : 'Nhận xét';
+    const heading = t.state === 'blocked' ? window.swarmLocale.text('Lý do bị chặn') : t.state === 'changes' ? window.swarmLocale.text('Cần sửa') : window.swarmLocale.text('Nhận xét');
     return resultBox(heading, t.feedback, ['blocked', 'changes'].includes(t.state) ? 'issue' : 'feedback');
   }
   function updateJump() {
@@ -1374,25 +1375,25 @@ window.swarmLocale = (() => {
     if (!changed('graph', [state.phase, state.autoReview, rows, state.jobs.map(j => [j.task, j.mode])])) return;
     const pane = $('graph');
     const chart = el('ol', null, 'routes');
-    chart.setAttribute('aria-label', 'Việc cần xong trước và việc phụ thuộc');
+    chart.setAttribute('aria-label', window.swarmLocale.text('Việc cần xong trước và việc phụ thuộc'));
     for (const t of rows) {
       const route = el('li');
       route.dataset.task = t.id;
       const parents = line(...t.deps.map(id => taskLink(id, id + (complete(getTask(id)) ? ' ✓' : ''))));
-      if (!t.deps.length) parents.append(el('span', 'Bắt đầu', 'small'));
+      if (!t.deps.length) parents.append(el('span', window.swarmLocale.text('Bắt đầu'), 'small'));
       const node = button('', () => chooseTask(t.id, true), 'route-node');
       node.append(line(el('span', t.id, 'mono'), taskBadge(t)), el('span', t.title));
       if (blocked(t)) node.append(el('span', obstacle(t), 'small'));
       route.append(parents, icon('next'), node);
       chart.append(route);
     }
-    pane.replaceChildren(el('h2', 'Sơ đồ phụ thuộc'), paragraph('Các việc bên trái phải hoàn tất trước việc bên phải. Chọn một việc để mở trao đổi.', 'hint'), chart);
+    pane.replaceChildren(el('h2', window.swarmLocale.text('Sơ đồ phụ thuộc')), paragraph(window.swarmLocale.text('Các việc bên trái phải hoàn tất trước việc bên phải. Chọn một việc để mở trao đổi.'), 'hint'), chart);
   }
   function renderPeople() {
     const {run, jobs} = state;
     if (!changed('people', [run.members, jobs, state.turns, tasks().map(t => [t.owner, t.state, t.title])])) return;
     const pane = $('people');
-    pane.replaceChildren(el('h2', 'Thành viên'), paragraph(state.phase === 'closed' ? 'Chọn một việc để xem lại trao đổi.' : 'Chọn một việc để xem trao đổi và gửi chỉ dẫn.', 'hint'));
+    pane.replaceChildren(el('h2', window.swarmLocale.text('Thành viên')), paragraph(state.phase === 'closed' ? window.swarmLocale.text('Chọn một việc để xem lại trao đổi.') : window.swarmLocale.text('Chọn một việc để xem trao đổi và gửi chỉ dẫn.'), 'hint'));
     for (const member of run.members) {
       const box = el('article', null, 'person');
       const job = jobs.find(j => j.agent === member.name);
@@ -1407,49 +1408,49 @@ window.swarmLocale = (() => {
       const known = turns.filter(usageKnown);
       const tokens = known.reduce((total, turn) => total + turn.usage.input + turn.usage.output, 0);
       const unknown = turns.length - known.length;
-      body.append(paragraph(turns.length + ' lượt đã kết thúc · ' + tokenText(tokens, unknown), 'small'));
+      body.append(paragraph(turns.length + window.swarmLocale.text(' lượt đã kết thúc · ') + tokenText(tokens, unknown), 'small'));
       if (job || !work.length || member.role !== 'worker') body.append(paragraph(job?.activity || member.brief, 'hint'));
       if (work.length) body.append(line(...work.map(t => taskLink(t.id, t.id + ' · ' + t.title))));
       box.append(el('div', initial, 'avatar'), body);
       pane.append(box);
     }
   }
-  const changeKinds = {reported: 'Agent báo cáo', add: 'Đã tạo', update: 'Đã sửa', delete: 'Đã xóa'};
+  const changeKinds = {reported: window.swarmLocale.text('Agent báo cáo'), add: window.swarmLocale.text('Đã tạo'), update: window.swarmLocale.text('Đã sửa'), delete: window.swarmLocale.text('Đã xóa')};
   function branchInfo(info) {
     return paragraph(info.branch + ' · ' + info.tip, 'mono');
   }
   function verify(info) {
     const method = el('select');
-    method.add(new Option('Chạy unittest trên bản ghép', 'unittest'));
-    method.add(new Option('Tôi đã tự kiểm tra bản ghép', 'manual'));
+    method.add(new Option(window.swarmLocale.text('Chạy unittest trên bản ghép'), 'unittest'));
+    method.add(new Option(window.swarmLocale.text('Tôi đã tự kiểm tra bản ghép'), 'manual'));
     const hint = paragraph('', 'warning');
     const target = {runId: state.run.id, tip: info.tip};
-    modal('Kiểm tra bản ghép', [branchInfo(info), labeled('Cách kiểm tra', method), hint], 'Chạy unittest',
+    modal(window.swarmLocale.text('Kiểm tra bản ghép'), [branchInfo(info), labeled(window.swarmLocale.text('Cách kiểm tra'), method), hint], window.swarmLocale.text('Chạy unittest'),
       () => action('verify', {...target, check: method.value, confirmed: true}));
     method.onchange = () => {
       const manual = method.value === 'manual';
-      hint.textContent = manual ? 'Chỉ xác nhận nếu bạn đã kiểm tra đúng commit trên và kết quả đạt yêu cầu.' :
-        'unittest sẽ chạy mã của dự án trên máy này. Chỉ tiếp tục nếu bạn tin cậy mã trong bản ghép.';
-      $('dialog-actions').querySelector('[type=submit]').textContent = manual ? 'Xác nhận đã kiểm tra' : 'Chạy unittest';
+      hint.textContent = manual ? window.swarmLocale.text('Chỉ xác nhận nếu bạn đã kiểm tra đúng commit trên và kết quả đạt yêu cầu.') :
+        window.swarmLocale.text('unittest sẽ chạy mã của dự án trên máy này. Chỉ tiếp tục nếu bạn tin cậy mã trong bản ghép.');
+      $('dialog-actions').querySelector('[type=submit]').textContent = manual ? window.swarmLocale.text('Xác nhận đã kiểm tra') : window.swarmLocale.text('Chạy unittest');
     };
     method.onchange();
   }
   function apply(info) {
     const target = {runId: state.run.id, tip: info.tip, confirmed: true};
-    const title = info.rollback ? 'Áp dụng bản hoàn tác?' : 'Áp dụng vào dự án?';
+    const title = info.rollback ? window.swarmLocale.text('Áp dụng bản hoàn tác?') : window.swarmLocale.text('Áp dụng vào dự án?');
     modal(title, [paragraph(state.workspace, 'mono'),
-      paragraph('Git sẽ cập nhật nhánh hiện tại đến commit đã kiểm tra. Thao tác sẽ dừng nếu dự án đã thay đổi.'),
-      branchInfo(info)], 'Xác nhận áp dụng', () => action('apply', target));
+      paragraph(window.swarmLocale.text('Git sẽ cập nhật nhánh hiện tại đến commit đã kiểm tra. Thao tác sẽ dừng nếu dự án đã thay đổi.')),
+      branchInfo(info)], window.swarmLocale.text('Xác nhận áp dụng'), () => action('apply', target));
   }
   function rollback() {
     const info = state.integration;
     const target = {runId: state.run.id, tip: info.tip};
     const choice = el('select');
-    choice.add(new Option('Toàn bộ bản ghép', ''));
+    choice.add(new Option(window.swarmLocale.text('Toàn bộ bản ghép'), ''));
     for (const id of info.undoable || []) choice.add(new Option(id + ' · ' + getTask(id)?.title, id));
-    modal('Tạo bản hoàn tác?', [branchInfo(info), labeled('Phạm vi hoàn tác', choice),
-      paragraph('Swarm sẽ tạo commit đảo trên nhánh riêng. Bạn cần xem, kiểm tra và áp dụng bản hoàn tác để cập nhật dự án.')],
-      'Tạo bản hoàn tác', () => action('rollback', {...target, task: choice.value || undefined}));
+    modal(window.swarmLocale.text('Tạo bản hoàn tác?'), [branchInfo(info), labeled(window.swarmLocale.text('Phạm vi hoàn tác'), choice),
+      paragraph(window.swarmLocale.text('Swarm sẽ tạo commit đảo trên nhánh riêng. Bạn cần xem, kiểm tra và áp dụng bản hoàn tác để cập nhật dự án.'))],
+      window.swarmLocale.text('Tạo bản hoàn tác'), () => action('rollback', {...target, task: choice.value || undefined}));
   }
   function preview() {
     const info = state.integration;
@@ -1459,30 +1460,30 @@ window.swarmLocale = (() => {
       row.append(el('span', label(changeKinds, kind), 'small'), el('span', path, 'mono'));
       list.append(row);
     }
-    const status = info.applied ? 'Đã áp dụng' : info.verified ? info.check === 'manual' ? 'Bạn đã kiểm tra' : 'unittest đã đạt' : 'Chưa kiểm tra';
-    const children = [branchInfo(info), paragraph(status + ' · ' + list.childElementCount + ' tệp'), list];
-    if (!state.write && state.phase === 'ready') children.push(paragraph('Bật quyền sửa tệp để kiểm tra và áp dụng bản ghép.', 'warning'));
+    const status = info.applied ? window.swarmLocale.text('Đã áp dụng') : info.verified ? info.check === 'manual' ? window.swarmLocale.text('Bạn đã kiểm tra') : window.swarmLocale.text('unittest đã đạt') : window.swarmLocale.text('Chưa kiểm tra');
+    const children = [branchInfo(info), paragraph(status + ' · ' + list.childElementCount + window.swarmLocale.text(' tệp')), list];
+    if (!state.write && state.phase === 'ready') children.push(paragraph(window.swarmLocale.text('Bật quyền sửa tệp để kiểm tra và áp dụng bản ghép.'), 'warning'));
     if (info.error) children.push(paragraph(info.error, 'warning'));
-    const title = info.rollback ? 'Bản hoàn tác' : 'Bản ghép của phiên';
+    const title = info.rollback ? window.swarmLocale.text('Bản hoàn tác') : window.swarmLocale.text('Bản ghép của phiên');
     openDiff('combined', title, children, () => {
       if (!state.write || state.phase !== 'ready' || info.applied || state.integration?.tip !== info.tip) return;
-      const next = info.verified ? command('apply', 'Áp dụng vào dự án', () => apply(info), 'primary', 'check') :
-        command('verify', 'Kiểm tra bản ghép', () => verify(info), 'primary', 'check');
+      const next = info.verified ? command('apply', window.swarmLocale.text('Áp dụng vào dự án'), () => apply(info), 'primary', 'check') :
+        command('verify', window.swarmLocale.text('Kiểm tra bản ghép'), () => verify(info), 'primary', 'check');
       $('dialog-actions').append(next);
     });
   }
   function diffButton(t) {
-    return button('Xem thay đổi', () => {
+    return button(window.swarmLocale.text('Xem thay đổi'), () => {
       const children = [paragraph(t.title)];
       if (t.commit) children.push(paragraph('v' + t.revision + ' · ' + t.commit, 'mono'));
       if (held(t)) children.push(paragraph(obstacle(t), 'warning'));
-      if (t.excluded?.length) children.push(paragraph('Tệp bị loại khỏi bản ghép · ' + t.excluded.join(', '), 'warning'));
-      openDiff(t.id, 'Thay đổi của ' + t.id, children);
+      if (t.excluded?.length) children.push(paragraph(window.swarmLocale.text('Tệp bị loại khỏi bản ghép · ') + t.excluded.join(', '), 'warning'));
+      openDiff(t.id, window.swarmLocale.text('Thay đổi của ') + t.id, children);
     }, 'compact', 'code');
   }
   async function openDiff(task, title, children, onLoaded) {
     const runId = state.run.id;
-    const pre = el('pre', 'Đang tải thay đổi…', 'diff');
+    const pre = el('pre', window.swarmLocale.text('Đang tải thay đổi…'), 'diff');
     pre.tabIndex = 0;
     modal(title, [...children, pre]);
     dialog.classList.add('wide');
@@ -1491,13 +1492,13 @@ window.swarmLocale = (() => {
       const result = await request('/api/diff?' + new URLSearchParams({task, runId}));
       if (key !== modalGeneration) return;
       if (!result.diff) {
-        pre.textContent = 'Chưa ghi nhận thay đổi nào.';
+        pre.textContent = window.swarmLocale.text('Chưa ghi nhận thay đổi nào.');
         return;
       }
       const lines = result.diff.split('\n');
       if (lines.length > 5000) pre.textContent = result.diff;
       else pre.replaceChildren(...lines.map(s => el('span', s || ' ', s[0] === '+' ? 'added' : s[0] === '-' ? 'removed' : '')));
-      $('dialog-actions').append(copyButton(result.diff, 'Sao chép thay đổi'));
+      $('dialog-actions').append(copyButton(result.diff, window.swarmLocale.text('Sao chép thay đổi')));
       onLoaded?.();
     } catch (error) {
       if (key === modalGeneration) pre.textContent = error.message;
@@ -1506,24 +1507,24 @@ window.swarmLocale = (() => {
   function renderFiles() {
     const pane = $('files');
     if (!changed('files', [state.write, state.files, state.integration, tasks().map(t => [t.commit, t.excluded, t.conflicts])])) return;
-    pane.replaceChildren(el('h2', 'Tệp của phiên'), paragraph(state.workspace, 'mono'));
+    pane.replaceChildren(el('h2', window.swarmLocale.text('Tệp của phiên')), paragraph(state.workspace, 'mono'));
     if (state.integration) {
-      pane.append(branchInfo(state.integration), button('Xem bản ghép', preview, 'compact', 'code'));
+      pane.append(branchInfo(state.integration), button(window.swarmLocale.text('Xem bản ghép'), preview, 'compact', 'code'));
       for (const task of tasks()) {
         if (held(task)) pane.append(line(taskLink(task.id), paragraph(obstacle(task), 'warning')));
-        if (task.excluded?.length) pane.append(line(taskLink(task.id), paragraph('Tệp bị loại · ' + task.excluded.join(', '), 'warning')));
+        if (task.excluded?.length) pane.append(line(taskLink(task.id), paragraph(window.swarmLocale.text('Tệp bị loại · ') + task.excluded.join(', '), 'warning')));
       }
     }
-    if (!state.files.length) pane.append(paragraph(state.write ? 'Chưa có thay đổi tệp nào được ghi nhận.' :
-      'Phiên chỉ đọc. Xem báo cáo trong từng nhiệm vụ.', 'empty'));
+    if (!state.files.length) pane.append(paragraph(state.write ? window.swarmLocale.text('Chưa có thay đổi tệp nào được ghi nhận.') :
+      window.swarmLocale.text('Phiên chỉ đọc. Xem báo cáo trong từng nhiệm vụ.'), 'empty'));
     for (const file of state.files) {
       const box = el('article', null, 'file-item');
       const content = el('div');
       const group = line(taskLink(file.task), el('span', label(changeKinds, file.kind), 'small'),
-        copyButton(file.path, 'Sao chép đường dẫn'));
+        copyButton(file.path, window.swarmLocale.text('Sao chép đường dẫn')));
       const t = getTask(file.task);
       if (t) group.append(diffButton(t));
-      if (state.canReveal && (!state.integration || state.integration.applied)) group.append(button('Mở thư mục', () => action('reveal', {file: file.path}), 'compact', 'folder'));
+      if (state.canReveal && (!state.integration || state.integration.applied)) group.append(button(window.swarmLocale.text('Mở thư mục'), () => action('reveal', {file: file.path}), 'compact', 'folder'));
       content.append(paragraph(file.path, 'mono'), group);
       box.append(icon('file'), content);
       pane.append(box);
@@ -1538,7 +1539,7 @@ window.swarmLocale = (() => {
     const shown = posts.filter(p => !query || normalize([p.author, ...p.to, p.text, p.task, '#' + p.seq,
       label(labels, p.op || p.kind)].join(' ')).includes(query));
     list.replaceChildren(...shown.reverse().map(p => eventNode(p, true)));
-    if (!shown.length) list.append(paragraph('Không có hoạt động phù hợp.', 'empty'));
+    if (!shown.length) list.append(paragraph(window.swarmLocale.text('Không có hoạt động phù hợp.'), 'empty'));
     if (top > 40) list.scrollTop = list.scrollHeight - bottom;
   }
   $('search').oninput = () => { $('events').scrollTop = 0; renderLog(); };
@@ -1558,7 +1559,7 @@ window.swarmLocale = (() => {
   function report() { return download('/api/report', '.md'); }
   $('replay').onclick = replay;
   $('report').onclick = report;
-  if (!token) disconnected('Mở lại bằng liên kết đầy đủ do Swarm cung cấp để kết nối với máy chủ cục bộ.', true);
+  if (!token) disconnected(window.swarmLocale.text('Mở lại bằng liên kết đầy đủ do Swarm cung cấp để kết nối với máy chủ cục bộ.'), true);
   else poll();
 })();
 
