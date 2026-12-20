@@ -3,11 +3,12 @@ import argparse
 import json
 from pathlib import Path
 if __package__:
-    from . import auto_context, router, source_cache
+    from . import auto_context, router, source_cache, related_context
 else:
     import auto_context
     import router
     import source_cache
+    import related_context
 
 def collect(workspace, goal, use_cache=True):
     root=Path(workspace).resolve()
@@ -18,7 +19,7 @@ def collect(workspace, goal, use_cache=True):
         git=router.status(root)[:2000]
     except (OSError, ValueError, RuntimeError):
         git=None
-    return dict(project=root.name,context=packet,cache_hit=hit,git=git,
+    return dict(project=root.name,context=packet,cache_hit=hit,git=git,related=related_context.hints(root,goal),
                 checks="Inspect related tests and run verification before claiming success.")
 
 def main():
