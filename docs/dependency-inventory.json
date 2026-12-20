@@ -1,0 +1,22 @@
+{
+  "product_name": "ORQEN (internal)",
+  "product_license": "Owner decision pending",
+  "dependencies": [
+    {
+      "name": "typescript",
+      "version": "5.9.3",
+      "declared_license": "Apache-2.0",
+      "distribution_files": [
+        "package.json",
+        "lib/typescript.js",
+        "LICENSE.txt",
+        "ThirdPartyNoticeText.txt"
+      ]
+    }
+  ],
+  "notes": [
+    "Python and Node runtimes are prerequisites, not included in the archive.",
+    "No installed third-party skill directories are copied into the release.",
+    "This inventory is not a legal clearance or a trademark opinion."
+  ]
+}

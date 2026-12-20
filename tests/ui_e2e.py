@@ -1,4 +1,4 @@
-﻿"""Chrome + Playwright integration test on an ephemeral Swarm server. No model calls.
+﻿"""Chrome + Playwright integration test on an ephemeral ORQEN server. No model calls.
 Run with python -B ui_e2e.py [swarm-root]. Set SWARM_QA_SHOTS=1 to save screenshots alongside this file.
 """
 import subprocess
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
         sizes('idle')
         page.click('#language')
         page.click('#help')
-        expect(find('#dialog-title')).to_have_text('Getting started with Swarm')
+        expect(find('#dialog-title')).to_have_text('Getting started with ORQEN')
         expect(find('#dialog-body')).to_contain_text('Choose a project using the path')
         assert page.locator('dialog').evaluate("(node) => getComputedStyle(node).backgroundColor !== 'rgb(255, 255, 255)'")
         page.keyboard.press('Escape')

@@ -3,21 +3,22 @@ import argparse
 import json
 from pathlib import Path
 if __package__:
-    from . import auto_context, router
+    from . import auto_context, router, source_cache
 else:
     import auto_context
     import router
+    import source_cache
 
-def collect(workspace, goal):
+def collect(workspace, goal, use_cache=True):
     root=Path(workspace).resolve()
     if not root.is_dir():
         raise ValueError("Project directory does not exist.")
-    packet=auto_context.context(root,goal)
+    packet,hit=source_cache.context(root,goal) if use_cache else (auto_context.context(root,goal),False)
     try:
         git=router.status(root)[:2000]
     except (OSError, ValueError, RuntimeError):
         git=None
-    return dict(project=root.name,context=packet,git=git,
+    return dict(project=root.name,context=packet,cache_hit=hit,git=git,
                 checks="Inspect related tests and run verification before claiming success.")
 
 def main():

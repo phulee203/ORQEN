@@ -1,4 +1,4 @@
-"""Build a self-contained Windows beta archive and SHA-256 manifest."""
+"""Build a Windows beta archive and SHA-256 manifest."""
 import hashlib
 import json
 from pathlib import Path

@@ -43,7 +43,7 @@ def inspect_events(rows):
             output = json.dumps(item.get("result", {}), ensure_ascii=False)
         else:
             continue
-        if "name: swarm" in output and "# Swarm V4 native preview" in output:
+        if ("name: swarm" in output and "# Swarm V4 native preview" in output) or ("name: orqen" in output and "# ORQEN" in output):
             read_ids.append(item["id"])
     return {
         "skill_read_evidence": read_ids,

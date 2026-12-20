@@ -32,3 +32,24 @@ No customer adoption, payment, savings percentage or release-readiness claim has
 - Actual user installation migrated successfully and reports one ORQEN registration with JS context support.
 - Windows archive builder produced an internal beta zip and SHA-256 sidecar. Distribution and archive installation checks remain.
 - UI brand strings are being migrated. UI regression for the renamed build remains pending.
+
+## Current verified status
+
+- Owner chose ORQEN as an internal name. A distinct commercial name remains required.
+- Profile commands save reusable project checks as argument arrays.
+- Manifest checker and archive extraction test passed.
+- Source cache tests cover hits and content/configuration invalidation. Collection supports --no-cache and cache-clear.
+- Check history excludes source, arguments and command output. Token telemetry remains unknown unless supplied in recorded CLI events.
+- Invoice demo has one expected failing test. A reference fix in a disposable copy passes all three tests.
+- Renamed UI and dynamic V5 beta version badge passed the UI lifecycle tests.
+- First V5 regression run passed 186 tests. A final regression run is in progress after additional modules.
+- Both ordinary and packaged Codex CLIs fail the workspace sandbox probe. Unelevated mode additionally reports missing package identity. Standard-permission runtime verification remains unresolved.
+- No live model benchmark, interviews, pilot sales, licensing decision, public release or push has occurred.
+
+## Latest checkpoint
+
+The final regression run passed 194 tests in 267.959 seconds. The version-badge UI run passed. An extracted beta archive passed manifest inspection, installation, doctor and uninstall with an isolated home. The 22 installer checks and archive packaging check passed after adding the README, demo and screenshot payload.
+
+The current source contains local verification, project profiles, content-keyed source cache, minimal local history and recorded-usage statistics. Snapshot evidence is in docs/v5-development-evidence.json.
+
+ORQEN remains an internal name. No stable release is claimed. Commercial naming, licensing, paid-run authorization, standard-permission runtime validation and real customer evidence remain open. The live benchmark runner and marketing materials still require completion beyond the core technical beta. Goal status stays active.

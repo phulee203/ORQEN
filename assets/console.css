@@ -452,7 +452,7 @@ dialog {border-radius:18px;box-shadow:0 20px 70px #12193230}
 }
 .topbar {border-bottom:1px solid var(--line); background:var(--chrome)}
 .brand {letter-spacing:-.04em}
-.brand::after {content:'V3';font:600 10px/1 var(--mono);letter-spacing:.08em;border:1px solid #4e6850;color:var(--spark);padding:5px 6px;border-radius:5px;margin-left:10px}
+.brand::after {content:'__ORQEN_VERSION__';font:600 10px/1 var(--mono);letter-spacing:.08em;border:1px solid #4e6850;color:var(--spark);padding:5px 6px;border-radius:5px;margin-left:10px}
 .masthead {padding-top:28px;padding-bottom:24px}
 .masthead h1 {font-weight:500;letter-spacing:-.045em;font-size:clamp(2rem,4vw,3.3rem)}
 .eyebrow {color:var(--spark);font:600 11px/1.5 var(--mono);letter-spacing:.14em}

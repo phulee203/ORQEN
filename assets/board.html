@@ -2,7 +2,7 @@
 <html lang="vi"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src file: 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none'">
-<title>Codex Swarm</title>
+<title>Codex ORQEN</title>
 <style>
 :root{font:14px/1.5 'Segoe UI',system-ui,sans-serif;--green:#00694e;--line:#dee6e3;--soft:#eef5f3;accent-color:var(--green);color:#142e30;background:#f2f6f4}
 *{box-sizing:border-box;min-width:0}body,h1,h2,ol,ul,p{margin:0;padding:0}
@@ -52,7 +52,7 @@ header,.row,#player{flex:none}h1,button{overflow-wrap:anywhere}
 @media(max-width:700px),(max-height:490px){#activity{height:max(460px,70dvh)}#taskList li{padding:12px}#taskList button,.tabs button{min-height:33px}.assignment{gap:6px}#network{max-height:510px}#player{padding:10px 12px}#range{margin:7px 0}.taskHead h3{font-size:15px}}
 @media(max-height:620px) and (min-width:701px) and (min-height:491px){body{height:auto}main{min-height:560px}#activity{height:560px}#people,#network{max-height:560px}}
 </style></head><body>
-<header><strong>◈ &nbsp;Codex Swarm</strong><h1 id="title">Đang tải phiên làm việc…</h1><span id="status" role="status"></span></header>
+<header><strong>◈ &nbsp;Codex ORQEN</strong><h1 id="title">Đang tải phiên làm việc…</h1><span id="status" role="status"></span></header>
 <div id="notice" role="alert" hidden>Không đọc được data.js trong cùng thư mục. Bảng sẽ tự thử lại sau 2 giây.</div>
 <main>
 <section id="people"><div class="row"><h2>Thành viên</h2><small id="progress"></small></div><ul id="roster"></ul></section>
@@ -338,7 +338,7 @@ window.swarmUpdate=next=>{
     if(next.id!==data.id||next.posts.length<at()){
       pause();cursor=null;$('follow').checked=true;view=next.tasks?.length?'tasks':'feed';clearFilters();
     }
-    data=next;$('title').textContent=data.title;$('title').title=data.id;document.title=data.title+' · Codex Swarm';
+    data=next;$('title').textContent=data.title;$('title').title=data.id;document.title=data.title+' · Codex ORQEN';
     roster();draw(false);snapshot=key;
   }
   received=true;$('notice').hidden=true;

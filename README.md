@@ -1,153 +1,71 @@
-# Swarm Anything
+# ORQEN — V5 development preview
 
-[V4.3 Auto skills and context](docs/native-v4-auto.md)
+Give Codex the task. ORQEN selects relevant skills, collects focused code context and checks the result.
 
-[V4.2 shared routing engine](docs/native-v4-engine.md)
+ORQEN is an internal working name. This development preview is not a commercial release. The original Swarm dashboard and session storage remain compatible.
 
-Install the V4 native preview once, then give Codex coding tasks in ordinary language. Swarm keeps small changes local, loads relevant context and coordinates larger work when the host permits it.
+## Install on Windows
 
-## Native V4 preview
-
-Requires Python 3.9+, Git and a signed-in Codex CLI. Windows installation and fresh CLI sessions are the initial validation target.
+Requires Python 3.9+, Git and a signed-in Codex CLI. Node is needed for JS/TS function extraction.
 
 ~~~powershell
-git clone https://github.com/phulee203/Swarm-anything.git
-cd Swarm-anything
-python -X utf8 scripts/install.py install --dry-run
-python -X utf8 scripts/install.py install
-python -X utf8 scripts/install.py doctor
+.\ORQEN.cmd install --dry-run
+.\ORQEN.cmd install
+.\ORQEN.cmd doctor
 ~~~
 
-Installation copies the skill to `~/.agents/skills/swarm` and adds a short marked instruction to your global Codex instructions. It preserves existing text and moves a recognized V3 registration into a backup outside skill discovery. Use `--skill-only` to skip global activation.
+Installation adds a short marked instruction to your global Codex instructions and installs the skill at ~/.agents/skills/orqen. Existing instructions are preserved. A managed Swarm V4 installation is migrated with rollback support. Use --skill-only to install without global activation.
 
-Start a new Codex chat in your project and ask for work, for example, “Fix pagination and run the relevant tests.” No dashboard or invocation keyword is required in the normal flow. For an individual task, say “Do not use Swarm for this task” to opt out.
+Open a new Codex chat in a project and describe the work normally. Say “Do not use ORQEN for this task” to opt out. The host controls permissions and model selection. Windows standard-permission behavior and cross-machine activation are still being validated.
 
-Run these commands from the source checkout to maintain the installation.
+## Local commands
 
 ~~~powershell
-git pull
-python -X utf8 scripts/install.py update
-python -X utf8 scripts/install.py uninstall
+.\ORQEN.cmd collect --goal "Explain total in app.py"
+.\ORQEN.cmd verify -- python -m unittest discover -v
+.\ORQEN.cmd profile --name test -- python -m unittest discover -v
+.\ORQEN.cmd verify --profile test
 ~~~
 
-Uninstall removes Swarm's marked instruction while retaining other edits and restores a migrated V3 registration. An interrupted install is rolled back on the next install, update or uninstall. Backups stay under `$CODEX_HOME/swarm-install-v4`. Doctor reports configuration health, not proof of model activation.
+Collection reads bounded local source evidence and Git status. Verification executes only the supplied command or named project check. A passed command describes that check's exit status, not complete product correctness. The profile command writes .orqen.json in the chosen project.
 
-See [V4 behavior and verification](docs/native-v4.md). Implicit selection depends on Codex and project instructions. This preview has no measured token-savings guarantee and retains V3 as the official dashboard release.
-
-## Optional V3 dashboard
-
-Give your coding task to Auto. Follow the work, review the combined diff, and decide when changes reach your project.
-
-[Quick start](#quick-start) · [First task](#your-first-task) · [Tiếng Việt](README.vi.md)
-
-![Swarm Anything V3 workspace](docs/screenshots/v3-start-en.png)
-
-## Why Swarm Anything?
-
-- Auto selects a plan and avoids unnecessary planning turns for focused tasks.
-- Related changes can share a worker. Independent tasks can run in separate agents.
-- Isolated Git worktrees keep edits separate from your original checkout.
-- Task reports, dependencies and review feedback stay visible.
-- English and Vietnamese interface options are available.
-- Advanced settings expose model choices, reasoning effort and usage limits.
-
-The browser panel and native Codex chat have different capabilities. The isolated workflow below belongs to the panel. See [SKILL.md](SKILL.md) for native chat instructions.
-
-## Quick start
-
-The documented launcher targets Windows. Install Python 3.9+, Git and the Codex CLI. Your Codex account needs available usage.
+## Updates and removal
 
 ~~~powershell
-git clone https://github.com/phulee203/Swarm-anything.git
-cd Swarm-anything
-codex login
-python -X utf8 -B scripts/console.py --doctor
-.\Swarm.cmd
+.\ORQEN.cmd update
+.\ORQEN.cmd uninstall
 ~~~
 
-Choose a project folder when prompted. Keep the private panel URL to yourself.
+Run maintenance commands from your source checkout or extracted distribution. Uninstall restores a migrated V4 registration and its original update receipt. Interrupted changes are recovered by the next install, update or uninstall.
 
-You can also drag a project folder onto Swarm.cmd, or launch explicitly.
+## Distribution checks
 
-~~~powershell
-python -X utf8 -B scripts/console.py --launch --workspace "C:\Projects\MyApp"
-~~~
+For a beta archive, compare its SHA-256 with the release checksum before extraction. Run ORQEN.cmd integrity from the extracted folder to check the included file manifest. Internal consistency alone does not authenticate a download. Source checkouts do not contain a distribution manifest.
 
-Opening the panel does not start a model turn. Planning, execution, reviews and follow-up questions use your existing Codex account quota.
+## Development status
 
-For JavaScript and TypeScript function extraction, install Node.js and run this optional command in the Swarm Anything folder.
+No comparative V5 token savings or customer adoption has been established. Local tools reduce data sent to the model, while Codex still follows its own data handling and configuration. No separate ORQEN cloud service is contacted by these commands.
 
-~~~powershell
-npm ci --ignore-scripts
-~~~
+[Delivery status](docs/plans/orqen-v5-status.md) · [Commercial plan](docs/plans/swarm-v5-commercial.md) · [Vietnamese](README.vi.md)
 
-## Your first task
+## Local source cache
 
-Keep file editing disabled and enter this goal.
+Collection stores filtered source fragments under $CODEX_HOME/orqen/cache. It is local to the machine. Use collect --no-cache to avoid reading or writing this cache. File content, project check configuration, branch, parser and implementation changes invalidate entries. Test outcomes are never cached.
 
-> Find where this project starts and explain how to run its tests. Cite the relevant files. Do not edit anything.
+## Demo
 
-Select Start task. Open a task to inspect its report, supporting file references or send a follow-up. Auto keeps project permissions and the available budget in effect.
+Copy examples/invoice-rounding into a disposable project, run its tests and ask Codex to fix the specified rounding bug. The original fixture intentionally has one failing regression test.
 
-## Review and apply code changes
+Doctor --probe-sandbox checks the local Codex workspace sandbox without using a model. A failed probe is a limitation of that environment and must be resolved before claiming standard-permission validation.
 
-Use a clean Git repository with at least one commit.
+Run ORQEN.cmd cache-clear to delete cached source packets. Verification retains a local history of check status and duration under $CODEX_HOME/orqen/history.json. It stores neither source, command arguments nor output. Run ORQEN.cmd history to inspect it. Token counts remain unknown unless separately measured.
 
-1. Enable isolated file editing and describe the expected behavior.
-2. Start Auto, or request a plan and edit the assignments.
-3. Read worker reports and reviewer feedback.
-4. Inspect the combined diff and verify the integrated changes.
-5. Confirm the destination branch before applying.
+ORQEN.cmd stats --log path/to/codex-events.jsonl summarizes recorded input, cached input and output usage. It marks missing child-agent usage as incomplete and does not infer model-call counts or billing savings. Cached input is already part of total input.
 
-An accepted task and an applied change are separate states. Verification may execute project code on your computer. Only run tests you trust.
+## Optional dashboard
 
-![Swarm Anything V3 tasks](docs/screenshots/v3-running-en.png)
+Run ORQEN.cmd ui --workspace C:/Projects/your-project or ask Codex for $orqen ui. The native chat workflow does not require a dashboard.
 
-Direct editing writes to the project immediately and has no isolated apply/rollback workflow. See [the Auto guide](docs/auto-v3.md) for current capabilities.
+![Optional ORQEN beta dashboard](docs/screenshots/v5-start-en.png)
 
-## How Auto works
-
-Auto reduces repeated planning and reading, groups closely related work and uses dependencies to order tasks. It can extract relevant Python, JavaScript and TypeScript functions. Most code changes still receive independent AI review.
-
-Exact edits with sufficient independent evidence can use local verification. Existing passing tests alone do not prove every new requirement. Auto does not guarantee lower usage for every project.
-
-## Performance evidence
-
-A local experiment used gpt-6.1-sol with low reasoning effort on six small synthetic Python maintenance tasks.
-
-| Metric | V2 | V3 Auto |
-| --- | ---: | ---: |
-| Input + output tokens, including cached input | 621,760 | 419,585 |
-| Accepted tasks | 5/6 | 6/6 |
-
-Observed reduction was 32.52%. Each case ran once. The V2 timeout task requested changes and its usage remains included. Four early cases preceded final reviewer changes. The two held-out cases matched the final runtime revision. This experiment does not establish universal savings or billing reductions.
-
-See [release notes](docs/release-v3.md) and [benchmark methodology](docs/benchmark.md).
-
-## Troubleshooting
-
-| Problem | Next step |
-| --- | --- |
-| Command not found | Install Python, Git or Codex CLI, reopen PowerShell and run the doctor command. |
-| Not signed in | Run codex login and reopen Swarm. |
-| Usage limit reached | Wait for reset or adjust your account. Avoid repeated retries. |
-| Isolated editing unavailable | Check for a clean repository and an initial commit. |
-| Windows access or Git path error | Inspect the error and try a shorter local project path. |
-| Changes requested | Read reviewer feedback and retry within your budget. |
-| Apply blocked | Check local changes and the destination branch. |
-| Usage unavailable | CLI did not report sufficient usage. This does not mean zero tokens. |
-
-Update a clean checkout with git pull. Run npm ci --ignore-scripts again if using JS/TS extraction. Back up local modifications first. Stop the local server before removing the installation.
-
-## Development
-
-Default Python tests simulate agents. Live benchmarks explicitly consume model quota.
-
-~~~powershell
-python -X utf8 -B -m unittest discover -s tests -v
-python -X utf8 -B tests/ui_e2e.py
-~~~
-
-UI tests require Playwright and Chrome. README screenshots show synthetic sessions with simulated agents.
-
-Contributions should include a reproduction or use case and relevant checks. Keep private projects, session URLs and account data out of commits.
+Screenshot from the local UI test. Sample task data is simulated and retains its original language.

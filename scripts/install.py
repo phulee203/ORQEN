@@ -16,7 +16,7 @@ END = "<!-- swarm-v4 end -->"
 BLOCK = START + "\nFor coding, testing, refactoring and project documentation tasks, use the orqen skill when available. Keep simple work local. Respect project rules and user opt-outs. Skip general conversation and explanation-only questions.\n" + END
 VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
 MARKER = ".swarm-managed"
-PAYLOAD = ("SKILL.md", "agents", "references", "scripts", "assets", "docs", "VERSION", "Swarm.cmd", "ORQEN.cmd")
+PAYLOAD = ("SKILL.md", "agents", "references", "scripts", "assets", "docs", "VERSION", "Swarm.cmd", "ORQEN.cmd", "README.md", "README.vi.md", "examples")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "plans", "screenshots")
 
 def exists(path):
@@ -260,6 +260,12 @@ def run(action, home, codex, source, skill_only=False, dry=False):
                         shutil.copytree(entry, staged / name, ignore=IGNORE)
                     elif entry.is_file():
                         shutil.copy2(entry, staged / name)
+                for image in ("v5-start-en.png", "v5-running-en.png"):
+                    entry = source / "docs/screenshots" / image
+                    if entry.is_file():
+                        output = staged / "docs/screenshots" / image
+                        output.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(entry, output)
                 # Ship only the pinned parser runtime, never the whole dependency tree.
                 runtime = source / "node_modules/typescript"
                 if (runtime / "lib/typescript.js").is_file() and (runtime / "package.json").is_file():

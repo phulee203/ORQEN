@@ -1,0 +1,23 @@
+{
+  "version": "5.0.0-beta.1",
+  "commercial_name": "pending",
+  "internal_name": "ORQEN",
+  "regression": {
+    "tests": 194,
+    "seconds": 267.959,
+    "result": "OK"
+  },
+  "installer_tests": 22,
+  "ui_lifecycle": "PASSED",
+  "archive_integrity": "PASSED",
+  "isolated_archive_install_doctor_uninstall": "PASSED",
+  "demo": {
+    "expected_initial_failures": 1,
+    "reference_fix_tests": 3
+  },
+  "sandbox_workspace_probe": "FAILED - app runtime provisioning unavailable",
+  "live_v5_benchmark": "not run - spending authorization pending",
+  "license": "owner decision pending",
+  "customer_validation": "not performed",
+  "commercial_release_ready": false
+}

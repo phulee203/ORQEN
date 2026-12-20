@@ -4,11 +4,16 @@ from pathlib import Path
 import json
 import os
 if __package__:
-    from . import collect, install, verify
+    from . import collect, install, verify, profiles, integrity, runtime_probe, local_history, measurement
 else:
     import collect
     import install
     import verify
+    import profiles
+    import integrity
+    import runtime_probe
+    import local_history
+    import measurement
 
 ROOT=Path(__file__).resolve().parent.parent
 
@@ -20,25 +25,79 @@ def main():
         item=sub.add_parser(name)
         item.add_argument("--dry-run",action="store_true")
         item.add_argument("--skill-only",action="store_true")
+        if name=="doctor":
+            item.add_argument("--probe-sandbox",action="store_true")
     item=sub.add_parser("collect")
+    item.add_argument("--no-cache",action="store_true")
     item.add_argument("--workspace",type=Path,default=Path.cwd())
     item.add_argument("--goal",required=True)
+    item=sub.add_parser("ui")
+    item.add_argument("--workspace",type=Path,default=Path.cwd())
+    item=sub.add_parser("stats")
+    item.add_argument("--log",type=Path,required=True)
+    sub.add_parser("history")
+    sub.add_parser("cache-clear")
+    sub.add_parser("integrity")
+    item=sub.add_parser("profile")
+    item.add_argument("--workspace",type=Path,default=Path.cwd())
+    item.add_argument("--name",default="test")
+    item.add_argument("check",nargs=argparse.REMAINDER)
     item=sub.add_parser("verify")
+    item.add_argument("--profile",help="Run a named check from .orqen.json.")
     item.add_argument("--workspace",type=Path,default=Path.cwd())
     item.add_argument("--timeout",type=int,default=120)
     item.add_argument("check",nargs=argparse.REMAINDER)
     args=parser.parse_args()
     try:
-        if args.command=="verify":
-            command=args.check[1:] if args.check and args.check[0]=="--" else args.check
-            result=verify.verify(args.workspace,command,args.timeout)
+        if args.command=="ui":
+            import subprocess
+            import sys
+            return subprocess.run([sys.executable,"-X","utf8",str(ROOT/"scripts/console.py"),
+                                   "--launch","--workspace",str(args.workspace)]).returncode
+        elif args.command=="stats":
+            if args.log.stat().st_size>64*1024*1024:
+                raise ValueError("Usage log exceeds 64 MB.")
+            def events():
+                with args.log.open(encoding="utf-8-sig") as file:
+                    for line in file:
+                        if len(line)>1024*1024:
+                            raise ValueError("Usage event exceeds 1 MB.")
+                        if line.strip():
+                            yield json.loads(line)
+            result=measurement.summarize(events())
+        elif args.command=="history":
+            result=local_history.records()
+        elif args.command=="cache-clear":
+            result=local_history.clear_cache()
+        elif args.command=="integrity":
+            result=integrity.inspect(ROOT)
             print(json.dumps(result,ensure_ascii=True,indent=2))
             return 0 if result["status"]=="passed" else 1
-        if args.command=="collect":
-            result=collect.collect(args.workspace,args.goal)
+        elif args.command=="profile":
+            command=args.check[1:] if args.check and args.check[0]=="--" else args.check
+            result=profiles.save_check(args.workspace,args.name,command) if command else profiles.load(args.workspace)
+        elif args.command=="verify":
+            command=args.check[1:] if args.check and args.check[0]=="--" else args.check
+            if args.profile:
+                if command:
+                    raise ValueError("Choose a profile check or an explicit command.")
+                command=profiles.load(args.workspace)["checks"].get(args.profile)
+                if command is None:
+                    raise ValueError("Unknown profile check.")
+            result=verify.verify(args.workspace,command,args.timeout)
+            try:
+                local_history.append(result)
+            except (OSError,ValueError):
+                result["history_saved"]=False
+            print(json.dumps(result,ensure_ascii=True,indent=2))
+            return 0 if result["status"]=="passed" else 1
+        elif args.command=="collect":
+            result=collect.collect(args.workspace,args.goal,not args.no_cache)
         else:
             result=install.run(args.command,Path.home(),
                 Path(os.environ.get("CODEX_HOME",Path.home()/".codex")),ROOT,args.skill_only,args.dry_run)
+            if args.command=="doctor" and args.probe_sandbox:
+                result["sandbox_probe"]=runtime_probe.sandbox()
         print(json.dumps(result,ensure_ascii=True,indent=2))
     except (OSError,ValueError,RuntimeError) as error:
         parser.exit(1,str(error)+"\n")

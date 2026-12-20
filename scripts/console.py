@@ -45,7 +45,7 @@ def report(data):
     cfg = data.get('console') or {}
     rows = data['tasks']
     count = sum(t['state'] == 'done' for t in rows)
-    lines = ['# ' + data['title'], '', f"Swarm {data['id']} · {status[data['status']]} · {count}/{len(rows)} việc hoàn tất", '']
+    lines = ['# ' + data['title'], '', f"ORQEN {data['id']} · {status[data['status']]} · {count}/{len(rows)} việc hoàn tất", '']
     if cfg.get('goal') and cfg['goal'] != data['title']:
         lines.extend([cfg['goal'], ''])
     for t in rows:
@@ -179,14 +179,19 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get('Origin')
         if (self.headers.get('Host') != server.host or (origin and origin != 'http://' + server.host)
                 or self.headers.get('Sec-Fetch-Site') == 'cross-site'):
-            return self._reply({'error': 'Chỉ nhận kết nối từ cửa sổ Swarm trên máy này.'}, 403)
+            return self._reply({'error': 'Chỉ nhận kết nối từ cửa sổ ORQEN trên máy này.'}, 403)
         url = urlsplit(self.path)
         if self.command == 'GET' and url.path in STATIC:
             filename, mime = STATIC[url.path]
-            return self._reply((ASSETS / filename).read_bytes(), mime=mime)
+            content = (ASSETS / filename).read_bytes()
+            if filename == "console.css":
+                release = (ASSETS.parent / "VERSION").read_text(encoding="utf-8").strip()
+                label = ("V" + release.split(".")[0] + (" beta" if "beta" in release else "")) if re.fullmatch(r"[0-9a-z.-]+", release) else "preview"
+                content = content.replace(b"__ORQEN_VERSION__", label.encode())
+            return self._reply(content, mime=mime)
         supplied = self.headers.get('X-Swarm', '')
         if not secrets.compare_digest(supplied.encode(), server.token.encode()):
-            return self._reply({'error': 'Đường dẫn mở Swarm không còn hiệu lực. Hãy mở lại từ trình khởi chạy.'}, 403)
+            return self._reply({'error': 'Đường dẫn mở ORQEN không còn hiệu lực. Hãy mở lại từ trình khởi chạy.'}, 403)
         server.last_seen = time.monotonic()
         if self.command == 'GET':
             if url.path == '/api/state':

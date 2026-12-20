@@ -18,5 +18,12 @@ class VerifyTests(unittest.TestCase):
             self.assertTrue(result["output_truncated"])
             self.assertLessEqual(len(result["output"]),8192)
 
+
+    def test_timeout_is_not_reported_as_pass(self):
+        with tempfile.TemporaryDirectory() as folder:
+            result=verify(folder,[sys.executable,"-c","import time; time.sleep(5)"],timeout=0.1)
+            self.assertEqual(result["status"],"timeout")
+            self.assertNotEqual(result["exit_code"],0)
+
 if __name__=="__main__":
     unittest.main()
