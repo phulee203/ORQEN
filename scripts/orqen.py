@@ -108,6 +108,8 @@ def main():
             if args.command=="doctor" and args.probe_sandbox:
                 result["sandbox_probe"]=runtime_probe.sandbox()
         print(json.dumps(result,ensure_ascii=True,indent=2))
+        if args.command=="doctor" and args.probe_sandbox:
+            return 0 if result["sandbox_probe"]["status"]=="passed" else 1
     except (OSError,ValueError,RuntimeError) as error:
         parser.exit(1,str(error)+"\n")
 
