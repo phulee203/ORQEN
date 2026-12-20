@@ -77,3 +77,5 @@ The owner authorized at most 18 gpt-6.1-sol screening sessions, with subagents d
 The owner chose to keep the beta private and defer licensing. Public distribution, commercial licensing and sales remain unapproved.
 
 The latest broad regression run passed 210 tests in 382.898 seconds. Focused checks also cover the updated runner, token observer, installer and archive builder. The private page passed responsive EN/VI and local-file checks.
+
+The actual authorized runner was invoked and stopped at sandbox preflight before starting a model. Windows service control access returned error 5 without modifying the service. The owner chose to restart Codex and continue. Runtime revalidation is required after that external change. The goal remains active.
