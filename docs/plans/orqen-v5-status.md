@@ -24,3 +24,11 @@ The approved goal is a finished commercial product following swarm-v5-commercial
 - Only publish a stable release after evidence meets the approved criteria. Keep the goal active while these requirements remain incomplete.
 
 No customer adoption, payment, savings percentage or release-readiness claim has been established.
+
+## Additional verified progress
+
+- ORQEN verification command returns bounded output, exit status, elapsed time and scope. Two tests passed.
+- Canonical installation moved to ~/.agents/skills/orqen with V4 rollback and receipt restoration. Twenty-two installer tests passed.
+- Actual user installation migrated successfully and reports one ORQEN registration with JS context support.
+- Windows archive builder produced an internal beta zip and SHA-256 sidecar. Distribution and archive installation checks remain.
+- UI brand strings are being migrated. UI regression for the renamed build remains pending.

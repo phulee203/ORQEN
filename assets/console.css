@@ -367,7 +367,7 @@ dialog::backdrop { background: var(--veil) }
 .turn-record p { margin: 4px 0 0 }
 #activity strong, #activity .activity-text, .turn-record, #planning-activity { overflow-wrap: anywhere }
 
-/* Swarm Anything workspace */
+/* ORQEN workspace */
 :root {
   --ink:#19223a; --muted:#58657d; --paper:#f6f8fc; --line:#dfe4ef; --keyline:#cdd5e4;
   --accent:#5141ce; --accent-hover:#3e30b4; --tint:#eeedff; --soft:#f3f5fa;

@@ -413,7 +413,7 @@ window.swarmLocale = (() => {
     $('quit').title = $('quit').disabled ? window.swarmLocale.text('Hãy ngắt các lượt đang chạy trước khi tắt máy chủ') : window.swarmLocale.text('Tắt máy chủ cục bộ');
     if (data.run) {
       draft = [];
-      document.title = (data.run.title || window.swarmLocale.text('Phiên làm việc')).slice(0, 70) + ' · Swarm Anything';
+      document.title = (data.run.title || window.swarmLocale.text('Phiên làm việc')).slice(0, 70) + ' · ORQEN';
       if (source === 'add') {
         selected = tasks().at(-1)?.id || '';
         tab = 'thread';
@@ -421,7 +421,7 @@ window.swarmLocale = (() => {
       }
       renderRun();
     } else {
-      document.title = 'Swarm Anything';
+      document.title = 'ORQEN';
       const keepEdits = old?.phase === 'planning' && draft.length &&
         (data.error || JSON.stringify(old.plan) === JSON.stringify(data.plan));
       const hydrate = !old || runChanged || source === 'reset' || switched ||
