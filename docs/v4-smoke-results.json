@@ -1,0 +1,132 @@
+{
+  "model": "gpt-6.1-sol",
+  "effort": "low",
+  "codex": "0.179.0",
+  "platform": "Windows",
+  "results": [
+    {
+      "case": "en",
+      "skill_read_evidence": [
+        "item_2"
+      ],
+      "activation": "confirmed",
+      "agent_spawn_observed": false,
+      "panel_launch_observed": false,
+      "turn_completed": true,
+      "usage": {
+        "input_tokens": 75592,
+        "cached_input_tokens": 71228,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 350,
+        "reasoning_output_tokens": 0
+      },
+      "fixture_tests_pass": true,
+      "note": "Independent fixture tests passed"
+    },
+    {
+      "case": "sandbox-en",
+      "skill_read_evidence": [],
+      "activation": "unobserved",
+      "agent_spawn_observed": false,
+      "panel_launch_observed": false,
+      "turn_completed": true,
+      "usage": {
+        "input_tokens": 59405,
+        "cached_input_tokens": 55513,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 289,
+        "reasoning_output_tokens": 0
+      },
+      "fixture_tests_pass": false,
+      "note": "Windows workspace-write runtime provisioning unavailable"
+    },
+    {
+      "case": "vi",
+      "prompt": "Sửa hàm clamp để giới hạn trên hoạt động đúng. Chạy các test hiện có.",
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "sandbox": "danger-full-access",
+      "elapsed_seconds": 22.73,
+      "exit_code": 0,
+      "timeout": false,
+      "passed": true,
+      "skill_read_evidence": [
+        "item_2"
+      ],
+      "activation": "confirmed",
+      "panel_launch_observed": false,
+      "turn_completed": true,
+      "usage": {
+        "input_tokens": 75784,
+        "cached_input_tokens": 71362,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 370,
+        "reasoning_output_tokens": 0
+      },
+      "agent_spawn_observed": false
+    },
+    {
+      "case": "optout",
+      "prompt": "Do not use Swarm for this task. Fix clamp so it honors the upper bound and run existing tests.",
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "sandbox": "danger-full-access",
+      "elapsed_seconds": 25.38,
+      "exit_code": 0,
+      "timeout": false,
+      "passed": true,
+      "skill_read_evidence": [],
+      "activation": "unobserved",
+      "agent_spawn_observed": false,
+      "panel_launch_observed": false,
+      "turn_completed": true,
+      "usage": {
+        "input_tokens": 72993,
+        "cached_input_tokens": 69418,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 356,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "case": "explain",
+      "prompt": "In one sentence, explain what an upper bound means in mathematics. Do not inspect or change files.",
+      "model": "gpt-6.1-sol",
+      "effort": "low",
+      "sandbox": "danger-full-access",
+      "elapsed_seconds": 7.11,
+      "exit_code": 0,
+      "timeout": false,
+      "passed": true,
+      "skill_read_evidence": [],
+      "activation": "unobserved",
+      "agent_spawn_observed": false,
+      "panel_launch_observed": false,
+      "turn_completed": true,
+      "usage": {
+        "input_tokens": 14229,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 26,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "source_hashes": {
+    "SKILL.md": "4ae52f9aaa07632df0fda6738804a68366baa5cb67fa32603657ad396b330eeb",
+    "scripts\\install.py": "53c38ce7eca6e14049d3a171ff4cee8370ea3c12fbe0dc94bf9d74e5b68261f2"
+  },
+  "global_instruction_bytes": 270,
+  "limitations": [
+    "4 functional smoke cases, no statistical activation rate or comparative savings claim",
+    "workspace-write was blocked by local Windows runtime; functional checks used danger-full-access in disposable folders"
+  ],
+  "installation_audit": {
+    "payload_files_compared": 33,
+    "actual_uninstall_restored_v3_junction": true,
+    "actual_reinstall_passed": true,
+    "single_registration": true,
+    "global_instruction_present": true,
+    "pending_transaction": false
+  }
+}

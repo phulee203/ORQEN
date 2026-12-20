@@ -1,5 +1,37 @@
 # Swarm Anything
 
+Install the V4 native preview once, then give Codex coding tasks in ordinary language. Swarm keeps small changes local, loads relevant context and coordinates larger work when the host permits it.
+
+## Native V4 preview
+
+Requires Python 3.9+, Git and a signed-in Codex CLI. Windows installation and fresh CLI sessions are the initial validation target.
+
+~~~powershell
+git clone https://github.com/phulee203/Swarm-anything.git
+cd Swarm-anything
+python -X utf8 scripts/install.py install --dry-run
+python -X utf8 scripts/install.py install
+python -X utf8 scripts/install.py doctor
+~~~
+
+Installation copies the skill to `~/.agents/skills/swarm` and adds a short marked instruction to your global Codex instructions. It preserves existing text and moves a recognized V3 registration into a backup outside skill discovery. Use `--skill-only` to skip global activation.
+
+Start a new Codex chat in your project and ask for work, for example, “Fix pagination and run the relevant tests.” No dashboard or invocation keyword is required in the normal flow. For an individual task, say “Do not use Swarm for this task” to opt out.
+
+Run these commands from the source checkout to maintain the installation.
+
+~~~powershell
+git pull
+python -X utf8 scripts/install.py update
+python -X utf8 scripts/install.py uninstall
+~~~
+
+Uninstall removes Swarm's marked instruction while retaining other edits and restores a migrated V3 registration. An interrupted install is rolled back on the next install, update or uninstall. Backups stay under `$CODEX_HOME/swarm-install-v4`. Doctor reports configuration health, not proof of model activation.
+
+See [V4 behavior and verification](docs/native-v4.md). Implicit selection depends on Codex and project instructions. This preview has no measured token-savings guarantee and retains V3 as the official dashboard release.
+
+## Optional V3 dashboard
+
 Give your coding task to Auto. Follow the work, review the combined diff, and decide when changes reach your project.
 
 [Quick start](#quick-start) · [First task](#your-first-task) · [Tiếng Việt](README.vi.md)

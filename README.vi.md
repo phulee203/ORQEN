@@ -1,29 +1,44 @@
 # Swarm Anything
 
-Giao diện V3 hỗ trợ EN/VI. Dùng nút ngôn ngữ trên thanh đầu trang để chuyển đổi. [English quick start](README.md).
+Cài bản thử nghiệm V4 một lần rồi giao việc cho Codex bằng ngôn ngữ bình thường. Swarm xử lý trực tiếp việc nhỏ, chỉ đọc context liên quan và điều phối công việc lớn khi môi trường cho phép.
 
-[English](README.md) · **Tiếng Việt** | [Codex skill](SKILL.md) · [Benchmark](docs/benchmark.md)
+[English](README.md) · [Hành vi và kiểm chứng V4](docs/native-v4.md)
 
-Điều phối nhiều agent Codex trên dự án lập trình của bạn. Chia việc, theo dõi nhiệm vụ nào đang chờ và duyệt bản thay đổi Git trước khi áp dụng.
+## Cài skill V4 trên Windows
 
-![Swarm V3 · Task dashboard](docs/screenshots/v3-running-en.png)
+Cần Python 3.9+, Git và Codex CLI đã đăng nhập.
 
-_Ảnh chụp giao diện tiếng Việt trên dự án mẫu với agent mô phỏng._
+~~~powershell
+git clone https://github.com/phulee203/Swarm-anything.git
+cd Swarm-anything
+python -X utf8 scripts/install.py install --dry-run
+python -X utf8 scripts/install.py install
+python -X utf8 scripts/install.py doctor
+~~~
 
-## Cài đặt trên Windows
+Bộ cài đặt skill tại `~/.agents/skills/swarm`, thêm một đoạn hướng dẫn ngắn vào cấu hình Codex toàn cục và giữ nguyên nội dung khác. Bản V3 được nhận diện sẽ chuyển vào thư mục sao lưu, bao gồm junction Windows. Thêm `--skill-only` nếu bạn muốn tự gọi skill.
 
-Cài Python 3.9 trở lên, Git và Codex CLI. Chạy các lệnh sau trong PowerShell. Bỏ qua `codex login` nếu đã đăng nhập.
+Mở cuộc trò chuyện Codex mới trong dự án rồi giao việc như “Sửa lỗi phân trang và chạy test liên quan”. Có thể yêu cầu “Không dùng Swarm cho việc này” để bỏ qua.
 
-[Python](https://www.python.org/downloads/windows/) · [Git](https://git-scm.com/downloads/win) · [Codex CLI](https://github.com/openai/codex)
+Chạy từ thư mục mã nguồn để cập nhật hoặc gỡ cài đặt.
 
-```powershell
-$swarm = Join-Path $HOME '.codex/skills/swarm'
-git clone https://github.com/phulee203/Swarm-anything.git "$swarm"
-codex login
-python -X utf8 -B "$swarm/scripts/console.py" --doctor
-```
+~~~powershell
+git pull
+python -X utf8 scripts/install.py update
+python -X utf8 scripts/install.py uninstall
+~~~
 
-Lệnh trên cài cả bảng điều khiển và skill Codex. Nếu đã clone repo ở nơi khác, đặt `$swarm` thành đường dẫn tới thư mục đó để chạy bảng điều khiển.
+Lệnh gỡ giữ lại những hướng dẫn khác bạn đã thêm và khôi phục đăng ký V3 đã chuyển đi. Nếu cập nhật bị ngắt, lần cài, cập nhật hoặc gỡ tiếp theo sẽ hoàn tác giao dịch dở dang. Bản sao lưu nằm trong `$CODEX_HOME/swarm-install-v4`.
+
+V4 đang ở giai đoạn thử nghiệm. Tự kích hoạt còn phụ thuộc Codex và hướng dẫn dự án. Chưa có kết luận giảm token từ benchmark so sánh. V3 vẫn là bản dashboard chính thức.
+
+## Bảng điều khiển V3 tùy chọn
+
+Chạy bảng điều khiển từ thư mục mã nguồn hiện tại hoặc từ bản skill đã cài. Ví dụ PowerShell bên dưới sử dụng đường dẫn bản đã cài.
+
+~~~powershell
+$swarm = Join-Path $HOME '.agents/skills/swarm'
+~~~
 
 ## Mở phiên làm việc
 
