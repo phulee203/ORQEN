@@ -35,3 +35,11 @@ scripts/benchmark_run.py requires --live and an explicit job ceiling. The defaul
 The current runner disables delegation consistently across variants. It measures a single-executor condition and cannot establish multi-agent savings. Activation observations come from returned skill text, with unknown model-call counts kept unknown. Negative controls check the supplied file oracle and record skill reads, not semantic answer quality.
 
 Live execution has not been performed. The spending ceiling remains undecided and the current Windows sandbox probe fails.
+
+## Windows launch-context finding
+
+The workspace sandbox probe failed under the desktop agent but passed when launched by the existing Explorer desktop shell, using the same normal user and workspace permission profile. No service or security setting was changed.
+
+Upstream reports describe the same distinction at https://github.com/openai/codex/issues/69167 and package-identity loss at https://github.com/openai/codex/issues/60633. These are reports, not a guaranteed recovery procedure.
+
+The owner approved official sign-in for three isolated profiles. Authentication is being prepared under the user's private Codex directory. No auth.json copy is used. Only normal-shell profile probes that pass may proceed to the authorized 18-session batch.

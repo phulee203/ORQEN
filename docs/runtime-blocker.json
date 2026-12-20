@@ -8,5 +8,9 @@
   "service_control_access_error": 5,
   "service_modified": false,
   "owner_next_action": "Restart Codex and continue",
-  "goal_complete": false
+  "goal_complete": false,
+  "normal_explorer_workspace_probe": "passed",
+  "desktop_child_workspace_probe": "failed",
+  "windows_service_modified": false,
+  "current_requirement": "Official sign-in for three isolated benchmark profiles"
 }
