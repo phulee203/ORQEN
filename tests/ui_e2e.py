@@ -121,6 +121,17 @@ with sync_playwright() as pw:
         assert '#' not in page.url
         page.reload();expect(find('#goal')).to_be_visible()
         sizes('idle')
+        page.click('#language')
+        page.click('#help')
+        expect(find('#dialog-title')).to_have_text('Getting started with Swarm')
+        expect(find('#dialog-body')).to_contain_text('Choose a project using the path')
+        assert page.locator('dialog').evaluate("(node) => getComputedStyle(node).backgroundColor !== 'rgb(255, 255, 255)'")
+        page.keyboard.press('Escape')
+        page.click('#workspace')
+        expect(find('#dialog-body')).to_contain_text('Absolute path on this computer')
+        expect(find('#dialog-actions')).to_contain_text('Use this folder')
+        page.keyboard.press('Escape')
+        page.click('#language')
         find('#goal').fill('git status');click('#auto-run')
         expect(find('#dialog-body')).to_contain_text('## main')
         assert not ctrl.jobs and not ctrl.path

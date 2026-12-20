@@ -466,3 +466,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #language {font:600 12px/1 var(--mono);white-space:nowrap}
 @media(max-width:600px) {.brand::after{display:none}.masthead{padding-top:16px}.topbar{gap:8px}#language{padding:8px 5px}}
 @media(prefers-reduced-motion:reduce) {*{transition:none!important}}
+
+/* Dialogs inherit the workspace theme, including native browser surfaces. */
+:root { color-scheme: dark; }
+dialog { background:var(--surface); color:var(--ink); border-color:var(--keyline); }
+dialog .dialog-head, dialog .dialog-content, dialog .dialog-actions { background:var(--surface); color:var(--ink); }
+dialog h2, dialog h3, dialog label { color:var(--ink); }
+dialog p, dialog .hint, dialog .small { color:#b7c4d8; }
+dialog::backdrop { background:rgb(3 8 16 / 72%); backdrop-filter:blur(3px); }
+dialog button.quiet { color:var(--ink); }
+.examples button:hover:not(:disabled) {background:var(--soft);}
