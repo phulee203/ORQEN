@@ -6,9 +6,9 @@ from pathlib import Path
 import subprocess
 import time
 if __package__:
-    from . import benchmark_plan, codex_client, measurement, runtime_probe, benchmark_profiles
+    from . import benchmark_plan, codex_client, measurement, runtime_probe, benchmark_profiles, benchmark_budget
 else:
-    import benchmark_plan, codex_client, measurement, runtime_probe, benchmark_profiles
+    import benchmark_plan, codex_client, measurement, runtime_probe, benchmark_profiles, benchmark_budget
 
 def validate_job(job,base):
     import hashlib
@@ -26,11 +26,13 @@ def validate_job(job,base):
         raise ValueError("Independent oracle changed before execution.")
     return workspace
 
-def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180):
+def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180,budget_ledger=None):
     if not live:
         raise ValueError("Live model execution requires explicit --live authorization.")
     if type(max_jobs) is not int or not 1<=max_jobs<=324:
         raise ValueError("Job limit must be 1..324.")
+    if budget_ledger is None:
+        raise ValueError("A shared authorized session ledger is required.")
     plan_path,profiles_path=Path(plan_path).resolve(),Path(profiles_path).resolve()
     base,profile_base=plan_path.parent,profiles_path.parent
     plan=json.loads(plan_path.read_text(encoding="utf-8"))
@@ -52,11 +54,18 @@ def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180):
     cases={job["case"] for job in jobs}
     if not jobs or any(counts[(case,variant)]!=1 for case in cases for variant in ("baseline","v4","v5")):
         raise ValueError("Screening requires exactly one attempt per case and variant.")
+    available=benchmark_budget.remaining(budget_ledger)
+    if available<len(jobs):
+        raise ValueError(f"The complete plan needs {len(jobs)} sessions, but only {available} remain authorized.")
     for job in jobs:
         validate_job(job,base)
     # Verify all configuration hashes and sandbox conditions before paid requests.
     for variant in ("baseline","v4","v5"):
         entry=profiles["profiles"][variant]
+        if entry.get("default_permissions")!=":workspace" or entry.get("workspace_write_policy_observed") is not True:
+            raise ValueError("Workspace-write policy was not observed in the profile audit.")
+        if entry.get("approval_policy")!="never":
+            raise ValueError("Noninteractive approval policy was not configured.")
         home=(profile_base/entry["profile"]).resolve()
         if not home.is_relative_to(profile_base) or benchmark_profiles.profile_digest(home)!=entry.get("configuration_sha256"):
             raise ValueError("Profile configuration changed after its offline audit.")
@@ -65,7 +74,8 @@ def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180):
         workspace=(base/next(job["workspace"] for job in jobs if job["variant"]==variant)).resolve()
         if not workspace.is_relative_to(base):
             raise ValueError("Workspace escapes the fixture plan.")
-        if runtime_probe.sandbox(environment=env,workspace=workspace)["status"]!="passed":
+        probe=runtime_probe.sandbox(environment=env,workspace=workspace)
+        if probe["status"]!="passed" or probe.get("workspace_write_verified") is not True:
             raise ValueError("Workspace sandbox preflight failed. No model runs started.")
     out=Path(out).resolve()
     if out.exists():
@@ -90,19 +100,27 @@ def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180):
         command=[codex_client.executable(),"exec","--ephemeral","--json","--no-subagents",
                  "--disable","multi_agent","--disable","multi_agent_v2",
                  "--skip-git-repo-check","-s","workspace-write","-C",str(workspace),job["prompt"]]
+        reservation=benchmark_budget.reserve(budget_ledger,job["case"],variant) if budget_ledger else None
         start=time.monotonic()
+        launch_error=None
         with log.open("w",encoding="utf-8") as output,stderr.open("w",encoding="utf-8") as errors:
-            process=subprocess.Popen(command,env=env,stdout=output,stderr=errors)
-            timed_out=False
             try:
-                exit_code=process.wait(timeout=timeout)
-            except subprocess.TimeoutExpired:
-                timed_out=True
-                if os.name=="nt":
-                    subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],capture_output=True)
-                else:
-                    process.kill()
-                exit_code=process.wait()
+                process=subprocess.Popen(command,env=env,stdout=output,stderr=errors)
+            except OSError as error:
+                launch_error=type(error).__name__
+                exit_code=None
+                timed_out=False
+            else:
+                timed_out=False
+                try:
+                    exit_code=process.wait(timeout=timeout)
+                except subprocess.TimeoutExpired:
+                    timed_out=True
+                    if os.name=="nt":
+                        subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],capture_output=True)
+                    else:
+                        process.kill()
+                    exit_code=process.wait()
         events=[]
         invalid_events=False
         for line in log.read_text(encoding="utf-8").splitlines():
@@ -114,6 +132,9 @@ def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180):
                     invalid_events=True
             except json.JSONDecodeError:
                 invalid_events=True
+        infrastructure=measurement.execution_failures(events,stderr.read_text(encoding="utf-8",errors="replace"))
+        if launch_error:
+            infrastructure=sorted(set(infrastructure+["CLI process could not start."]))
         usage=measurement.summarize(events)
         if invalid_events:
             usage["usage_complete"]=False
@@ -126,14 +147,20 @@ def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180):
         if exit_code or timed_out:
             check["status"]="failed"
             check["exit_code"]=exit_code or 1
+        if infrastructure:
+            check["oracle_status"]=check["status"]
+            check["status"]="unverified"
+            check["infrastructure_failure"]=infrastructure
         check_path=out/(str(index)+".check.json")
         check_path.write_text(json.dumps(check,indent=2),encoding="utf-8")
         attempts.append(dict(case=job["case"],variant=variant,events=log.name,check_receipt=check_path.name,
                              exit_code=exit_code,timeout=timed_out,elapsed_seconds=round(time.monotonic()-start,3),
-                             measurement=usage,activation=activation,category=category,language=job.get("language","en"),delegation="disabled screening condition"))
+                             measurement=usage,reservation=reservation,launch_error=launch_error,
+                             infrastructure_failure=infrastructure,activation=activation,category=category,
+                             language=job.get("language","en"),delegation="disabled screening condition"))
         (out/"attempts.json").write_text(json.dumps(attempts,indent=2),encoding="utf-8")
-        if exit_code or timed_out or not usage["usage_complete"]:
-            stopped_reason="CLI failure, timeout or incomplete usage."
+        if exit_code or timed_out or infrastructure or not usage["usage_complete"]:
+            stopped_reason="Infrastructure failure, CLI failure, timeout or incomplete usage."
             break
     return dict(attempts=len(attempts),planned=len(jobs),all_jobs_finished=len(attempts)==len(jobs),execution_complete=len(attempts)==len(jobs) and stopped_reason is None,stopped_reason=stopped_reason,
                 results=str(out/"attempts.json"),delegation="disabled",
@@ -146,9 +173,10 @@ if __name__=="__main__":
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--live",action="store_true")
     parser.add_argument("--max-jobs",type=int,default=18)
+    parser.add_argument("--budget-ledger",type=Path,required=True)
     args=parser.parse_args()
     try:
-        result=execute(args.plan,args.profiles,args.out,live=args.live,max_jobs=args.max_jobs)
+        result=execute(args.plan,args.profiles,args.out,live=args.live,max_jobs=args.max_jobs,budget_ledger=args.budget_ledger)
         print(json.dumps(result,indent=2))
         if not result["execution_complete"]:
             parser.exit(1,"Benchmark stopped with incomplete execution.\n")

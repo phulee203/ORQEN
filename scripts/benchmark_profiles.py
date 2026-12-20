@@ -105,7 +105,7 @@ def prepare(repo,out,workspace,v4_revision="f15a28f",v5_revision="HEAD"):
         home=out/"profiles"/variant
         home.mkdir(parents=True)
         disabled=",".join("{path="+json.dumps(path.as_posix())+",enabled=false}" for path in registered)
-        (home/"config.toml").write_text('model="gpt-6.1-sol"\nmodel_reasoning_effort="low"\nsandbox_mode="workspace-write"\n[skills]\nconfig=['+disabled+']\n',encoding="utf-8")
+        (home/"config.toml").write_text('model="gpt-6.1-sol"\nmodel_reasoning_effort="low"\nsandbox_mode="workspace-write"\napproval_policy="never"\ndefault_permissions=":workspace"\n[skills]\nconfig=['+disabled+']\n',encoding="utf-8")
         local=None
         if variant!="baseline":
             name="swarm" if variant=="v4" else "orqen"
@@ -141,10 +141,15 @@ def prepare(repo,out,workspace,v4_revision="f15a28f",v5_revision="HEAD"):
         trigger="use the "+("swarm" if variant=="v4" else "orqen")+" skill when available"
         trigger_ok=trigger in text if variant!="baseline" else (
             "use the swarm skill when available" not in text and "use the orqen skill when available" not in text)
-        passed=global_paths_absent and expected_present and trigger_ok
+        permission_messages=[value for value in strings(prompt) if value.lstrip().startswith("<permissions instructions>")]
+        tick=chr(96)
+        workspace_marker=tick+"sandbox_mode"+tick+" is "+tick+"workspace-write"+tick
+        effective_workspace=any(workspace_marker in value for value in permission_messages)
+        effective_never=any("Approval policy is currently never" in value for value in permission_messages)
+        passed=global_paths_absent and expected_present and trigger_ok and effective_workspace and effective_never
         results[variant]=dict(profile=str(home.relative_to(out)),global_skill_paths_absent=global_paths_absent,
                               expected_skill_registered=expected_present,trigger_matches=trigger_ok,
-                              prompt_audit_passed=passed,model_calls=0,configuration_sha256=profile_digest(home))
+                              prompt_audit_passed=passed,model_calls=0,configuration_sha256=profile_digest(home),approval_policy="never",default_permissions=":workspace",workspace_write_policy_observed=effective_workspace)
     result=dict(revisions=revisions,profiles=results,offline_prompt_isolation_passed=all(row["prompt_audit_passed"] for row in results.values()),
                 sandbox_verified=False,live_runs_started=0,credentials_copied=False,
                 limitations=["Audits initial input only. Does not prove live skill use or independent oracle access controls.",

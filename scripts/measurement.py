@@ -56,3 +56,17 @@ def skill_reads(rows):
         if "name: swarm" in text and "# Swarm V4 native preview" in text:
             found.add("swarm")
     return sorted(found)
+
+
+def execution_failures(rows,stderr=""):
+    failures=[]
+    for row in rows:
+        item=row.get("item",{})
+        if not isinstance(item,dict):
+            continue
+        if row.get("type")=="item.completed" and item.get("type")=="command_execution" and item.get("status")=="failed" and item.get("exit_code") is None:
+            failures.append("Command could not start.")
+    for marker in ("approval request failed","app runtime provisioning service is unavailable","registered Core process has no package identity","blocked by policy"):
+        if marker.casefold() in stderr.casefold():
+            failures.append(marker)
+    return sorted(set(failures))

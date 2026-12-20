@@ -18,6 +18,7 @@ class BenchmarkRunTests(unittest.TestCase):
         import hashlib,json
         from pathlib import Path
         root=Path(folder)
+        (root/"budget.json").write_text(json.dumps({"maximum_sessions":18,"sessions":[]}))
         jobs=[]
         (root/"oracle.py").write_text("pass")
         oracle_hash=hashlib.sha256((root/"oracle.py").read_bytes()).hexdigest()
@@ -29,7 +30,7 @@ class BenchmarkRunTests(unittest.TestCase):
             home=root/"profiles"/variant
             home.mkdir(parents=True)
             (home/"config.toml").write_text('model="fixture"')
-            entries[variant]=dict(profile="profiles/"+variant,configuration_sha256=profile_digest(home))
+            entries[variant]=dict(profile="profiles/"+variant,configuration_sha256=profile_digest(home),approval_policy='never',default_permissions=':workspace',workspace_write_policy_observed=True)
             jobs.append(dict(case="bug",variant=variant,oracle="oracle.py",oracle_sha256=oracle_hash,workspace="projects/"+variant,prompt="Fix a.py",
                              source_hashes={"a.py":hashlib.sha256((workspace/"a.py").read_bytes()).hexdigest()}))
         plan=root/"plan.json"
@@ -45,7 +46,46 @@ class BenchmarkRunTests(unittest.TestCase):
             with patch("scripts.benchmark_run.runtime_probe.sandbox",return_value={"status":"failed"}):
                 with patch("subprocess.Popen",side_effect=AssertionError("Model started")):
                     with self.assertRaises(ValueError):
-                        execute(plan,profiles,out,live=True)
+                        execute(plan,profiles,out,live=True,budget_ledger=plan.parent/"budget.json")
+
+    def test_status_only_sandbox_probe_does_not_allow_model(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            plan,profiles,out=self.fixtures(folder)
+            with patch("scripts.benchmark_run.runtime_probe.sandbox",return_value={"status":"passed"}):
+                with patch("subprocess.Popen",side_effect=AssertionError("Model started")):
+                    with self.assertRaises(ValueError):
+                        execute(plan,profiles,out,live=True,budget_ledger=plan.parent/"budget.json")
+
+    def test_insufficient_budget_prevents_partial_plan(self):
+        import json,tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            plan,profiles,out=self.fixtures(folder)
+            ledger=plan.parent/"budget.json"
+            ledger.write_text(json.dumps({"maximum_sessions":2,"sessions":[]}))
+            with patch("scripts.benchmark_run.runtime_probe.sandbox",side_effect=AssertionError("Preflight should stop first")):
+                with patch("subprocess.Popen",side_effect=AssertionError("Model started")):
+                    with self.assertRaisesRegex(ValueError,"complete plan needs 3 sessions"):
+                        execute(plan,profiles,out,live=True,budget_ledger=ledger)
+
+    def test_process_launch_failure_is_recorded_and_stops(self):
+        import json,tempfile
+        from scripts.benchmark_budget import remaining
+        with tempfile.TemporaryDirectory() as folder:
+            plan,profiles,out=self.fixtures(folder)
+            with patch("scripts.benchmark_run.runtime_probe.sandbox",return_value={"status":"passed","workspace_write_verified":True}):
+                with patch("scripts.benchmark_run.codex_client.executable",return_value="missing-codex"):
+                    with patch("scripts.benchmark_run.benchmark_plan.evaluate",return_value={"status":"passed","exit_code":0}):
+                        with patch("subprocess.Popen",side_effect=FileNotFoundError):
+                            result=execute(plan,profiles,out,live=True,budget_ledger=plan.parent/"budget.json")
+            rows=json.loads((out/"attempts.json").read_text())
+            check=json.loads((out/"0.check.json").read_text())
+            self.assertFalse(result["execution_complete"])
+            self.assertEqual(rows[0]["launch_error"],"FileNotFoundError")
+            self.assertIn("CLI process could not start.",rows[0]["infrastructure_failure"])
+            self.assertEqual(check["status"],"unverified")
+            self.assertEqual(remaining(plan.parent/"budget.json"),17)
 
     def test_fake_jobs_preserve_recorded_usage(self):
         import json,tempfile
@@ -57,11 +97,11 @@ class BenchmarkRunTests(unittest.TestCase):
             def wait(self,timeout=None): return 0
         with tempfile.TemporaryDirectory() as folder:
             plan,profiles,out=self.fixtures(folder)
-            with patch("scripts.benchmark_run.runtime_probe.sandbox",return_value={"status":"passed"}):
+            with patch("scripts.benchmark_run.runtime_probe.sandbox",return_value={"status":"passed","workspace_write_verified":True}):
                 with patch("scripts.benchmark_run.codex_client.executable",return_value="fake-codex"):
                     with patch("scripts.benchmark_run.benchmark_plan.evaluate",return_value={"status":"passed","exit_code":0}):
                         with patch("subprocess.Popen",side_effect=Fake):
-                            result=execute(plan,profiles,out,live=True)
+                            result=execute(plan,profiles,out,live=True,budget_ledger=plan.parent/"budget.json")
             self.assertTrue(result["all_jobs_finished"])
             rows=json.loads((out/"attempts.json").read_text())
             self.assertEqual(len(rows),3)
