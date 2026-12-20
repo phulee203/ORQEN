@@ -1,5 +1,7 @@
 # Swarm Anything
 
+[V4.3 tự chọn skill và context](docs/native-v4-auto.md)
+
 [Engine dùng chung V4.2](docs/native-v4-engine.md)
 
 Cài bản thử nghiệm V4 một lần rồi giao việc cho Codex bằng ngôn ngữ bình thường. Swarm xử lý trực tiếp việc nhỏ, chỉ đọc context liên quan và điều phối công việc lớn khi môi trường cho phép.

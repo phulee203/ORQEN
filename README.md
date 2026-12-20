@@ -1,5 +1,7 @@
 # Swarm Anything
 
+[V4.3 Auto skills and context](docs/native-v4-auto.md)
+
 [V4.2 shared routing engine](docs/native-v4-engine.md)
 
 Install the V4 native preview once, then give Codex coding tasks in ordinary language. Swarm keeps small changes local, loads relevant context and coordinates larger work when the host permits it.

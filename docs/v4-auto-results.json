@@ -1,0 +1,40 @@
+{
+  "version": "4.3.0-preview",
+  "regression": {
+    "tests": 167,
+    "result": "OK",
+    "seconds": 337.752
+  },
+  "final_auto_context_tests": {
+    "tests": 13,
+    "result": "OK"
+  },
+  "final_engine_tests": {
+    "tests": 10,
+    "result": "OK"
+  },
+  "installer_tests": {
+    "tests": 21,
+    "result": "OK"
+  },
+  "panel_auto_tests": {
+    "tests": 17,
+    "result": "OK"
+  },
+  "ui_e2e": "PASSED",
+  "installed_typescript_ast_extraction": "calc.ts:2-2 from a file over 3000 characters",
+  "live_model_benchmark": false,
+  "limitations": [
+    "Skill ranking and splitting use offline heuristics, refined by Codex when needed",
+    "No measured token-saving percentage",
+    "Native usage accounting remains owned by the host"
+  ],
+  "source_hashes": {
+    "SKILL.md": "b39058e4c410bbee63606b800300a7d7405e479b1b842b7db91d285b9b26a17d",
+    "scripts/engine.py": "2dbdab4813373d855ea5d55cd179ad14fb47f037a1003bd454e85381e2b534aa",
+    "scripts/native_route.py": "5a71a3d473b3744d18264f696cfea97832a5cd3de264971cb9ab0ae6ff31e272",
+    "scripts/auto_context.py": "a51dc1b8951c88ba08af29c2fb6d58697a33e5c6ec506c6f0b78beb62b2fde21",
+    "scripts/auto_planner.py": "f282437b74c772398237bd6b1216e986fe60723f591ad9d025319ec89e43a8a4",
+    "scripts/install.py": "31330898b5708c84036f52cd7ac06872af153530800157a0653b39d72f36af57"
+  }
+}

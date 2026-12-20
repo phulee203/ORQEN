@@ -29,11 +29,24 @@ def main():
             if not args.workspace.is_dir():
                 raise ValueError("Workspace must be an existing directory.")
             remaining = 4800
-            for task in result["plan"]:
-                location, fragment = engine.auto_planner.focus(args.workspace.resolve(), task["brief"])
-                if fragment and len(fragment) <= remaining:
-                    task["context"] = dict(location=location, source=fragment)
-                    remaining -= len(fragment)
+            seen_context = {}
+            for index, task in enumerate(result["plan"]):
+                packet = engine.auto_context.context(args.workspace.resolve(), task["brief"], remaining)
+                unique = []
+                for fragment in packet["fragments"]:
+                    key = (fragment["location"], fragment["source"])
+                    if key in seen_context:
+                        task.setdefault("contextRefs", []).append(dict(task=seen_context[key], location=fragment["location"]))
+                    else:
+                        seen_context[key] = index
+                        unique.append(fragment)
+                if unique:
+                    task["context"] = unique[0]
+                    if len(unique) > 1:
+                        task["contextFragments"] = unique[1:]
+                    remaining -= sum(len(item["source"]) for item in unique)
+                task["contextIncomplete"] = packet["incomplete"]
+                task["expandContext"] = packet["expand"]
         print(json.dumps(result, ensure_ascii=True, separators=(",", ":")))
     except (ValueError, OSError) as error:
         parser.exit(1, str(error) + "\n")

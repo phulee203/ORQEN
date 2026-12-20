@@ -1,0 +1,113 @@
+import tempfile
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+from scripts import auto_context, engine
+
+class AutoContextTests(unittest.TestCase):
+    def test_two_relevant_skills_without_duplicates(self):
+        selected=auto_context.skills("Fix bug and write regression tests")
+        names=[row[0].split("/")[-1] for row in selected]
+        self.assertEqual(len(names),len(set(names)))
+        self.assertIn("testing-best-practices",names)
+        self.assertIn("debugger",names)
+        self.assertLessEqual(len(names),2)
+
+    def test_unrelated_text_has_no_skill(self):
+        self.assertEqual(auto_context.skills("Summarize the project"),[])
+
+    def test_context_is_bounded_and_explicitly_incomplete(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"a.py").write_text("def total(values):\n    return sum(values)\n")
+            packet=auto_context.context(root,"Explain total in a.py")
+            self.assertIn("return sum",packet["fragments"][0]["source"])
+            self.assertTrue(packet["incomplete"])
+            self.assertIn("related tests",packet["expand"])
+
+    def test_no_budget_does_not_read(self):
+        with patch.object(auto_context.auto_planner,"focus",side_effect=AssertionError("Read")):
+            self.assertEqual(auto_context.context(Path("."),"Task",0)["fragments"],[])
+
+    def test_fallback_deduplicates_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"a.py").write_text("VALUE = 1\n")
+            result=auto_context.context(root,"Inspect a.py and a.py")
+            self.assertEqual(len(result["fragments"]),1)
+
+    def test_shared_scope_uses_one_writer(self):
+        options=dict(parallel=2,plan=[dict(owner="agent-1",scope=["a.py"],brief="a",deps=[]),
+                           dict(owner="agent-2",scope=["a.py"],brief="b",deps=[])],
+                     route={},budget={},write=True)
+        with patch.object(engine,"_initial_plan",return_value=options):
+            result=engine.decide("Task",{})
+        self.assertEqual(result["parallel"],1)
+        self.assertEqual(len(result["plan"]),2)
+
+
+    def test_specific_frontend_signals_rank_above_generic_fix(self):
+        names=[name.split("/")[-1] for name, _ in auto_context.skills("Fix CSS layout and responsive frontend")]
+        self.assertEqual(names[0],"frontend-design")
+
+    def test_tiny_context_budget_does_not_truncate_code(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"a.py").write_text("def total(values):\n    return sum(values)\n")
+            self.assertEqual(auto_context.context(root,"Explain total in a.py",5)["fragments"],[])
+
+    def test_snapshot_budget_covers_all_fragments(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in ("a.py","b.py","c.py"):
+                (root/name).write_text("#" + "x"*1890)
+            result=auto_context.context(root,"Inspect a.py b.py c.py")
+            self.assertLessEqual(sum(len(item["source"]) for item in result["fragments"]),4800)
+            self.assertEqual(len(result["fragments"]),2)
+
+
+    def test_native_deduplicates_identical_source_packets(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from scripts import native_route
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"a.py").write_text("def total(values):\n    return sum(values)\n")
+            result={"plan":[{"brief":"Explain total in a.py"},{"brief":"Explain total in a.py"}]}
+            stream=io.StringIO()
+            with patch.object(native_route.engine,"native",return_value=result):
+                with patch("sys.argv",["native_route","--goal","task","--workspace",str(root)]):
+                    with redirect_stdout(stream):
+                        native_route.main()
+            rows=json.loads(stream.getvalue())["plan"]
+            self.assertIn("context",rows[0])
+            self.assertNotIn("context",rows[1])
+            self.assertEqual(rows[1]["contextRefs"][0]["task"],0)
+
+    def test_long_skill_is_not_cut_into_partial_instructions(self):
+        from types import SimpleNamespace
+        from scripts import auto_planner
+        job=SimpleNamespace(workspace=Path("."),prompt="")
+        task={"id":"T1","brief":"Task"}
+        with patch.object(auto_context,"skills",return_value=[("custom","x"*2000)]):
+            with patch.object(auto_context,"context",return_value={"fragments":[]}):
+                auto_planner.enrich(job,task,{"route":{},"goal":"Task"})
+        self.assertIn("complete instructions",job.prompt)
+        self.assertNotIn("x"*100,job.prompt)
+
+
+    def test_implementation_and_matching_tests_share_agent(self):
+        result=engine.decide("Fix app.py and update test_app.py",{"write":True})
+        self.assertEqual(result["parallel"],1)
+        if len(result["plan"])>1:
+            self.assertEqual(result["plan"][1]["deps"],[1])
+        self.assertTrue(result["autoReview"])
+
+
+    def test_test_filename_selects_testing_skill(self):
+        selected=auto_context.skills("Update test_app.py")
+        self.assertEqual(selected[0][0].split("/")[-1],"testing-best-practices")
+
+if __name__=="__main__":
+    unittest.main()

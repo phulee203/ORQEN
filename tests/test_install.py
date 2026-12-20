@@ -226,5 +226,16 @@ class InstallTests(unittest.TestCase):
         self.assertTrue(result["recovered"])
         self.assertEqual((self.target/"SKILL.md").read_bytes(),old)
 
+
+    def test_only_required_parser_runtime_is_packaged(self):
+        runtime=self.source/"node_modules/typescript"
+        (runtime/"lib").mkdir(parents=True)
+        (runtime/"lib/typescript.js").write_text("// parser fixture")
+        (runtime/"package.json").write_text('{"main":"lib/typescript.js"}')
+        (runtime/"lib/unneeded.js").write_text("// excluded")
+        self.run_install()
+        self.assertTrue((self.target/"node_modules/typescript/lib/typescript.js").exists())
+        self.assertFalse((self.target/"node_modules/typescript/lib/unneeded.js").exists())
+
 if __name__=="__main__":
     unittest.main()

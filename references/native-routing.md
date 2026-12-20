@@ -25,3 +25,5 @@ planner_limit is an upper bound when another planning step is useful and allowed
 Review remains conservative for writes and risky work. candidate-evidence-required means run deterministic checks and inspect the actual diff, then use independent review when risk or uncertainty warrants it. It never means a candidate has already passed. The panel retains its Git-verified L0/L1 exemptions and independent review fallback.
 
 Both adapters call scripts/engine.py. The engine contains the shared routing policy and reuses the existing local planner, preserving their conservative splitting rules. It starts no model, agent or server and does not override host instructions.
+
+V4.3 returns up to two ranked skill recommendations per task. Source packets explicitly mark incomplete evidence and suggest callers, imports and tests to inspect. Shared explicit file scopes use one writer. Recommendations remain advisory when actual project evidence requires a different scope.

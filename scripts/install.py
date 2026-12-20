@@ -160,6 +160,7 @@ def diagnostic(home, codex):
             "pending_recovery": (codex / "swarm-install-v4/transaction.json").exists(),
             "codex_available": shutil.which("codex") is not None,
             "git_available": shutil.which("git") is not None,
+            "js_context_available": bool(shutil.which("node") and (target / "node_modules/typescript/lib/typescript.js").is_file()),
             "python": sys.version.split()[0], "fresh_session_required": True,
             "activation_verified": False}
 
@@ -240,7 +241,16 @@ def run(action, home, codex, source, skill_only=False, dry=False):
                         shutil.copytree(entry, staged / name, ignore=IGNORE)
                     elif entry.is_file():
                         shutil.copy2(entry, staged / name)
-                marker = "4.2.0-preview " + txn.name + "\n"
+                # Ship only the pinned parser runtime, never the whole dependency tree.
+                runtime = source / "node_modules/typescript"
+                if (runtime / "lib/typescript.js").is_file() and (runtime / "package.json").is_file():
+                    for name in ("package.json", "lib/typescript.js", "LICENSE.txt", "ThirdPartyNoticeText.txt"):
+                        entry = runtime / name
+                        if entry.is_file():
+                            output = staged / "node_modules/typescript" / name
+                            output.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(entry, output)
+                marker = "4.3.0-preview " + txn.name + "\n"
                 (staged / MARKER).write_text(marker, encoding="utf-8")
                 target.parent.mkdir(parents=True, exist_ok=True)
                 undo({"kind": "create", "path": str(target), "marker": marker})
@@ -248,7 +258,7 @@ def run(action, home, codex, source, skill_only=False, dry=False):
                 if revised != data:
                     receipt.setdefault("created_instructions", not instructions.exists())
                     change_file(instructions, revised)
-                receipt.update(version="4.2.0-preview", target=str(target), source=str(source))
+                receipt.update(version="4.3.0-preview", target=str(target), source=str(source))
                 change_file(receipt_path, json.dumps(receipt, indent=2).encode())
             write_json(txn / "undo.json", record)
             journal.unlink()  # Commit. Keep pre-change snapshots outside skill discovery.
