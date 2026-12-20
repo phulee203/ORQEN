@@ -1,5 +1,5 @@
 import unittest
-from scripts.measurement import summarize
+from scripts.measurement import summarize, skill_reads
 
 class MeasurementTests(unittest.TestCase):
     def test_cached_input_is_not_added_twice(self):
@@ -17,6 +17,15 @@ class MeasurementTests(unittest.TestCase):
         value=summarize([])
         self.assertFalse(value["usage_complete"])
         self.assertIsNone(value["recorded_total_tokens"])
+
+
+    def test_skill_reads_require_returned_source(self):
+        attempted={"type":"item.completed","item":{"type":"command_execution",
+                    "command":"Get-Content orqen/SKILL.md","aggregated_output":"Permission denied"}}
+        actual={"type":"item.completed","item":{"type":"command_execution",
+                "aggregated_output":"name: orqen\n# ORQEN"}}
+        self.assertEqual(skill_reads([attempted]),[])
+        self.assertEqual(skill_reads([actual]),["orqen"])
 
 if __name__=="__main__":
     unittest.main()

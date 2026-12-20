@@ -69,3 +69,5 @@ Run ORQEN.cmd ui --workspace C:/Projects/your-project or ask Codex for $orqen ui
 ![Optional ORQEN beta dashboard](docs/screenshots/v5-start-en.png)
 
 Screenshot from the local UI test. Sample task data is simulated and retains its original language.
+
+Run ORQEN.cmd preview to view the bilingual private-preview page at your machine. It opens a local HTML file and starts no server.

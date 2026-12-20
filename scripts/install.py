@@ -16,7 +16,7 @@ END = "<!-- swarm-v4 end -->"
 BLOCK = START + "\nFor coding, testing, refactoring and project documentation tasks, use the orqen skill when available. Keep simple work local. Respect project rules and user opt-outs. Skip general conversation and explanation-only questions.\n" + END
 VERSION = (Path(__file__).resolve().parent.parent / "VERSION").read_text(encoding="utf-8").strip()
 MARKER = ".swarm-managed"
-PAYLOAD = ("SKILL.md", "agents", "references", "scripts", "assets", "docs", "VERSION", "Swarm.cmd", "ORQEN.cmd", "README.md", "README.vi.md", "examples")
+PAYLOAD = ("SKILL.md", "agents", "references", "scripts", "assets", "docs", "VERSION", "Swarm.cmd", "ORQEN.cmd", "README.md", "README.vi.md", "examples", "site")
 IGNORE = shutil.ignore_patterns("__pycache__", "*.pyc", "plans", "screenshots")
 
 def exists(path):

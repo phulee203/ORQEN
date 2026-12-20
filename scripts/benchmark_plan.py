@@ -12,10 +12,7 @@ def literal_assignment(file,name):
             return ast.literal_eval(node.value)
     raise ValueError("Fixture definition not found: "+name)
 
-def prepare(source,out):
-    source,out=Path(source).resolve(),Path(out).resolve()
-    if out.exists():
-        raise ValueError("Use a new benchmark output directory.")
+def definitions(source):
     sources=literal_assignment(source/"tests/benchmark_expanded.py","SOURCES")
     requests=literal_assignment(source/"tests/benchmark_expanded.py","REQUESTS")
     checks=literal_assignment(source/"tests/fixtures/maintenance_checks.py","CHECKS")
@@ -25,6 +22,13 @@ def prepare(source,out):
     sources["bug"]={"pricing.py":"def subtotal(units, price):\n    return (units or 1) * price\n"}
     requests["bug"]=[("pricing.py","Fix zero units to cost zero and preserve positive quantities.")]
     checks["bug"]="from pricing import subtotal; assert subtotal(0,10)==0; assert subtotal(2,10)==20"
+    return sources,requests,checks
+
+def prepare(source,out):
+    source,out=Path(source).resolve(),Path(out).resolve()
+    if out.exists():
+        raise ValueError("Use a new benchmark output directory.")
+    sources,requests,checks=definitions(source)
     out.mkdir(parents=True)
     jobs=[]
     for index,case in enumerate(("bug","pagination","config","cart","tests","dedupe")):

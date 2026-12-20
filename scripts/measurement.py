@@ -33,3 +33,26 @@ def summarize(rows):
                 usage_complete=complete,completed_turns=turns,model_calls=None,
                 agent_spawn_observed=spawned,
                 note="Cached input is a subset of input. Missing model-call or child-agent telemetry is not inferred.")
+
+
+def skill_reads(rows):
+    """Identify returned skill text, never just a tool-call argument or claim."""
+    import json
+    found=set()
+    for row in rows:
+        if row.get("type")!="item.completed":
+            continue
+        item=row.get("item",{})
+        if not isinstance(item,dict):
+            continue
+        if item.get("type")=="command_execution":
+            text=item.get("aggregated_output","")
+        elif item.get("type")=="mcp_tool_call" and item.get("status")!="failed":
+            text=json.dumps(item.get("result",{}),ensure_ascii=False)
+        else:
+            continue
+        if "name: orqen" in text and "# ORQEN" in text:
+            found.add("orqen")
+        if "name: swarm" in text and "# Swarm V4 native preview" in text:
+            found.add("swarm")
+    return sorted(found)

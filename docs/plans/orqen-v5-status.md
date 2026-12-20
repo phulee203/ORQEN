@@ -61,3 +61,19 @@ ORQEN remains an internal name. No stable release is claimed. Commercial naming,
 - Benchmark reporting retains failed-attempt costs and rejects unmatched cases or attempt counts.
 - Native local collection now includes bounded Python call-site candidates. These hints are explicitly incomplete and require inspection.
 - Four benchmark tests and two reference-hint tests passed. No live variant isolation, model benchmark or customer validation has been performed.
+
+## Offline evaluation and private page
+
+- Separate baseline, V4 and V5 CODEX_HOME profiles passed the local initial-prompt audit. Real user Swarm/ORQEN registrations were absent, expected local skills were present and trigger instructions matched each variant.
+- Profile preparation copies no credentials and starts no model. Configuration and helper files are fingerprinted. Raw audit files stay outside the repository.
+- Live runner code requires explicit authorization and a job ceiling, checks each profile's sandbox and stops on incomplete usage. It disables delegation and therefore cannot establish multi-agent savings. Live execution remains unperformed.
+- Full synthetic corpus has 24 coding and 12 negative EN/VI cases. Three repetitions prepare 324 jobs. Seed failures and reference fixes were validated without model execution.
+- A private EN/VI page now explains installation, demo and current limitations. Desktop/mobile layout and local-file operation were checked. No public deployment or offer has occurred.
+
+## Owner decisions and current validation
+
+The owner authorized at most 18 gpt-6.1-sol screening sessions, with subagents disabled and only after sandbox validation passes. No live run has started. The full 324-job corpus remains outside the approved spending ceiling.
+
+The owner chose to keep the beta private and defer licensing. Public distribution, commercial licensing and sales remain unapproved.
+
+The latest broad regression run passed 210 tests in 382.898 seconds. Focused checks also cover the updated runner, token observer, installer and archive builder. The private page passed responsive EN/VI and local-file checks.

@@ -31,6 +31,7 @@ def main():
     item.add_argument("--no-cache",action="store_true")
     item.add_argument("--workspace",type=Path,default=Path.cwd())
     item.add_argument("--goal",required=True)
+    sub.add_parser("preview")
     item=sub.add_parser("ui")
     item.add_argument("--workspace",type=Path,default=Path.cwd())
     item=sub.add_parser("stats")
@@ -49,7 +50,15 @@ def main():
     item.add_argument("check",nargs=argparse.REMAINDER)
     args=parser.parse_args()
     try:
-        if args.command=="ui":
+        if args.command=="preview":
+            import webbrowser
+            page=ROOT/"site/index.html"
+            if not page.is_file():
+                raise ValueError("The local preview page is not present.")
+            if not webbrowser.open(page.as_uri()):
+                raise ValueError("Open site/index.html in your browser.")
+            return 0
+        elif args.command=="ui":
             import subprocess
             import sys
             return subprocess.run([sys.executable,"-X","utf8",str(ROOT/"scripts/console.py"),
