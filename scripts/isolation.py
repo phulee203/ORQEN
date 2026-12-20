@@ -42,6 +42,15 @@ def run(root, *args, data=None, index=None, codes=(0,), timestamp=None):
         raise Unsafe('Không chạy được Git hoặc Git đã quá thời gian.') from exc
     if result.returncode not in codes:
         # Do not copy git stderr (file contents, paths or hook output) to the board.
+        if args[0] == 'update-ref' and len(args) >= 4:
+            ref, proposed = args[2], args[3]
+            expected = args[4] if len(args) >= 5 else '<absent>'
+            safe_ref = ref if isinstance(ref, str) and re.fullmatch(r'refs/[A-Za-z0-9._/-]{1,180}', ref) else '<validated ref>'
+            safe_new = proposed if isinstance(proposed, str) and re.fullmatch(r'[0-9a-f]{40}(?:[0-9a-f]{24})?', proposed) else '<validated commit>'
+            safe_old = expected if isinstance(expected, str) and re.fullmatch(r'(?:[0-9a-f]{40}(?:[0-9a-f]{24})?|0{40}|0{64})', expected) else '<absent>'
+            raise Unsafe(f'Git update-ref trả mã {result.returncode}; ref {safe_ref}; '
+                         f'kỳ vọng old={safe_old} → new={safe_new}. Ref không được cập nhật; '
+                         'candidate được giữ để phục hồi.')
         raise Unsafe(f'Git {args[0]} thất bại. Kiểm tra phiên bản Git và trạng thái kho.')
     return result
 
@@ -122,24 +131,33 @@ def pinned(state, workspace):
 
 def worker(state, task, attempt, base=None):
     """A new name even after an interruption. Never reuse a directory with unsaved work."""
+    _name(task)
     if type(attempt) is not int or attempt < 1:
         raise Unsafe('Lần thử không hợp lệ.')
     root = Path(state['root'])
-    label = f"swarm-{_name(state['run'])}-{_name(task)}-{attempt}-{secrets.token_hex(5)}"
-    path = WORKTREES.resolve() / label / root.name
+    slot = secrets.token_hex(8)
+    path = WORKTREES.resolve() / ('s' + slot) / 'w'
     if path.is_relative_to(root) or not pinned(state, root):
         raise Unsafe('Không thể tạo nơi làm việc an toàn cho dự án này.')
     commit = oid(state['tip'] if base is None else base)
+    path.parent.parent.mkdir(parents=True, exist_ok=True)
     path.parent.mkdir(parents=True, exist_ok=False)
     git(root, 'worktree', 'add', '-q', '--detach', '--', str(path), commit)
-    return dict(path=str(path), task=task, attempt=attempt, base=commit)
+    return dict(path=str(path), task=task, attempt=attempt, base=commit, slot=slot)
 
 
 def checked_path(state, work):
     path = Path(work['path']).resolve(strict=True)
-    prefix = f"swarm-{_name(state['run'])}-{_name(work['task'])}-{work['attempt']}-"
-    if (path.parent.parent != WORKTREES.resolve() or path.name != Path(state['root']).name
-            or not path.parent.name.startswith(prefix)):
+    if work.get('slot') is not None:
+        valid_layout = (isinstance(work['slot'], str) and re.fullmatch(r'[0-9a-f]{16}', work['slot'])
+                        and path.parent.parent == WORKTREES.resolve()
+                        and path.parent.name == 's' + work['slot'] and path.name == 'w')
+    else:  # Existing recovery records used the earlier, longer layout.
+        prefix = f"swarm-{_name(state['run'])}-{_name(work['task'])}-{work['attempt']}-"
+        valid_layout = (path.parent.parent == WORKTREES.resolve()
+                        and path.name == Path(state['root']).name
+                        and path.parent.name.startswith(prefix))
+    if not valid_layout:
         raise Unsafe('Thư mục không thuộc lượt làm việc này.')
     info = _checkout(path)
     if info['source'] or info['common'] != state['common'] or info['head'] != work['base']:

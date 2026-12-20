@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import isolation, session
+from fixtures.review import response as review_response
 from fixtures.project_factory import NOTE, NOTE_BYTES, PRICING, RECEIPT, git, project
 
 
@@ -29,6 +30,7 @@ class Writers:
         self.workspaces = {}
         self.seen = {}
         self.reviewed = {}
+        self.review_trees = {}
         self.heads = {}
 
     def __call__(self, job, relay):
@@ -39,7 +41,11 @@ class Writers:
         output = job.workspace / filename
         if job.mode == 'review':
             self.reviewed[job.task] = output.read_text(encoding='utf-8')
-            return dict(verdict='accept', report='Kiểm tra bản đã nộp.')
+            self.review_trees[job.task] = {
+                name: (job.workspace / name).read_text(encoding='utf-8')
+                for name in ('pricing.py', 'receipt.py')
+            }
+            return review_response(job, report='Kiểm tra bản đã nộp.')
         self.workspaces[job.task] = job.workspace
         source = job.workspace / 'pricing.py'
         if not self.dependent:
@@ -102,14 +108,13 @@ class SessionProjects(unittest.TestCase):
         self.assertEqual((self.path / NOTE).read_bytes(), NOTE_BYTES)
         self.assertEqual(git(self.path, 'rev-parse', 'HEAD'), self.head)
         self.assertEqual([row['id'] for row in state['history']], [state['run']['id']])
-        self.assertCountEqual([(t['task'], t['mode']) for t in state['turns']],
-                              [(task, mode) for task in ('T1', 'T2') for mode in ('work', 'review')])
+        expected_turns = [('T1', 'work'), ('T2', 'work')]
+        expected_turns.extend((task, 'review') for task in runner.reviewed)
+        self.assertCountEqual([(t['task'], t['mode']) for t in state['turns']], expected_turns)
         ops = [(post.get('task'), post.get('op')) for post in state['run']['posts']]
         first, second = state['run']['tasks'][:2]
         self.assertEqual(runner.heads['T1', 'work'], self.head)
         self.assertTrue(first.get('commit') and second.get('commit'), 'Missing candidate commits')
-        self.assertEqual(runner.heads['T1', 'review'], first['commit'])
-        self.assertEqual(runner.heads['T2', 'review'], second['commit'])
         self.assertEqual(runner.heads['T2', 'work'], first['commit'] if dependent else self.head)
         if dependent:
             self.assertLess(ops.index(('T1', 'accept')), ops.index(('T2', 'claim')))
@@ -122,22 +127,53 @@ class SessionProjects(unittest.TestCase):
         self.assertEqual(runner.seen['T1'], FIRST)
         if not dependent:
             self.assertEqual(runner.seen['T2'], PRICING)
+        if not collision:
+            self.assertTrue(any(tree['pricing.py'] == FIRST and tree['receipt.py'] == LABEL
+                                for tree in runner.review_trees.values()))
         return runner, state
 
     def test_same_line(self):
         runner, state = self.run_team(collision=True)
-        self.assertEqual(runner.reviewed, {'T1': FIRST, 'T2': SECOND})
+        self.assertEqual(len(runner.reviewed), 1)
         tasks = state['run']['tasks'][:2]
         waiting = state['run']['tasks'][2]
         self.assertEqual(waiting['state'], 'queued')
         self.assertEqual(waiting['waiting_on'], [t['id'] for t in tasks if t['integration'] == 'conflict'])
         self.assertCountEqual([t['integration'] for t in tasks], ['conflict', 'integrated'])
+        accepted = next(t for t in tasks if t['integration'] == 'integrated')
+        self.assertIn(accepted['id'], runner.reviewed)
         for task in tasks:
             if task['integration'] == 'conflict':
                 self.assertIn('pricing.py', task['conflicts'])
             code = git(self.path, 'show', task['commit'] + ':pricing.py')
-            self.assertEqual(code, runner.reviewed[task['id']].rstrip())
+            expected = {'T1': FIRST, 'T2': SECOND}[task['id']]
+            self.assertEqual(code, expected.rstrip())
         self.assertFalse(state['integration']['applied'])
+
+    def test_reviewer_cannot_accept_without_checklist_evidence(self):
+        def runner(job, relay):
+            if job.mode == 'work':
+                (job.workspace / 'pricing.py').write_text(FIRST, encoding='utf-8')
+                return dict(status='done', report='Updated pricing.', files=['pricing.py'])
+            return dict(verdict='accept', report='Looks good.', criteria=[
+                dict(id='C1', status='pass', evidence='')])
+
+        ctrl = session.Session(self.path, runner=runner)
+        self.addCleanup(ctrl.close)
+        state = ctrl.action(dict(action='start', goal='Update subtotal', parallel=1,
+                                 plan=[dict(owner='agent-1', title='Pricing', brief='Update pricing.py',
+                                            scope=['pricing.py'], criteria=['Preserve subtotal behavior'])],
+                                 write=True, mode='isolated', autoReview=True))
+        deadline = time.monotonic() + 15
+        while state['jobs'] and time.monotonic() < deadline:
+            time.sleep(.02)
+            state = ctrl.state()
+        self.assertFalse(state['jobs'])
+        task = state['run']['tasks'][0]
+        self.assertEqual(task['state'], 'changes')
+        self.assertEqual(task['integration'], 'pending')
+        self.assertIn('C1', task['review'])
+        self.assertEqual(git(self.path, 'rev-parse', state['integration']['branch']), self.head)
 
     def check_combined(self, runner, state):
         self.assertEqual(state['phase'], 'ready')

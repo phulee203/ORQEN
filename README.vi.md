@@ -1,10 +1,12 @@
 # Swarm Anything
 
+Giao diện V3 hỗ trợ EN/VI. Dùng nút ngôn ngữ trên thanh đầu trang để chuyển đổi. [English quick start](README.md).
+
 [English](README.md) · **Tiếng Việt** | [Codex skill](SKILL.md) · [Benchmark](docs/benchmark.md)
 
 Điều phối nhiều agent Codex trên dự án lập trình của bạn. Chia việc, theo dõi nhiệm vụ nào đang chờ và duyệt bản thay đổi Git trước khi áp dụng.
 
-![Swarm V2 · Task dashboard](docs/screenshots/working-1280.png)
+![Swarm V3 · Task dashboard](docs/screenshots/v3-running-en.png)
 
 _Ảnh chụp giao diện tiếng Việt trên dự án mẫu với agent mô phỏng._
 
@@ -33,7 +35,7 @@ python -X utf8 -B "$swarm/scripts/console.py" --launch --workspace "C:\Projects\
 
 > Giữ riêng liên kết mở bảng điều khiển. Mở bảng không tốn lượt model. Lập kế hoạch với Codex, chạy agent, duyệt tự động và hỏi tiếp đều dùng hạn mức Codex.
 
-![Swarm V2 · New session](docs/screenshots/idle-1280.png)
+![Swarm V3 · New session](docs/screenshots/v3-start-en.png)
 
 ## Thử phân tích dự án ở chế độ chỉ đọc
 
@@ -46,7 +48,7 @@ Dán yêu cầu sau vào **Mục tiêu** hoặc chọn mẫu **Tìm hiểu dự 
 3. Kiểm tra người phụ trách và thứ tự phụ thuộc. Giữ **Cho phép sửa tệp** ở trạng thái tắt rồi chọn **Duyệt và chạy**.
 4. Chọn nhiệm vụ để nhắn cho agent phụ trách. Mở **Sơ đồ** để xem quan hệ phụ thuộc hoặc **Nhật ký** để theo dõi tiến độ.
 
-![Swarm V2 · T2 depends on T1](docs/screenshots/graph-1280.png)
+![Swarm V3 · T2 depends on T1](docs/screenshots/graph-1280.png)
 
 <details>
 <summary>Mobile layout · Giao diện điện thoại</summary>

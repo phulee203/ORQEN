@@ -10,17 +10,20 @@ import time
 
 if __package__:
     from . import board, budget, codex_client as client, context as task_context
-    from . import delivery, edits, isolation, replan, swarm_tasks
+    from . import auto_planner, router, delivery, edits, isolation, replan, swarm_tasks, acceptance
 else:
     import board
     import budget
     import context as task_context
+    import auto_planner
+    import router
     import delivery
     import isolation
     import replan
     import codex_client as client
     import edits
     import swarm_tasks
+    import acceptance
 
 MAX_TASKS = replan.MAX_TASKS
 MAX_DIFF = 200_000
@@ -68,6 +71,7 @@ def validate_plan(rows, parallel):
             task['scope'] = edits.scope(row['scope'])
         if row.get('readOnly') is True:
             task['readOnly'] = True
+        task['criteria'] = acceptance.build(row.get('criteria'), task['brief'])
         deps = row.get('deps', [])
         if not isinstance(deps, list) or any(type(i) is not int or not 1 <= i <= len(rows) for i in deps):
             raise ValueError('Số thứ tự việc phụ thuộc không hợp lệ.')
@@ -131,7 +135,9 @@ maximum {MAX_TASKS}. Owners are {', '.join(workers)}. Give independent tasks dif
 Title <= 100 characters. Brief <= 1500 characters with specific deliverable, owned paths or question,
 exclusions and a concrete check. Ensure concurrent editors never target the same file. For a shared
 file or an integrated answer, assign one final task depending on the others. deps must contain only
-one-based row numbers of earlier prerequisite tasks or []. Do not do the work or plan extra reviews."""
+one-based row numbers of earlier prerequisite tasks or []. Include 1–8 concrete acceptance criteria
+as short strings in each task's criteria array; cover every user requirement exactly once across the plan.
+Do not do the work or plan extra reviews."""
 
 
 def conversation(data, key, owner):
@@ -149,16 +155,27 @@ def task_prompt(data, task, mode, question=''):
     previous = next((p['snapshot']['evidence'] for p in reversed(data['posts'])
                      if p.get('task') == key and p.get('op') == 'submit'), '')
     context = dict(goal=settings['goal'], team=team, task=key, owner=owner,
-                   title=task['title'], assignment=task['brief'], accepted_dependencies=inputs,
+                   title=task['title'], assignment=task['brief'],
+                   acceptance_criteria=acceptance.build(task.get('criteria'), task['brief']),
+                   accepted_dependencies=inputs,
                    previous_result=task_context.clip(previous, 4000), reason=task_context.clip(task.get('reason'), 2000),
                    conversation=messages, decisions=task_context.decisions(data, key, owner),
                    allowed_paths=task.get('scope') or 'Only files needed for this assignment',
                    project_editing_allowed=settings['write'] and mode == 'work' and not task.get('readOnly'))
+    if settings.get('route'):
+        if settings['route'].get('split') and not settings['route'].get('semantic'):
+            context['goal'] = task['brief']
+        context = router.compact(context, task)
     if mode == 'review':
         instruction = """You are the independent reviewer. Inspect the actual result and relevant project
 files against this specific assignment, including the latest user directions. An answer can be the
 deliverable. Use read-only checks. Verdict accept only with concrete evidence. Use changes for a
-specific deficiency the worker can fix, blocked if you cannot verify. Do not implement changes."""
+specific deficiency the worker can fix, blocked if you cannot verify. Do not implement changes.
+Check every supplied acceptance criterion, including each named file and boundary condition. Return
+exactly one checklist entry for every supplied criterion ID, with pass/fail/unverified and concrete
+evidence (file path and observed behavior, or command and result).
+Existing passing tests alone are insufficient. Run targeted read-only checks for newly requested
+behavior. Report evidence for each requirement and reject missing behavior, even if other tests pass."""
     elif mode == 'chat':
         instruction = 'Answer this follow-up about the task as its owner, in read-only mode.\n' + question
     else:
@@ -168,6 +185,19 @@ Use local files and accepted dependencies. Coordinate using swarm_message only f
 questions. Do not wait for other workers. If editing was requested but is disabled, respond blocked
 and explain the required permission. Otherwise provide the actual requested deliverable. Return
 status done or blocked, report, and files as project-relative paths of files you changed ([] if none)."""
+    if settings.get('route') and mode == 'work':
+        instruction = ('Complete only your assigned work. Read relevant files only. If you need unavailable '
+                       'permissions, return blocked. Start your report with a concise handoff covering outcome, '
+                       'paths or symbols, tests and unresolved issues. Include any requested deliverable. '
+                       'List changed project-relative paths in files.')
+    if settings.get('route') and mode in ('work', 'review'):
+        instruction += ' Batch independent reads and checks when possible. Avoid redundant scans.'
+        if settings['route'].get('grouped'):
+            instruction += (' All listed files and criteria belong to this single task. '
+                            'Check each file and their combined behavior, including boundary cases. '
+                            'Do not defer any criterion to another worker.')
+            if context.get('goal') == '\n'.join(c['text'] for c in context['acceptance_criteria']):
+                context.pop('goal')
     return (instruction + '\nUse the latest relevant user directions, including corrections, in sequence order.'
             + '\n\nProject context in JSON\n' + json.dumps(context, ensure_ascii=False))
 
@@ -245,7 +275,7 @@ class Session:
                 self._probe_until = time.monotonic() + 10
             return {'phase': self._phase(data), 'workspace': str(self.workspace), 'error': self.error,
                     'goal': cfg.get('goal', self.goal), 'plan': self.plan, 'parallel': self.parallel,
-                    'models': self.models, 'budget': budget.summary(cfg, self.jobs.values()),
+                    'route': cfg.get('route'), 'models': self.models, 'budget': budget.summary(cfg, self.jobs.values()),
                     'mode': cfg.get('mode', 'readonly'), 'probe': self.probe, 'integration': delivery.view(data),
                     'decisions': task_context.decisions(data), 'proposal': replan.pending(data),
                     'write': cfg.get('write', False), 'autoReview': cfg.get('autoReview', False),
@@ -263,6 +293,8 @@ class Session:
             replan.offer(data)
             task_context.sync(data)
             board.save(self.path, data)
+            if data['status'] in ('done', 'stopped') and data['console'].get('route') and self.runner is client.run_turn:
+                router.history(board.ROOT, data['console'], self.models, data)
 
     def _attach(self, path):
         with ExitStack() as stack:
@@ -324,11 +356,12 @@ class Session:
     @staticmethod
     def _add(data, row, workers, deps=None):
         event = board.apply(data, 'add', reviewer=REVIEWER, deps=deps, **assignment(row, workers))
-        details = dict(scope=edits.scope(row.get('scope') or []), readOnly=row.get('readOnly') is True)
+        details = dict(scope=edits.scope(row.get('scope') or []), readOnly=row.get('readOnly') is True,
+                       criteria=acceptance.build(row.get('criteria'), row.get('brief', '')))
         data['tasks'][-1].update(details)
         event['snapshot'].update(details)
 
-    def _start(self, payload):
+    def _start(self, payload, route=None):
         goal = clean(payload.get('goal'), 'Mục tiêu')
         parallel = payload.get('parallel', 2)
         workers = roster(parallel)
@@ -347,6 +380,9 @@ class Session:
                 data['console'] = dict(goal=goal, workspace=str(self.workspace), parallel=parallel,
                                        paused=False, files=[], turns=self.turns, repairs={},
                                        usage=self.usage, retry={}, manual={}, budget=self.draft['budget'], **options)
+                if route:
+                    data['console']['route'] = route
+                    note(data, route['reason'], system=True)
                 delivery.setup(data['console'], self.workspace, data['id'])
                 for row in plan:
                     self._add(data, row, workers)
@@ -371,7 +407,7 @@ class Session:
         pending = []
         with self._change() as data:
             cfg = data['console']
-            if cfg['paused'] or data['status'] != 'active' or cfg.get('checkpoint'):
+            if cfg['paused'] or data['status'] != 'active':
                 return
             busy = {turn.agent for turn in self.jobs.values()}
             rows = {t['id']: t for t in data['tasks']}
@@ -388,6 +424,9 @@ class Session:
                     mode, agent = 'work', task['owner']
                 else:
                     continue
+                checkpoint = cfg.get('checkpoint')
+                if checkpoint and (key != checkpoint['task'] or mode != 'review'):
+                    continue
                 if not agent or agent in busy:
                     continue
                 if cfg['mode'] == 'direct' and (self.jobs or pending):
@@ -402,8 +441,23 @@ class Session:
                     cfg['paused'] = True
                     self.error = str(exc)
                     break
+                if (cfg.get('route') and mode == 'work' and not job.requested_model
+                        and not job.requested_effort and not task['revision'] and key == 'T1'):
+                    choice = router.history(board.ROOT, cfg, self.models)
+                    if choice:
+                        job.requested_model, job.requested_effort = choice
+                        cfg['budget']['reservations'][job.reservation].update(
+                            requestedModel=choice[0], requestedEffort=choice[1])
+                        cfg['route']['reason'] += ' Model theo lịch sử dự án.'
                 try:
+                    if mode == 'review' and cfg.get('git'):
+                        checkpoint = delivery.prepare_review(self.path, data, task, self.workspace)
+                        if checkpoint is None:
+                            cfg['budget']['reservations'].pop(job.reservation, None)
+                            continue
                     delivery.folder(cfg, job, task)
+                    if mode == 'work' and cfg.get('route') and not cfg['route'].get('literal'):
+                        auto_planner.enrich(job, task, cfg)
                 except (OSError, ValueError, RuntimeError) as exc:
                     cfg['budget']['reservations'].pop(job.reservation)
                     cfg['paused'] = True
@@ -510,7 +564,7 @@ class Session:
 
     def _complete(self, data, job, result, error):
         cfg = data['console']
-        budget.finish(cfg, job, self._receipt(job, error))
+        budget.finish(cfg, job, dict(self._receipt(job, error), promptChars=len(job.prompt)))
         if error:
             error = task_context.redact(error)
         key = job.task
@@ -563,6 +617,12 @@ class Session:
                 if candidate:
                     delivery.record(self.path, cfg, task, candidate)
                 board.apply(data, 'submit', task=key, actor=job.agent, text=report)
+                level, proof = router.review_level(cfg, task, candidate) if cfg.get('route') else ('L2', '')
+                task['verificationLevel'] = level
+                if (cfg.get('route') and cfg['autoReview']
+                        and not any(job.checks) and not job.steered
+                        and level in ('L0', 'L1')):
+                    self._review(data, task, 'accept', proof, task['commit'])
         elif job.mode == 'review':
             if error or result['verdict'] == 'blocked':
                 if not job.resume_on_start:
@@ -571,7 +631,14 @@ class Session:
                 task['reason'] = message
                 note(data, message, key, REVIEWER, [board.LEAD, task['owner']], system=True, snapshot=dict(task))
             else:
-                self._review(data, task, result['verdict'], report, job.commit, job.agent)
+                expected = acceptance.build(task.get('criteria'), task['brief'])
+                valid, failures = acceptance.validate(result, expected)
+                verdict = result['verdict'] if valid else 'changes'
+                if not valid:
+                    report += '\n\nTiêu chí chưa được chứng minh: ' + '; '.join(failures)
+                if verdict == 'changes':
+                    delivery.release_review(cfg, key)
+                self._review(data, task, verdict, report, job.commit, job.agent)
                 if (result['verdict'] == 'changes' and cfg.get('autoRepair') and cfg['autoReview']
                         and not cfg.setdefault('repairs', {}).get(key)):
                     cfg['repairs'][key] = 1
@@ -620,13 +687,24 @@ class Session:
             self.jobs.pop(job.task, None)
             if job.mode == 'plan':
                 budget.finish(self.draft, job, self._receipt(job, error))
-                if job.stop.is_set():
+                if job.stop.is_set() or self.shutdown:
                     self.error = None
                 elif error:
                     self.error = error
                 else:
                     try:
-                        self.plan = validate_plan(result.get('plan'), self.parallel)
+                        if hasattr(job, 'auto_options'):
+                            opts, route, limit = job.auto_options
+                            route['reason'] = 'Kế hoạch chưa đủ rõ để chia. Một worker xử lý toàn bộ yêu cầu.'
+                            try:
+                                rows = validate_plan(result.get('plan'), limit)
+                                auto_planner.semantic(opts, route, rows, limit)
+                            except ValueError:
+                                pass
+                            self._start(opts, route)
+                            self._schedule()
+                        else:
+                            self.plan = validate_plan(result.get('plan'), self.parallel)
                     except ValueError as exc:
                         self.error = f'Kế hoạch chưa hợp lệ. {exc} Bạn có thể tự chia việc.'
                 return
@@ -711,6 +789,7 @@ class Session:
                     cfg['retry'].pop(child['id'], None)
             else:
                 board.apply(data, 'changes', task=key, text=request, revision=revision)
+            delivery.release_review(cfg, key)
             cfg['retry'][key] = True
             if 'git' in cfg:
                 cfg['verification'] = {}
@@ -727,7 +806,10 @@ class Session:
             delivery.publish(self.path, data, self.workspace, payload)
             self._probe_until = 0
             return None, None
-        if cfg.get('checkpoint') and action not in ('integrate', 'pause', 'stop', 'cancel', 'interrupt'):
+        checkpoint = cfg.get('checkpoint')
+        checkpoint_action = (checkpoint and action in ('accept', 'changes', 'retry')
+                             and payload.get('task') == checkpoint['task'])
+        if checkpoint and not checkpoint_action and action not in ('integrate', 'pause', 'stop', 'cancel', 'interrupt'):
             raise ValueError('Cần đối chiếu mốc tích hợp trước khi tiếp tục.')
         if (cfg.get('applied') or cfg.get('rollback')) and action not in (
                 'finish', 'cancel', 'message', 'interrupt', 'settings', 'stop'):
@@ -855,6 +937,8 @@ class Session:
                 if steer:
                     self._steer(*steer, 'Additional user direction for this task.\n' + steer[1]['text'])
                 self._schedule()
+            elif action == 'auto' and router.local_status(clean(payload.get('goal'))):
+                return dict(localResult=router.status(self.workspace))
             elif not self.available:
                 raise ValueError('Cần Codex CLI trong PATH để chạy agent.')
             elif action == 'plan':
@@ -866,6 +950,29 @@ class Session:
                 budget.reserve(self.draft, job, self.models)
                 self.goal, self.parallel, self.error = goal, parallel, None
                 self._dispatch(job)
+            elif action == 'auto':
+                opts = router.route(clean(payload.get('goal')), payload)
+                route = opts.pop('route')
+                route['learn'] = payload.get('learn', True) is True
+                self._settings(opts)
+                budget.configure(self.draft, opts, self.models)
+                available = budget.summary(self.draft)
+                limit = auto_planner.planner_limit(opts, route, available['remainingTurns'])
+                if limit >= 2 and not available['tokenLimit']:
+                    workers = roster(limit)
+                    prompt = planning_prompt(opts['goal'], workers) + (
+                        f' Interpret the intent and identify dependencies. Use 1 to {limit} tasks. '
+                        'Use one if splitting duplicates work. Keep briefs concise and preserve constraints.'
+                        + (' Each brief must identify exactly one distinct project-relative file to edit.'
+                           if opts['write'] else ' All tasks are read-only.'))
+                    job = client.Turn('plan', 'plan', board.LEAD, self.workspace, prompt, workers)
+                    budget.reserve(self.draft, job, self.models)
+                    job.auto_options = opts, route, limit
+                    self.goal, self.error = opts['goal'], None
+                    self._dispatch(job)
+                else:
+                    self._start(opts, route)
+                    self._schedule()
             elif action == 'start':
                 self._start(payload)
                 self._schedule()

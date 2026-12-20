@@ -7,6 +7,7 @@ import os,sys,threading,tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from fixtures.project_factory import project,git
+from fixtures.review import response as review_response
 sys.stdout.reconfigure(encoding='utf-8')
 temp=tempfile.TemporaryDirectory(prefix='swarm-qa-')
 home=Path(temp.name)
@@ -38,8 +39,8 @@ def fake(job,relay):
         while not job.guidance.empty():
             seq,msg=job.guidance.get_nowait();job.acknowledged.add(seq)
     job.track('thread/tokenUsage/updated', {'tokenUsage':{'total':{'inputTokens':234,'outputTokens':120}}})
-    if job.mode=='plan': return {'plan':[dict(title='Tạo khung ứng dụng',brief='Viết HTML và CSS trong thư mục riêng theo yêu cầu.',owner='agent-1',deps=[]),dict(title='Xử lý trạng thái ứng dụng',brief='Viết JavaScript xử lý sự kiện thêm việc và lưu vào máy.',owner='agent-2',deps=[1])]}
-    if job.mode=='review': return {'verdict':review_verdict,'report':'Kiểm tra kết quả mới nhất.'}
+    if job.mode=='plan': return {'plan':[dict(title='Tạo khung ứng dụng',brief='Viết HTML và CSS trong thư mục riêng theo yêu cầu.',owner='agent-1',deps=[],criteria=['Tạo khung HTML và CSS theo yêu cầu']),dict(title='Xử lý trạng thái ứng dụng',brief='Viết JavaScript xử lý sự kiện thêm việc và lưu vào máy.',owner='agent-2',deps=[1],criteria=['Xử lý thêm việc và lưu trạng thái vào máy'])]}
+    if job.mode=='review': return review_response(job, verdict=review_verdict, report='Kiểm tra kết quả mới nhất.')
     if job.mode=='chat': return {'reply':'Chọn một việc trong danh sách, sau đó nhấn hoàn thành.'}
     if scenario=='blocked': return {'status':'blocked','report':'Thiếu tiêu chí nghiệm thu.','files':[]}
     files=[]
@@ -60,6 +61,7 @@ errors=[]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',headless=True)
     page=browser.new_page(viewport={'width':1280,'height':800},locale='vi-VN',accept_downloads=True)
+    page.add_init_script("localStorage.setItem('swarm.language', 'vi')")
     page.on('pageerror',lambda err: errors.append(str(err)))
     page.on('console',lambda msg: print(msg.type,msg.text) if msg.type=='error' else None)
     page.set_default_timeout(30000)
@@ -76,6 +78,18 @@ with sync_playwright() as pw:
             if find(area).count(): assert find(area).evaluate('el => el.scrollWidth <= el.clientWidth + 1'),(name,area)
         assert not errors,errors
     def sizes(name):
+        if name in ('idle', 'working'):
+            page.click('#language')
+            expect(page.locator('html')).to_have_attribute('lang', 'en')
+            page.wait_for_timeout(150)
+            shots.mkdir(exist_ok=True)
+            page.set_viewport_size({'width':1280,'height':800})
+            original_path = page.locator('#path').text_content()
+            page.locator('#path').evaluate("(node) => node.textContent = 'C:/Projects/demo-app'")
+            page.screenshot(path=shots/('v3-start-en.png' if name == 'idle' else 'v3-running-en.png'),full_page=True)
+            page.locator('#path').evaluate('(node, value) => node.textContent = value', original_path)
+            page.click('#language')
+            expect(page.locator('html')).to_have_attribute('lang', 'vi')
         for width in (360,768,1280): shot(f'{name}-{width}',width,800)
     def ok(): click('#dialog-actions [type=submit]');expect(find('#dialog')).not_to_be_visible()
     def send(txt):
@@ -107,6 +121,10 @@ with sync_playwright() as pw:
         assert '#' not in page.url
         page.reload();expect(find('#goal')).to_be_visible()
         sizes('idle')
+        find('#goal').fill('git status');click('#auto-run')
+        expect(find('#dialog-body')).to_contain_text('## main')
+        assert not ctrl.jobs and not ctrl.path
+        page.keyboard.press('Escape');find('#goal').fill('')
         expect(find('#limits')).to_be_visible()
         find('#parallel').focus();page.keyboard.press('Tab');expect(find('#limits')).to_be_focused()
         page.keyboard.press('Enter')
@@ -266,6 +284,25 @@ with sync_playwright() as pw:
         review_verdict='changes';btn('Kiểm tra lại').click();expect(btn('Thử lại')).to_be_visible()
         review_verdict='accept';btn('Thử lại').click();expect(find('#identity')).to_contain_text('Đã xong');click('#read-result');expect(find('#dialog .result').first).to_contain_text('Đã hoàn thành');click('#dismiss')
         btn('Hủy phiên').click();ok();expect(btn('Phiên mới')).to_be_visible();expect(find('#phase')).to_contain_text('Đã dừng')
+        btn('Phiên mới').click()
+        find('#goal').fill('Phân tích API và kiểm tra frontend')
+        click('#auto-run')
+        expect(find('#policy')).to_contain_text('Auto')
+        expect(find('#identity')).to_contain_text('Chờ duyệt')
+        expect(find('#identity')).to_contain_text('api-design-principles')
+        expect(find('.task[value="T2"]')).to_contain_text('Chờ duyệt')
+        click('.task[value="T2"]')
+        expect(find('#identity')).to_contain_text('frontend-design')
+        assert [r['mode'] for r in ctrl.state()['turns']] == ['work', 'work']
+        btn('Hủy phiên').click();ok()
+        btn('Phiên mới').click()
+        plan_gate.set()
+        find('#goal').fill('Phân tích hiệu năng API đồng thời tìm khoảng trống kiểm thử rồi tổng hợp báo cáo.')
+        click('#auto-run')
+        expect(find('#identity')).to_contain_text('Chờ duyệt')
+        assert ctrl.state()['route']['semantic']
+        assert [r['mode'] for r in ctrl.state()['turns']] == ['plan', 'work']
+        btn('Hủy phiên').click();ok()
         click('#quit');ok();expect(find('#splash')).to_contain_text('đã tắt')
         assert all('expectedWorkspace' in p for p in payloads)
         print([p['action'] for p in payloads])

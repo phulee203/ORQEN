@@ -1,4 +1,62 @@
-﻿'use strict';
+// Only marked interface labels are localized. Preserve all task and source content.
+window.swarmLocale = (() => {
+  const messages = {"Thư mục làm việc": "Choose project", "Đang kết nối": "Connecting", "Lịch sử phiên": "Session history", "Lịch sử": "History", "Hướng dẫn": "Help", "Tắt máy chủ cục bộ": "Stop local server", "Phiên mới": "NEW TASK", "Giao việc cho nhóm": "What would you like to build?", "Mục tiêu": "Your task", "Chạy Auto": "Start task", "Ngân sách và model": "Advanced settings", "Tự chia việc": "Create plan manually", "Đề xuất kế hoạch": "Suggest a plan", "Phiên gần đây": "Recent sessions", "Xem tất cả": "View all", "Phân công": "Tasks", "Thêm việc": "Add task", "Trước khi chạy": "Before you start", "Dừng lập kế hoạch": "Stop planning", "Codex đang lập kế hoạch": "Planning your task", "Đóng": "Close", "Khảo sát dự án": "Explore project", "Rà soát mã nguồn": "Review code", "Lập kế hoạch test": "Plan tests", "Đang kết nối với Swarm…": "Connecting to Swarm…", "Mô tả việc bạn muốn nhóm thực hiện…": "Describe what you want to accomplish…", "Tạo phiên mới": "New task", "Cho phép sửa tệp": "Allow file edits", "Chỉ đọc": "Read-only", "Hãy bật JavaScript để điều khiển phiên làm việc.": "Enable JavaScript to use the workspace.", "Sửa trong Git cô lập": "Edit in isolated Git worktrees", "Học từ lịch sử cục bộ": "Learn from local history", "Mẫu công việc": "Start with an example", "Tạo app ghi việc": "Build a task app", "Xây dựng ứng dụng quản lý việc cần làm.": "Build an offline task manager.", "Tìm hiểu dự án": "Explore the project", "Khám phá cấu trúc và luồng xử lý chính.": "Understand the structure and main workflows.", "Tìm lỗi và đề xuất cách cải thiện.": "Find issues and suggest improvements.", "Xác định tình huống và kết quả cần kiểm tra.": "Identify missing cases and expected results.", "Codex tự kiểm tra": "Independent review", "Giao cho agent khác duyệt kết quả. Tắt để tự duyệt từng việc.": "Another agent reviews each result. Turn off to review manually.", "Tự sửa một lần": "Repair once", "Nếu kiểm tra yêu cầu sửa, chạy lại việc đó và kiểm tra lại tối đa một vòng mỗi việc.": "Allow one repair and review cycle per task.", "Nhóm chỉ đọc tệp trong dự án.": "Agents can only read project files.", "Tôi chọn ghi trực tiếp": "Use direct edits", "Ghi lần lượt vào dự án. Dừng phiên vẫn giữ các thay đổi. Không có nút hoàn tác.": "Write directly to the project, one task at a time. Stopping keeps changes. Rollback is unavailable.", "Duyệt và chạy": "Approve and run", "Bỏ bản phân công": "Discard plan", "Công việc": "Tasks", "Mọi trạng thái": "All statuses", "Cần xử lý": "Needs attention", "Đang làm": "In progress", "Đang chờ": "Waiting", "Chờ duyệt": "Awaiting review", "Đã xong": "Completed", "Mọi agent": "All agents", "Xem nhóm": "View team", "Nhiệm vụ": "Tasks", "Sơ đồ": "Dependencies", "Nhóm": "Team", "Tệp": "Files", "Nhật ký": "Activity", "Xem kết quả": "View results", "Yêu cầu và phụ thuộc": "Assignment and dependencies", "Toàn bộ nội dung": "Full content", "Trao đổi nhóm": "Team conversation", "Quyết định": "Decisions", "Đến cuối cuộc trao đổi ↓": "Jump to latest ↓", "Gửi": "Send", "Tải báo cáo": "Download report", "Tải bản phát lại": "Download replay", "Codex đọc thư mục để đề xuất kế hoạch. Bạn có thể sửa từng việc trước khi duyệt chạy. Các lượt gọi Codex dùng hạn mức của bạn.": "Codex inspects the project to suggest a plan. Edit tasks before approving. Model calls use your Codex quota.", "Để nhóm tạo ứng dụng trên máy, bật “Cho phép sửa tệp” ở bước duyệt kế hoạch.": "To make code changes, enable file edits before approving the plan.", "Chờ việc khác": "Waiting for dependencies", "Cần sửa": "Changes requested", "Bị chặn": "Blocked", "Đã dừng": "Stopped", "Đang chạy": "Running", "Tạm dừng": "Pause", "Có thể kết thúc": "Ready to finish", "Đã đóng": "Closed", "Đang lập kế hoạch": "Planning", "Đang trả lời": "Replying", "Điều phối": "Coordinator", "Thực hiện": "Worker", "Kiểm tra": "Reviewer", "Giám sát": "Monitor", "Lập kế hoạch": "Plan", "Trả lời": "Reply", "Bắt đầu": "Start", "Giao việc": "Assign", "Kết thúc": "Finish", "Trạng thái": "Status", "Tin nhắn": "Message", "Bàn giao": "Handoff", "Yêu cầu sửa": "Request changes", "Mở lại": "Reopen", "Đã duyệt": "Accepted", "Nhận việc": "Claim task", "Chưa giao": "Unassigned", "Cả nhóm": "Everyone", "Agent phụ trách": "Assigned agent", "Sao chép": "Copy", "Đã sao chép.": "Copied.", "Quay lại": "Back", "Mất kết nối": "Disconnected", "Đã kết nối": "Connected", "Đang gửi…": "Sending…", "Phiên làm việc": "Session", "Số lượt tối đa": "Maximum turns", "Ngưỡng token": "Token limit", "Model theo vai trò": "Models by role", "Mặc định CLI": "CLI default", "Mặc định": "Default", "Mức suy luận": "Reasoning effort", "Lưu ngân sách": "Save settings", "Bản phân công": "Task plan", "Kiểm tra kế hoạch": "Review the plan", "Đề xuất lại": "Regenerate plan", "Đang chuẩn bị…": "Preparing…", "Chưa đặt tên": "Untitled", "Không phụ thuộc": "No dependencies", "Thử lại": "Retry", "Kiểm tra lại": "Check again", "Hỏi thêm": "Ask a follow-up", "Bạn": "You", "Đã xếp hàng": "Queued", "Lý do bị chặn": "Block reason", "Nhận xét": "Feedback", "Sơ đồ phụ thuộc": "Dependency graph", "Thành viên": "Team members", "Agent báo cáo": "Agent report", "Đã tạo": "Created", "Đã sửa": "Modified", "Đã xóa": "Deleted", "Kiểm tra bản ghép": "Verify combined changes", "Cách kiểm tra": "Verification method", "Chạy unittest": "Run unittest", "Xác nhận đã kiểm tra": "Confirm verification", "Áp dụng bản hoàn tác?": "Apply rollback?", "Áp dụng vào dự án?": "Apply to project?", "Xác nhận áp dụng": "Confirm apply", "Toàn bộ bản ghép": "All combined changes", "Tạo bản hoàn tác?": "Create rollback?", "Phạm vi hoàn tác": "Rollback scope", "Tạo bản hoàn tác": "Create rollback", "Đã áp dụng": "Applied", "Bạn đã kiểm tra": "Manually verified", "unittest đã đạt": "Unittest passed", "Chưa kiểm tra": "Not verified", "Bản ghép của phiên": "Combined session changes", "Áp dụng vào dự án": "Apply to project", "Xem thay đổi": "Review changes", "Đang tải thay đổi…": "Loading changes…", "Sao chép thay đổi": "Copy diff", "Tệp của phiên": "Session files", "Mở thư mục": "Open folder", "Không có hoạt động phù hợp.": "No matching activity.", "Mô tả việc bạn muốn nhóm thực hiện và kết quả mong đợi…": "Describe the task and the result you expect…", "Số agent tối đa chạy song song": "Maximum parallel agents", "Cài đặt phiên": "Session settings", "Xem mục tiêu và thư mục": "View goal and project", "Tiến độ hoàn thành": "Completion progress", "Lọc công việc theo trạng thái": "Filter tasks by status", "Lọc công việc theo agent": "Filter tasks by agent", "Danh sách công việc": "Task list", "Thông tin phiên": "Session information", "Nội dung phiên": "Session content", "Lọc trao đổi trong nhiệm vụ": "Filter task conversation", "Trao đổi và kết quả": "Conversation and results", "Tin nhắn cho agent": "Message the agent", "Tìm trong nhật ký": "Search activity", "Tìm trong nhật ký…": "Search activity…", "Hoạt động mới nhất trước": "Newest activity first", "Model và hạn mức từng lượt": "Models and usage per turn", "Đã tắt": "Stopped", "Hủy phiên": "Cancel session", "Tiếp tục": "Resume", "Dừng phiên": "Stop session", "Tạm dừng phiên": "Pause session", "Kết thúc phiên": "Finish session", "Xem kế hoạch": "View plan", "Chấp nhận": "Accept", "Từ chối": "Reject", "Duyệt": "Accept", "Ngắt lượt": "Interrupt turn", "Đổi thư mục": "Change project", "Không có phiên gần đây.": "No recent sessions.", "Lưu": "Save", "Hủy": "Cancel", "Mở": "Open", "Đang tải…": "Loading…", "Quyền sửa tệp": "File editing permission", "Cô lập Git": "Git isolation", "Bạn duyệt kết quả": "Manual review", "Chưa có kết quả cho việc này.": "No result for this task yet.", "Chưa ghi nhận thay đổi nào.": "No changes recorded yet.", "Chưa có thay đổi tệp nào được ghi nhận.": "No file changes recorded.", "Phiên chỉ đọc. Xem báo cáo trong từng nhiệm vụ.": "Read-only session. Open a task to read its report.", "Chưa có trao đổi của nhóm về việc này.": "No team conversation for this task yet.", "Chưa ghi nhận quyết định cho việc này.": "No decisions recorded for this task.", "Chọn một việc để xem lại trao đổi.": "Select a task to read its conversation.", "Chọn một việc để xem trao đổi và gửi chỉ dẫn.": "Select a task to read the conversation and send instructions.", "Chưa có trao đổi. Bạn có thể bổ sung chỉ dẫn trước khi agent bắt đầu.": "No messages yet. Add instructions before the agent starts.", "Agent đang thực hiện yêu cầu. Bạn có thể gửi thêm chỉ dẫn bên dưới.": "The agent is working. Send additional instructions below.", "Các việc bên trái phải hoàn tất trước việc bên phải. Chọn một việc để mở trao đổi.": "Tasks on the left must finish first. Select a task to open its conversation.", "Bật quyền sửa tệp để kiểm tra và áp dụng bản ghép.": "Enable file edits to verify and apply the combined changes.", "Tôi đã tự kiểm tra bản ghép": "I verified these combined changes", "Chạy unittest trên bản ghép": "Run unittest on combined changes", "Chỉ xác nhận nếu bạn đã kiểm tra đúng commit trên và kết quả đạt yêu cầu.": "Confirm only after checking the exact commit above and its results.", "unittest sẽ chạy mã của dự án trên máy này. Chỉ tiếp tục nếu bạn tin cậy mã trong bản ghép.": "Unittest executes project code on this computer. Continue only if you trust it.", "Git sẽ cập nhật nhánh hiện tại đến commit đã kiểm tra. Thao tác sẽ dừng nếu dự án đã thay đổi.": "Git updates the current branch to the verified commit. It stops if the project changed.", "Ngắt tất cả": "Interrupt all", "Chỉ dẫn được chuyển đến lượt đang chạy.": "Instructions are sent to the active turn.", "Chỉ dẫn được lưu cho lượt thực hiện tiếp theo.": "Instructions are saved for the next turn.", "Chờ kiểm tra xong để nhắn cho agent.": "Wait for review to finish before messaging the agent.", "Hỏi đáp ở chế độ chỉ đọc.": "Follow-up questions are read-only.", "Auto mặc định chỉ đọc. Việc phức tạp có thể dùng thêm một lượt Codex để chia việc. Nhập git status để xem nhanh không tốn lượt AI.": "Auto starts read-only. Complex tasks may use a planning turn. Enter git status for a local check without an AI turn."};
+  let language = 'en';
+  try { language = localStorage.getItem('swarm.language') === 'vi' ? 'vi' : 'en'; } catch {}
+  function apply() {
+    document.documentElement.lang = language;
+    document.querySelectorAll('[data-i18n]').forEach(node => {
+      const key = node.dataset.i18n;
+      const text = language === 'vi' ? key : (messages[key] || key);
+      const direct = [...node.childNodes].find(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim());
+      if (direct && ![key, messages[key]].includes(direct.textContent.trim())) {
+        delete node.dataset.i18n;
+        return;
+      }
+      if (direct && direct.textContent.trim() !== text) direct.textContent = text + ' ';
+      else if (!direct && !node.children.length && node.textContent !== text) node.textContent = text;
+    });
+    const button = document.getElementById('language');
+    const caption = language === 'en' ? 'EN · VI' : 'VI · EN';
+    if (button && button.textContent !== caption) button.textContent = caption;
+    document.querySelectorAll('button, label, option, h1, h2, span, small, summary, output, .eyebrow, .badge, .hint, [placeholder], [aria-label], #connection').forEach(node => {
+      for (const child of node.childNodes) {
+        if (child.nodeType !== Node.TEXT_NODE) continue;
+        const current = child.textContent.trim();
+        const previous = node.dataset.translationKey;
+        const key = previous && [previous, messages[previous]].includes(current) ? previous : current;
+        if (!messages[key]) continue;
+        node.dataset.translationKey = key;
+        const value = language === 'vi' ? key : messages[key];
+        if (child.textContent.trim() !== value) child.textContent = value + ' ';
+      }
+      for (const attribute of ['title', 'aria-label', 'placeholder']) {
+        const slot = 'original' + attribute.replaceAll('-', '');
+        const key = node.dataset[slot] || node.getAttribute(attribute);
+        if (!messages[key]) continue;
+        node.dataset[slot] = key;
+        node.setAttribute(attribute, language === 'vi' ? key : messages[key]);
+      }
+    });
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('language').addEventListener('click', () => {
+      language = language === 'en' ? 'vi' : 'en';
+      try { localStorage.setItem('swarm.language', language); } catch {}
+      apply();
+    });
+    apply();
+    let scheduled = false;
+    new MutationObserver(() => {
+      if (scheduled) return;
+      scheduled = true;
+      requestAnimationFrame(() => { scheduled = false; apply(); });
+    }).observe(document.body, {childList:true, subtree:true, characterData:true});
+  });
+  return {apply, text: key => language === 'vi' ? key : (messages[key] || key)};
+})();
+
+'use strict';
 (() => {
   const $ = id => document.getElementById(id);
   const all = selector => [...document.querySelectorAll(selector)];
@@ -238,7 +296,7 @@
   }
   function connection(text, online) {
     const node = $('connection');
-    if (node.textContent !== text) node.textContent = text;
+    if (node.textContent !== text) node.textContent = window.swarmLocale.text(text);
     node.title = text;
     node.className = 'connection ' + (online ? 'online' : 'offline');
   }
@@ -292,6 +350,11 @@
       $('decisions').inert = false;
       $('dialog-actions').inert = false;
       schedule(next ? 1200 : 150);
+    }
+    if (typeof next.localResult === 'string') {
+      modal('Git status · 0 token AI', [paragraph(next.localResult, 'mono prose')]);
+      connection('Đã kết nối', true);
+      return true;
     }
     if (next.reconnected) {
       announce('Đã mở phiên đang chạy trong tab khác. Bạn có thể đóng tab này.');
@@ -368,7 +431,7 @@
         limits = local?.limits || data.budget || {};
         $('goal').value = sourcePlan.goal || '';
         $('parallel').value = String(sourcePlan.parallel || 2);
-        $('write').checked = $('direct').checked = false;
+        $('auto-write').checked = $('write').checked = $('direct').checked = false;
         $('auto-review').checked = sourcePlan.autoReview === true;
         $('repair').checked = false;
         draft = (sourcePlan.plan || []).map(t => ({...t, deps: [...t.deps]}));
@@ -454,8 +517,8 @@
     const planning = state.phase === 'planning';
     const editing = !planning && !!draft.length;
     $('setup').classList.toggle('editing', editing);
-    $('stage').textContent = editing ? 'Bản phân công' : 'Phiên mới';
-    $('headline').textContent = editing ? 'Kiểm tra kế hoạch' : 'Giao việc cho nhóm';
+    $('stage').textContent = window.swarmLocale.text(editing ? 'Bản phân công' : 'Phiên mới');
+    $('headline').textContent = window.swarmLocale.text(editing ? 'Kiểm tra kế hoạch' : 'Giao việc cho nhóm');
     $('goal').disabled = $('parallel').disabled = planning;
     $('limits').hidden = planning;
     const summary = [limits.maxTurns && num.format(limits.maxTurns) + ' lượt', limits.tokenLimit && num.format(limits.tokenLimit) + ' token'].filter(Boolean);
@@ -464,6 +527,9 @@
     $('goal').rows = editing ? 2 : 4;
     $('suggestions').hidden = planning || editing;
     $('planning').hidden = !planning;
+    $('auto-controls').hidden = planning || editing;
+    $('auto-write').disabled = !state.probe?.eligible;
+    if (!state.probe?.eligible) $('auto-write').checked = false;
     $('manual').hidden = planning || editing;
     $('plan').hidden = planning;
     $('plan').disabled = !state.codex;
@@ -471,7 +537,7 @@
     $('draft').hidden = !editing;
     $('usage-hint').textContent = editing ?
       'Mỗi agent làm lần lượt các việc được giao. Chọn việc cần hoàn tất trước nếu có phụ thuộc.' :
-      'Bạn có thể chỉnh sửa kế hoạch trước khi chạy. Lập kế hoạch với Codex sẽ dùng hạn mức của bạn.';
+      'Auto mặc định chỉ đọc. Việc phức tạp có thể dùng thêm một lượt Codex để chia việc. Nhập git status để xem nhanh không tốn lượt AI.';
     const planner = state.jobs.find(j => j.mode === 'plan');
     $('planning-activity').textContent = (planner?.activity || 'Đang chuẩn bị…') + (planner?.model ? ' · ' + planner.model : '');
     $('recent').hidden = editing || planning || !state.history?.length;
@@ -636,6 +702,9 @@
     event.preventDefault();
     if (!validGoal() || sending || state.phase === 'planning') return;
     const payload = {goal: $('goal').value.trim(), parallel: Number($('parallel').value), budget: limits};
+    if (!draft.length && event.submitter !== $('plan')) {
+      return action('auto', {goal: payload.goal, budget: limits, learn: $('auto-learn').checked, write: $('auto-write').checked});
+    }
     const propose = () => action('plan', payload);
     if (draft.length) confirmAction('Đề xuất kế hoạch mới?', 'Kế hoạch mới của Codex sẽ thay thế bản phân công hiện tại.', 'Đề xuất lại', propose, 'primary');
     else propose();
@@ -795,6 +864,7 @@
       box.append(el('strong', nameOf(job.agent) + task + ' · ' + label(modes, job.mode)),
         paragraph(modelName(job) || (job.ended ? 'CLI chưa báo tên model' : 'Đang kết nối…'), 'mono'));
       if (job.requestedModel) box.append(paragraph('Đã yêu cầu ' + modelName({model: job.requestedModel, effort: job.requestedEffort}), 'small'));
+      if (job.promptChars) box.append(paragraph('Độ dài yêu cầu · ' + num.format(job.promptChars) + ' ký tự', 'small'));
       if (job.ended) {
         const result = job.interrupted ? 'Đã ngắt · ' : job.error ? 'Lỗi · ' : '';
         const usage = usageKnown(job) ? 'Vào ' + num.format(job.usage.input) + ' · Ra ' + num.format(job.usage.output) : 'Chưa rõ số token';
@@ -802,6 +872,7 @@
       } else box.append(paragraph(job.activity, 'hint'));
       nodes.push(box);
     }
+    if (state.route) nodes.unshift(paragraph(state.route.reason, 'hint'));
     if (!state.turns.length && !state.jobs.length) nodes.push(paragraph('Phiên này chưa có thông tin chi tiết từng lượt.'));
     modal('Model và token từng lượt', nodes);
   }
@@ -1045,7 +1116,7 @@
     $('progress').textContent = n + '/' + tasks().length;
     $('active-count').textContent = jobs.length + '/' + parallel + ' lượt đang chạy';
     $('file-count').textContent = files.length;
-    $('policy').textContent = (autoReview ? (state.autoRepair ? 'Tự kiểm tra và sửa một lần' : 'Codex tự kiểm tra') : 'Bạn duyệt kết quả') + ' · ' + $('access').textContent;
+    $('policy').textContent = (state.route ? 'Auto · ' : '') + (autoReview ? (state.autoRepair ? 'Tự kiểm tra và sửa một lần' : 'Codex tự kiểm tra') : 'Bạn duyệt kết quả') + ' · ' + $('access').textContent;
     $('usage').textContent = usageText();
     $('usage').title = 'Xem chi tiết từng lượt. Trong đó ' + num.format(usage.cached || 0) + ' token đầu vào đã được lưu trong bộ nhớ đệm.';
     renderControls();
@@ -1112,11 +1183,13 @@
       $('assignment').open = false;
       $('message').value = drafts.get(t.id) || '';
     }
-    if (changed('identity', [t.id, t.title, t.brief, t.deps, waiting(t), t.owner, t.revision, t.state, t.integration, t.scope, t.retryPending, t.manualReview, job?.mode, closed, state.autoReview])) {
+    if (changed('identity', [t.id, t.skill, t.focus, t.title, t.brief, t.deps, waiting(t), t.owner, t.revision, t.state, t.integration, t.scope, t.retryPending, t.manualReview, job?.mode, closed, state.autoReview])) {
       const deps = $('dependencies');
       $('task-title').textContent = t.title;
       $('identity').replaceChildren(el('span', t.id, 'mono'), taskBadge(t), el('span', nameOf(t.owner), 'mono'));
       if (t.readOnly) $('identity').append(badge('review', 'Chỉ đọc'));
+      if (t.skill) $('identity').append(el('span', t.skill, 'mono'));
+      if (t.focus) $('identity').append(el('span', t.focus, 'mono'));
       if (t.revision) $('identity').append(el('span', 'v' + t.revision, 'mono'));
       $('brief').textContent = t.brief + (t.scope?.length ? '\n\nPhạm vi · ' + t.scope.join(', ') : '');
       deps.replaceChildren();

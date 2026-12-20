@@ -299,9 +299,16 @@ def main():
     parser.add_argument('--launch', action='store_true', help='Open a browser and return without printing a private URL')
     parser.add_argument('--background', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--doctor', action='store_true', help='Check installation without starting a turn')
+    parser.add_argument('--tools', action='store_true', help='Inspect panel server MCP inventory without a model turn')
     args = parser.parse_args()
     try:
         workspace = session.local_folder(Path(args.workspace).absolute())
+        if args.tools:
+            counts = codex_client.inventory(workspace)
+            print('Panel server MCP tools per server:', json.dumps(counts) if counts is not None else 'unknown')
+            print('Worker requests: plugins, apps and web search disabled. Server inventory may differ from thread tools.')
+            if not args.doctor:
+                return 0 if counts is not None else 1
         if args.doctor:
             return doctor(workspace)
         if args.launch:

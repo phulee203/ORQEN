@@ -8,3 +8,4 @@ __pycache__/
 /live*.json*
 /*results*.txt
 *.lock
+/node_modules/

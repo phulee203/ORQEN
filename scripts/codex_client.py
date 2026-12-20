@@ -47,12 +47,15 @@ def array(schema):
 def schema(mode, workers):
     string = {'type': 'string'}
     if mode == 'plan':
-        row = obj(title=string, brief=string, owner=choices(workers), deps=array({'type': 'integer'}))
+        row = obj(title=string, brief=string, owner=choices(workers), deps=array({'type': 'integer'}),
+                  criteria=array(string))
         return obj(plan=array(row))
     if mode == 'work':
         return obj(status=choices(['done', 'blocked']), report=string, files=array(string))
     if mode == 'review':
-        return obj(verdict=choices(['accept', 'changes', 'blocked']), report=string)
+        criterion = obj(id=string, status=choices(['pass', 'fail', 'unverified']), evidence=string)
+        return obj(verdict=choices(['accept', 'changes', 'blocked']), report=string,
+                   criteria=array(criterion))
     return obj(reply=string)
 
 
@@ -233,6 +236,40 @@ def _initialize(proc):
     return inbox, send
 
 
+def inventory(workspace, timeout=8):
+    """Inspect server tools without starting a model turn or exposing credentials."""
+    deadline = time.monotonic() + timeout
+    counts = {}
+    try:
+        with _server(workspace, None) as proc:
+            inbox, send = _initialize(proc)
+            key = 1
+            while time.monotonic() < deadline:
+                raw = inbox.get(timeout=max(.01, deadline-time.monotonic()))
+                if not raw:
+                    break
+                message = json.loads(raw)
+                if message.get('id') != key or 'method' in message:
+                    continue
+                if 'error' in message:
+                    break
+                result = message['result']
+                if key == 1:
+                    send(method='initialized')
+                    cursor = None
+                else:
+                    for row in result['data']:
+                        counts[row['name']] = len(row.get('tools') or {})
+                    cursor = result.get('nextCursor')
+                    if not cursor:
+                        return counts
+                key += 1
+                send(id=key, method='mcpServerStatus/list', params=dict(cursor=cursor))
+    except (OSError, queue.Empty, KeyError, TypeError, ValueError, CodexError):
+        pass
+    return None
+
+
 def discover_models(workspace, timeout=5, command=None):
     """Read only the installed catalog. On failure offer CLI defaults only."""
     deadline = time.monotonic() + timeout
@@ -364,7 +401,8 @@ def _server(workspace, command):
         if not cli:
             raise CodexError('Không tìm thấy Codex CLI trong PATH.')
         command = [cli, 'app-server', '-c', 'features.apps=false', '-c', 'features.plugins=false',
-                   '-c', 'features.browser_use=false', '-c', 'web_search="disabled"']
+                   '-c', 'features.browser_use=false', '-c', 'web_search="disabled"',
+                   '-c', 'mcp_servers.node_repl.enabled=false']
     # Desktop runtime handles belong to the parent session, not this CLI server.
     inherited = ('CODEX_APP_', 'CODEX_TECTONIC_', 'CODEX_TASK_', 'BROWSER_USE_', 'SKY_')
     excluded = {'CODEX_PERMISSION_PROFILE', 'CODEX_WINDOWS_REGISTERED_CORE',

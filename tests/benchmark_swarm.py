@@ -20,6 +20,7 @@ from fixtures.project_factory import PRICING, RECEIPT, git, project
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts import isolation, session
+from fixtures.review import response as review_response
 
 HEAD = 'd307a8bc3184bb6c62296628f50f50d124a4da9c'
 MAX_TURNS = 24
@@ -172,7 +173,7 @@ def simulate(job, case, single):
     """Exercise scheduling, review and Git. Never estimate real tokens or model quality."""
     job.model, job.effort = 'simulation', 'none'
     if job.mode == 'review':
-        return dict(verdict='accept', report='Simulated review')
+        return review_response(job, report='Simulated review')
     if case == 'bug':
         edits = {'pricing.py': PRICING.replace('(units or 1)', 'units')}
     elif case == 'feature':
@@ -246,9 +247,21 @@ def run_single(path, runner, goal):
     return True, None, 0, i
 
 
-def wait_for_turns(ctrl, state):
-    deadline = time.monotonic() + 1400
-    while state['jobs']:
+def wait_for_turns(ctrl, state, timeout=1400):
+    deadline = time.monotonic() + timeout
+    while True:
+        if state['phase'] in ('ready', 'paused', 'closed') or state['error']:
+            break
+        tasks = (state.get('run') or {}).get('tasks', [])
+        runnable = any(
+            task['state'] == 'working'
+            or task['state'] == 'queued' and task.get('ready')
+            or task['state'] == 'review' and state.get('autoReview') and not task.get('manualReview')
+            or task.get('retryPending')
+            for task in tasks
+        )
+        if not state['jobs'] and not runnable:
+            break
         if time.monotonic() >= deadline:
             raise TimeoutError('Benchmark session did not settle.')
         time.sleep(.08)

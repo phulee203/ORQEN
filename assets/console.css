@@ -432,3 +432,37 @@ dialog {border-radius:18px;box-shadow:0 20px 70px #12193230}
 @media(prefers-reduced-motion:reduce) {
  .examples button:hover:not(:disabled) {transform:none}
 }
+
+#auto-controls {margin:0 0 14px;gap:10px}
+#auto-controls .toggle {font-size:.9rem;color:var(--muted);align-items:center}
+#auto-controls input {margin:0}
+#auto-run {padding-inline:22px}
+@media(max-width:430px){#auto-controls {align-items:stretch;flex-direction:column}}
+
+/* V3 workspace: restrained graphite, clear hierarchy and accessible contrast. */
+:root {
+ --ink:#e8edf6; --muted:#9ba9be; --line:#2a3548; --keyline:#46536a;
+ --paper:#0c111b; --surface:#151d2b; --soft:#1a2536; --chrome:#101724;
+ --chrome-line:#2a3548; --chrome-ink:#dce6f5; --chrome-hover:#243249;
+ --accent:#a9ef75; --accent-hover:#c0ff94; --tint:#263b28; --spark:#a9ef75;
+ --info:#9fc9ff; --info-bg:#1c304b; --warn:#ffd38b; --warn-bg:#3d3020;
+ --danger:#ffb1a8; --danger-bg:#41292c; --shadow:#00000030;
+ --diameter:12px; --display:'Aptos Display','Segoe UI',sans-serif;
+ font-family:'Segoe UI','Aptos',sans-serif;
+}
+.topbar {border-bottom:1px solid var(--line); background:var(--chrome)}
+.brand {letter-spacing:-.04em}
+.brand::after {content:'V3';font:600 10px/1 var(--mono);letter-spacing:.08em;border:1px solid #4e6850;color:var(--spark);padding:5px 6px;border-radius:5px;margin-left:10px}
+.masthead {padding-top:28px;padding-bottom:24px}
+.masthead h1 {font-weight:500;letter-spacing:-.045em;font-size:clamp(2rem,4vw,3.3rem)}
+.eyebrow {color:var(--spark);font:600 11px/1.5 var(--mono);letter-spacing:.14em}
+.composer {border:1px solid #40506a;box-shadow:0 20px 60px #0003}
+textarea,input,select {color:var(--ink);background:var(--paper);border-color:var(--line)}
+button.primary,#auto {background:var(--accent);color:#12200c;border-color:var(--accent);font-weight:650}
+button.primary:hover,#auto:hover {background:var(--accent-hover)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible {outline:2px solid #b5d9ff;outline-offset:3px}
+.templates button {background:var(--surface);border:1px solid var(--line);transition:border-color .15s,transform .15s}
+.templates button:hover {border-color:#7eaa67;transform:translateY(-2px)}
+#language {font:600 12px/1 var(--mono);white-space:nowrap}
+@media(max-width:600px) {.brand::after{display:none}.masthead{padding-top:16px}.topbar{gap:8px}#language{padding:8px 5px}}
+@media(prefers-reduced-motion:reduce) {*{transition:none!important}}

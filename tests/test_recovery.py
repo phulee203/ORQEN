@@ -23,11 +23,22 @@ def worker(job, relay):
 
 def wait(ctrl):
     deadline = time.monotonic() + 35
-    while ctrl.jobs and time.monotonic() < deadline:
+    while time.monotonic() < deadline:
+        state = ctrl.state()
+        if state['phase'] in ('ready', 'paused', 'closed') or state['error']:
+            return state
+        tasks = state.get('run', {}).get('tasks', [])
+        runnable = any(
+            task['state'] == 'working'
+            or task['state'] == 'queued' and task.get('ready')
+            or task['state'] == 'review' and state.get('autoReview') and not task.get('manualReview')
+            or task.get('retryPending')
+            for task in tasks
+        )
+        if not state['jobs'] and not runnable:
+            return state
         time.sleep(.02)
-    if ctrl.jobs:
-        raise TimeoutError('worker did not finish')
-    return ctrl.state()
+    raise TimeoutError('session did not reach a settled state')
 
 
 def act(ctrl, action, **args):

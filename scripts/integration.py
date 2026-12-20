@@ -62,7 +62,12 @@ def _changes(root, before, after):
 
 
 def _ref(state, kind, sha):
-    return f"refs/swarm/{isolation._name(state['run'])}/{kind}/{oid(sha)}"
+    prefix = f"refs/swarm/{isolation._name(state['run'])}/"
+    if kind.startswith('prepared/'):
+        if not re.fullmatch(r'prepared/[0-9a-f]{64}', kind):
+            raise Unsafe('Mốc tích hợp không hợp lệ.')
+        return prefix + kind
+    return f"{prefix}{kind}/{oid(sha)}"
 
 
 def _bind(state, kind, sha):

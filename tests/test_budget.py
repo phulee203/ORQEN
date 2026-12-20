@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import board, budget, codex_client as client, session
+from fixtures.review import response as review_response
 
 
 MODELS = {'writer': ['low', 'medium'], 'checker': ['high']}
@@ -298,7 +299,7 @@ class SessionBudgetTest(unittest.TestCase):
         if job.mode == 'plan':
             return dict(plan=self.plan)
         if job.mode == 'review':
-            return dict(verdict='changes', report='Cần kiểm tra thêm.')
+            return review_response(job, verdict='changes', report='Cần kiểm tra thêm.')
         if not self.gate.wait(timeout=5):
             raise RuntimeError('Worker failed to resume')
         return dict(status='done', report='Đã đọc.', files=[])
