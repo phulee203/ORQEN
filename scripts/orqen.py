@@ -37,6 +37,7 @@ def main():
     item=sub.add_parser("stats")
     item.add_argument("--log",type=Path,required=True)
     sub.add_parser("history")
+    sub.add_parser("history-clear")
     sub.add_parser("cache-clear")
     sub.add_parser("integrity")
     item=sub.add_parser("profile")
@@ -76,6 +77,8 @@ def main():
             result=measurement.summarize(events())
         elif args.command=="history":
             result=local_history.records()
+        elif args.command=="history-clear":
+            result=local_history.clear()
         elif args.command=="cache-clear":
             result=local_history.clear_cache()
         elif args.command=="integrity":

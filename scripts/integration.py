@@ -6,11 +6,12 @@ import secrets
 import tempfile
 
 if __package__:
-    from . import edits, isolation
+    from . import edits, isolation, results
     from .isolation import git, run, oid, Unsafe
 else:
     import edits
     import isolation
+    import results
     from isolation import git, run, oid, Unsafe
 
 
@@ -230,14 +231,20 @@ def verify(state, check):
         raise Unsafe('Cần bản tích hợp và bước kiểm tra trước khi áp dụng.')
     work = isolation.worker(state, 'verify', 1, tip)
     try:
-        ok = check(Path(work['path'])) is True
+        project_id, check_id = results.identifiers(state['root'], dict(kind='integration', tip=tip))
+        checked = check(Path(work['path']))
+        verification = results.normalize(checked, kind='integration', project_id=project_id,
+                                         check_id=check_id, false_status='failed')
+        ok = verification['status'] == 'passed'
         path = isolation.checked_path(state, work)
         if (run(path, *DIFF, '--quiet', tip, '--', codes=(0, 1)).returncode
                 or _tip(state) != tip):
             ok = False
+            verification = dict(verification, status='failed',
+                                reason='The isolated checkout changed during verification or the integrated tip moved.')
         if ok:
             _bind(state, 'verified/' + oid(state['base']), tip)
-        return dict(tip=tip, branch=state['branch'], base=state['base'], ok=ok)
+        return dict(tip=tip, branch=state['branch'], base=state['base'], ok=ok, verification=verification)
     finally:
         isolation.cleanup(state, work)
 

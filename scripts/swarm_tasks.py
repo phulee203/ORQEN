@@ -155,6 +155,7 @@ def apply(data, op, emit, *, actor=LEAD, task=None, title=None, brief='', owner=
         message = required(text, 'text') if text else 'Đã nhận việc'
         # The previous review remains as feedback, while its decision no longer
         # applies to the in-progress revision.
+        item.pop('review_result', None)
         item.update(owner=actor, state='working', reviewed_by=None, reason='')
     elif op in ('submit', 'block'):
         if actor != previous or state != 'working':
@@ -164,6 +165,7 @@ def apply(data, op, emit, *, actor=LEAD, task=None, title=None, brief='', owner=
         else:
             if waiting_on(index, item):
                 raise ValueError('Unfinished dependencies')
+            item.pop('review_result', None)
             item.update(state='review' if item['reviewer'] else 'done', evidence=text,
                         revision=item['revision'] + 1, review='', reviewed_by=None, reason='')
         message = text
@@ -183,10 +185,12 @@ def apply(data, op, emit, *, actor=LEAD, task=None, title=None, brief='', owner=
     elif op == 'reopen':
         if state != 'done':
             raise ValueError('Only completed work can be reopened')
+        item.pop('review_result', None)
         item.update(state='changes', reason=text, review='', reviewed_by=None, evidence='')
         message = text
         for child in descendants(index, task):
             if child['state'] != 'queued':
+                child.pop('review_result', None)
                 child.update(state='queued', evidence='', review='', reviewed_by=None,
                              reason=f'Cần kiểm tra lại sau khi mở lại {task}')
                 changed.append((child, 'invalidate'))

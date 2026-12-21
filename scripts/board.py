@@ -33,6 +33,11 @@ def latest_path(workspace=None):
     return ROOT / ('latest-' + hashlib.sha256(scope.encode()).hexdigest() + '.txt')
 
 
+def ensure_available(path):
+    if (path / '.delete-pending').exists():
+        raise ValueError('This session record is being deleted.')
+
+
 def directory(run_id):
     if not run_id:
         try:
@@ -44,6 +49,7 @@ def directory(run_id):
     path = ROOT / run_id
     if not path.is_dir() or path.resolve().parent != ROOT:
         raise ValueError('Unknown Swarm ID')
+    ensure_available(path)
     return path
 
 
@@ -90,11 +96,13 @@ def atomic_write(path, value):
 
 
 def save(path, data):
+    ensure_available(path)
     encoded = json.dumps(data, ensure_ascii=True, separators=(',', ':')).replace('<', r'\u003c')
     atomic_write(path / 'data.js', PREFIX + encoded + SUFFIX)
 
 
 def read(path):
+    ensure_available(path)
     value = (path / 'data.js').read_text(encoding='ascii').strip()
     if not value.startswith(PREFIX) or not value.endswith(SUFFIX):
         raise ValueError('Invalid board data')

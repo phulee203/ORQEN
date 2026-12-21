@@ -232,10 +232,20 @@ class InstallTests(unittest.TestCase):
         (runtime/"lib").mkdir(parents=True)
         (runtime/"lib/typescript.js").write_text("// parser fixture")
         (runtime/"package.json").write_text('{"main":"lib/typescript.js"}')
+        (runtime/"LICENSE.txt").write_text("license fixture")
+        (runtime/"ThirdPartyNoticeText.txt").write_text("notice fixture")
         (runtime/"lib/unneeded.js").write_text("// excluded")
+        docs=self.source/"docs"
+        docs.mkdir()
+        (docs/"dependency-inventory.json").write_text('{"dependencies":[]}')
+        (docs/"benchmark-v5.md").write_text("internal benchmark evidence")
         self.run_install()
         self.assertTrue((self.target/"node_modules/typescript/lib/typescript.js").exists())
+        self.assertTrue((self.target/"node_modules/typescript/LICENSE.txt").exists())
+        self.assertTrue((self.target/"node_modules/typescript/ThirdPartyNoticeText.txt").exists())
         self.assertFalse((self.target/"node_modules/typescript/lib/unneeded.js").exists())
+        self.assertEqual((self.target/"docs/dependency-inventory.json").read_text(),'{"dependencies":[]}')
+        self.assertFalse((self.target/"docs/benchmark-v5.md").exists())
 
 
     def test_v4_migration_and_uninstall_restore_receipt(self):

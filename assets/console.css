@@ -99,7 +99,10 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 .examples button { font-weight: 500; font-size: .95rem; border-color: var(--line) }
 .examples .icon { color: var(--accent) }
 #recent-list { margin-top: 6px }
+.history-entry { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line) }
 .history-item { width: 100%; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 13px 0; text-align: left; background: transparent; justify-content: flex-start; gap: 14px }
+.history-entry .history-item { min-width: 0; flex: 1; border-top: 0 }
+.history-delete { flex: none; min-height: 34px; padding: 6px 9px; font-size: .84rem }
 .history-item span:first-child { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .history-item .state { flex: none }
 #planning { padding: 22px; justify-content: space-between }

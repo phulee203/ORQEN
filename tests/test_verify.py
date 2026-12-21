@@ -1,14 +1,26 @@
 import sys
 import tempfile
 import unittest
-from scripts.verify import verify
+from scripts.verify import identifiers, verify
 
 class VerifyTests(unittest.TestCase):
+    def test_project_and_check_ids_are_stable_and_distinct(self):
+        with tempfile.TemporaryDirectory() as folder, tempfile.TemporaryDirectory() as other:
+            command=[sys.executable,"-c","print('ok')"]
+            project,check=identifiers(folder,command)
+            self.assertEqual(len(project),24)
+            self.assertEqual(len(check),24)
+            self.assertEqual((project,check),identifiers(folder,command))
+            self.assertNotEqual(project,identifiers(other,command)[0])
+            self.assertNotEqual(check,identifiers(folder,command+["--different"])[1])
+
     def test_exit_status_and_scope(self):
         with tempfile.TemporaryDirectory() as folder:
             good=verify(folder,[sys.executable,"-c","print('ok')"])
             bad=verify(folder,[sys.executable,"-c","raise SystemExit(3)"])
             self.assertEqual(good["status"],"passed")
+            self.assertEqual(len(good["project_id"]),24)
+            self.assertEqual(len(good["check_id"]),24)
             self.assertEqual(bad["status"],"failed")
             self.assertEqual(bad["exit_code"],3)
 

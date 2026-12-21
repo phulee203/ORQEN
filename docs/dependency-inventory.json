@@ -1,22 +1,49 @@
 {
+  "reviewed_on": "2026-12-20",
+  "scope": "GitHub source checkout and Windows beta archive produced by scripts/package_release.py",
   "product_name": "ORQEN (internal)",
-  "product_license": "Owner decision pending",
+  "product_license": {
+    "status": "Owner decision deferred",
+    "distribution": "GitHub source publication authorized by the owner; no project-wide license selected",
+    "public_source_publication_authorized": true,
+    "commercial_licensing_decided": false
+  },
   "dependencies": [
     {
       "name": "typescript",
       "version": "5.9.3",
+      "kind": "Direct runtime dependency",
+      "purpose": "AST extraction of JavaScript and TypeScript functions in scripts/symbols.cjs",
+      "required_for": [
+        "JavaScript function context",
+        "TypeScript function context",
+        "JSX and TSX function context"
+      ],
       "declared_license": "Apache-2.0",
-      "distribution_files": [
-        "package.json",
-        "lib/typescript.js",
-        "LICENSE.txt",
-        "ThirdPartyNoticeText.txt"
-      ]
+      "locked_source": "https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz",
+      "lockfile_integrity": "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==",
+      "runtime_dependencies": [],
+      "node_engine": ">=14.17",
+      "archive_files": [
+        "orqen/node_modules/typescript/package.json",
+        "orqen/node_modules/typescript/lib/typescript.js",
+        "orqen/node_modules/typescript/LICENSE.txt",
+        "orqen/node_modules/typescript/ThirdPartyNoticeText.txt"
+      ],
+      "license_and_notice_files_included": true
     }
   ],
+  "runtime_prerequisites": [
+    "Python 3.9 or newer",
+    "Git",
+    "Signed-in Codex CLI",
+    "Node.js 14.17 or newer for JavaScript and TypeScript extraction"
+  ],
   "notes": [
-    "Python and Node runtimes are prerequisites, not included in the archive.",
-    "No installed third-party skill directories are copied into the release.",
-    "This inventory is not a legal clearance or a trademark opinion."
+    "The release builder copies only the pinned TypeScript package metadata, parser runtime, license and third-party notice files.",
+    "Python, Git, Node.js and Codex are prerequisites and are not bundled.",
+    "The lockfile lists no TypeScript runtime dependencies.",
+    "This inventory records package contents and declared licensing. It is not legal clearance or a trademark opinion.",
+    "Source publication does not select an open-source or commercial product license."
   ]
 }

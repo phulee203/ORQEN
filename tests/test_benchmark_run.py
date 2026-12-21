@@ -106,6 +106,8 @@ class BenchmarkRunTests(unittest.TestCase):
             rows=json.loads((out/"attempts.json").read_text())
             self.assertEqual(len(rows),3)
             self.assertEqual(rows[0]["measurement"]["recorded_total_tokens"],11)
+            self.assertEqual(rows[0]["event_log_bytes"],(out/rows[0]["events"]).stat().st_size)
+            self.assertEqual(rows[0]["stderr_bytes"],0)
 
 if __name__=="__main__":
     unittest.main()

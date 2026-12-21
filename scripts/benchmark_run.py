@@ -138,11 +138,12 @@ def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180,bud
         usage=measurement.summarize(events)
         if invalid_events:
             usage["usage_complete"]=False
-        reads=measurement.skill_reads(events)
+        read_evidence=measurement.skill_read_evidence(events)
+        reads=read_evidence["observed"]
         category=job.get("category","coding")
         expected=None if category=="negative" or variant=="baseline" else "swarm" if variant=="v4" else "orqen"
-        activation=dict(expected=expected,observed=reads,
-                        matches=not reads if expected is None else expected in reads)
+        matches=None if not read_evidence["complete"] else (not reads if expected is None else expected in reads)
+        activation=dict(expected=expected,observed=reads,observation_complete=read_evidence["complete"],matches=matches)
         check=benchmark_plan.evaluate(job,base)
         if exit_code or timed_out:
             check["status"]="failed"
@@ -155,6 +156,7 @@ def execute(plan_path,profiles_path,out,*,live=False,max_jobs=18,timeout=180,bud
         check_path.write_text(json.dumps(check,indent=2),encoding="utf-8")
         attempts.append(dict(case=job["case"],variant=variant,events=log.name,check_receipt=check_path.name,
                              exit_code=exit_code,timeout=timed_out,elapsed_seconds=round(time.monotonic()-start,3),
+                             event_log_bytes=log.stat().st_size,stderr_bytes=stderr.stat().st_size,
                              measurement=usage,reservation=reservation,launch_error=launch_error,
                              infrastructure_failure=infrastructure,activation=activation,category=category,
                              language=job.get("language","en"),delegation="disabled screening condition"))

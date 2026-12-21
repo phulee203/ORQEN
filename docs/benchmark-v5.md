@@ -6,7 +6,7 @@ From the source checkout, scripts/benchmark_plan.py prepares six synthetic maint
 python -X utf8 scripts/benchmark_plan.py --out D:/Temp/orqen-screening
 ~~~
 
-The initial screening contains 18 English-language jobs. The larger EN/VI corpus and live variant runner remain unfinished. Plan metadata explicitly marks isolation as unverified.
+The initial screening contains 18 English-language jobs. The larger EN/VI corpus is prepared but has not been run. The live runner is implemented, though a successful workspace-write preflight and complete paired run remain unverified. Plan metadata explicitly marks isolation as unverified.
 
 Tests establish that each initial case fails its oracle and that known reference fixes pass. Oracle evaluation runs in a disposable copy so mutation checks cannot alter the candidate files.
 
@@ -32,13 +32,23 @@ scripts/benchmark_corpus.py prepares 24 coding cases and 12 negative controls sp
 
 scripts/benchmark_run.py requires --live and an initialized shared budget ledger. It checks that the full paired plan fits the remaining authorization before any model process starts, verifies profile fingerprints and workspace write access, stops on infrastructure failures, timeouts or incomplete usage, and retains failed-attempt reservations.
 
-The current runner disables delegation consistently across variants. It measures a single-executor condition and cannot establish multi-agent savings. Activation observations come from returned skill text, with unknown model-call counts kept unknown. Negative controls check the supplied file oracle and record skill reads, not semantic answer quality.
+The current runner disables delegation consistently across variants. It measures a single-executor condition and cannot establish multi-agent savings. Activation is only confirmed when the event stream returns inspectable skill source. Opaque `tool_call` events leave activation unknown. Negative controls check the supplied file oracle and record skill reads, not semantic answer quality.
 
-The owner authorized at most 18 gpt-6.1-sol screening sessions with subagents disabled. Existing logs account for 13 reserved sessions. Twelve have complete usage receipts and one has no terminal usage record. All 13 failed to produce a valid comparison because their workspace operations were blocked or the CLI runtime failed. Five authorized sessions remain, which cannot cover the complete 18-job paired plan. The shared ledger is D:/Learning/Tools/orqen-live-session-budget.json. The current Windows sandbox probe fails for all three isolated profiles with “registered Core process has no package identity,” and it verified no workspace writes.
+## Recorded measurement fields
+
+The runner records completed turns, token usage, observed completed tool-call events, available agent-message bytes, raw CLI event-log and stderr bytes, elapsed time, check status and activation observations. The report summarizes tool events, text and log bytes, check outcomes, and total and median elapsed time.
+
+The current CLI event stream does not expose exact model-call counts, human interventions or most tool-result bytes. Those fields remain unknown. Completed turns do not substitute for model-call counts.
+
+The focused measurement tests exercise the observed `tool_call` and `agent_message` event shapes, Unicode byte counts and missing telemetry. The benchmark report tests use local fixtures and make no model calls.
+
+The internal screening did not produce a valid paired comparison. Benchmarking is deferred for the GitHub-ready milestone. Running the live runner requires a separately authorized plan and an initialized local session ledger; no model budget is implied by installing this repository.
 
 ## Windows launch-context finding
 
-An earlier probe passed when launched by the existing Explorer desktop shell, using the same normal user and workspace permission profile. The latest no-model write probe on December 20, 2026 failed for baseline, V4 and V5 with “registered Core process has no package identity.” No service or security setting was changed during either check.
+An earlier probe passed when launched by the existing Explorer desktop shell, using the same normal user and workspace permission profile. The December 20, 2026 no-model write probe failed for baseline, V4 and V5 with “registered Core process has no package identity.”
+
+The latest no-model probe on December 21, 2026 failed with “app runtime provisioning service is unavailable; refusing helper fallback.” The same result occurred with the npm CLI 0.179.0 and Desktop-bundled CLI 0.179.0-alpha.5.1. The installed Desktop package is 26.1215.5372.0, the primary runtime package is 26.1218.836.0, and CodexSandboxService.OpenAI.Codex reports Running. The probe made no model calls and verified no workspace write. It changed no service state.
 
 Upstream reports describe the same distinction at https://github.com/openai/codex/issues/69167 and package-identity loss at https://github.com/openai/codex/issues/60633. These are reports, not a guaranteed recovery procedure.
 

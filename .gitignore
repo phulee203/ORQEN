@@ -9,3 +9,11 @@ __pycache__/
 /*results*.txt
 *.lock
 /node_modules/
+
+# Owner-specific development records stay local, outside the public source tree.
+/docs/benchmark-authorization.json
+/docs/runtime-blocker.json
+/docs/v5-development-evidence.json
+/docs/naming-status.md
+/docs/pilot-guide.md
+/docs/plans/orqen-v5-status.md

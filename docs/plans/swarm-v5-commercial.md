@@ -1,5 +1,7 @@
 # Swarm Anything V5 — Kế hoạch đưa sản phẩm ra thị trường
 
+> Kế hoạch thương mại này đã được hoãn. Mục tiêu hiện tại là [đưa bản dùng được lên GitHub](github-ready.md).
+
 Bản kế hoạch làm việc cho 8 tuần, giả định một dev chính và có người dùng thử từ tuần đầu. Các mốc là điều kiện ra quyết định. Giá, thời gian và ngưỡng dưới đây là giả thuyết cần kiểm chứng.
 
 ## 1. Lời hứa và người mua đầu tiên

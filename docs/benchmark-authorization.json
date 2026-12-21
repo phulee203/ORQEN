@@ -1,9 +1,0 @@
-{
-  "model": "gpt-6.1-sol",
-  "maximum_root_sessions": 18,
-  "subagents": false,
-  "required_before_execution": "workspace sandbox probe passes",
-  "live_sessions_started": 0,
-  "public_distribution": false,
-  "license_decision": "deferred; private beta"
-}

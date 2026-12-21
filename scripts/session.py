@@ -10,7 +10,7 @@ import time
 
 if __package__:
     from . import board, budget, codex_client as client, context as task_context
-    from . import auto_planner, router, delivery, edits, isolation, replan, swarm_tasks, acceptance
+    from . import auto_planner, router, delivery, edits, isolation, replan, swarm_tasks, acceptance, results, session_archive
 else:
     import board
     import budget
@@ -24,6 +24,8 @@ else:
     import edits
     import swarm_tasks
     import acceptance
+    import results
+    import session_archive
 
 MAX_TASKS = replan.MAX_TASKS
 MAX_DIFF = 200_000
@@ -111,8 +113,17 @@ def public_run(data):
     posts = [{k: v for k, v in p.items() if k not in ('snapshot', 'member_states')}
              for p in data['posts']]
     cfg = data['console']
-    tasks = [dict(t, feedback=t['reason'] or t['review'], retryPending=bool(cfg['retry'].get(t['id'])),
-                  manualReview=bool(cfg['manual'].get(t['id']))) for t in swarm_tasks.listing(data)]
+    tasks = []
+    for task in swarm_tasks.listing(data):
+        review_result = task.get('review_result')
+        if not review_result and task.get('review'):
+            review_result = results.receipt(
+                'unverified', kind='review', include_baseline=False,
+                scope='A review from an earlier board revision.',
+                reason='No structured acceptance checklist was saved for this earlier review.')
+        tasks.append(dict(task, feedback=task['reason'] or task['review'], reviewResult=review_result,
+                          retryPending=bool(cfg['retry'].get(task['id'])),
+                          manualReview=bool(cfg['manual'].get(task['id']))))
     for t in tasks:
         t.update(recoverable=t['id'] in cfg.get('grants', {}),
                  recoveryPath=cfg.get('grants', {}).get(t['id'], ''))
@@ -124,6 +135,39 @@ def public_run(data):
 
 def totals(*usage):
     return {key: sum(u.get(key, 0) for u in usage) for key in ('input', 'output', 'cached')}
+
+
+def review_receipt(workspace, task, verdict, report, reviewer, response=None, expected=None, valid=None):
+    expected = expected or acceptance.build(task.get('criteria'), task['brief'])
+    returned = response.get('criteria', []) if isinstance(response, dict) else []
+    received = {row.get('id'): row for row in returned if isinstance(row, dict) and isinstance(row.get('id'), str)}
+    criteria = []
+    explicit_failure = False
+    for criterion in expected:
+        row = received.get(criterion['id'], {})
+        source_status = row.get('status')
+        evidence = row.get('evidence', '') if isinstance(row.get('evidence'), str) else ''
+        status = {'pass': 'passed', 'fail': 'failed', 'unverified': 'unverified'}.get(source_status, 'unverified')
+        if status == 'passed' and len(evidence.strip()) < 8:
+            status = 'unverified'
+        explicit_failure = explicit_failure or status == 'failed'
+        criteria.append(dict(id=criterion['id'], text=criterion['text'], status=status,
+                             evidence=task_context.redact(evidence.strip())[:8000]))
+    if verdict == 'accept':
+        status = 'passed' if valid is not False else 'failed' if explicit_failure else 'unverified'
+    elif verdict == 'blocked':
+        status = 'unverified'
+    elif response is None or valid is True or explicit_failure:
+        status = 'failed'
+    else:
+        status = 'unverified'
+    project_id, check_id = results.identifiers(workspace, dict(kind='review', task=task['id'],
+                                                               revision=task.get('revision'),
+                                                               commit=task.get('commit') or ''))
+    return results.receipt(status, kind='review', project_id=project_id, check_id=check_id,
+                           scope=f"Review of {task['id']} revision {task.get('revision')} and its acceptance criteria.",
+                           reviewer=reviewer, verdict=verdict, revision=task.get('revision'),
+                           commit=task.get('commit'), criteria=criteria, include_baseline=False)
 
 
 def planning_prompt(goal, workers):
@@ -246,6 +290,8 @@ class Session:
             if not re.fullmatch(r'[a-f0-9]{12}', path.name) or path.resolve().parent != board.ROOT:
                 continue
             try:
+                if (path / '.delete-pending').exists():
+                    continue
                 data = board.read(path)
                 if Path(data['console']['workspace']) == self.workspace:
                     history.append(dict(id=data['id'], title=data['title'], status=data['status'],
@@ -302,6 +348,8 @@ class Session:
                 stack.enter_context(board.writer(path, 'console.lock', timeout=0))
             except TimeoutError:
                 raise PanelBusy(path) from None
+            if (path / '.delete-pending').exists():
+                raise ValueError('Hồ sơ phiên đang được xóa.')
             data = board.read(path)
             cfg = data.get('console')
             if not cfg or Path(cfg['workspace']) != self.workspace:
@@ -629,6 +677,8 @@ class Session:
                     cfg['manual'][key] = True
                 message = 'Chưa kiểm tra xong. ' + (error or report)
                 task['reason'] = message
+                task['review_result'] = review_receipt(
+                    self.workspace, task, 'blocked', message, job.agent, response=result, valid=False)
                 note(data, message, key, REVIEWER, [board.LEAD, task['owner']], system=True, snapshot=dict(task))
             else:
                 expected = acceptance.build(task.get('criteria'), task['brief'])
@@ -638,7 +688,9 @@ class Session:
                     report += '\n\nTiêu chí chưa được chứng minh: ' + '; '.join(failures)
                 if verdict == 'changes':
                     delivery.release_review(cfg, key)
-                self._review(data, task, verdict, report, job.commit, job.agent)
+                verification = review_receipt(self.workspace, task, verdict, report, job.agent,
+                                              response=result, expected=expected, valid=valid)
+                self._review(data, task, verdict, report, job.commit, job.agent, verification=verification)
                 if (result['verdict'] == 'changes' and cfg.get('autoRepair') and cfg['autoReview']
                         and not cfg.setdefault('repairs', {}).get(key)):
                     cfg['repairs'][key] = 1
@@ -648,10 +700,12 @@ class Session:
         else:
             note(data, error or report, key, job.agent, [board.LEAD], system=bool(error))
 
-    def _review(self, data, task, verdict, report, commit, actor=board.LEAD):
+    def _review(self, data, task, verdict, report, commit, actor=board.LEAD, verification=None):
         cfg, key = data['console'], task['id']
         if task.get('commit'):
             delivery.validate(task, cfg['candidates'].get(key), commit)
+        task['review_result'] = verification or review_receipt(
+            self.workspace, task, verdict, report, actor, valid=None)
         board.apply(data, verdict, task=key, actor=actor, text=report, revision=task['revision'])
         if verdict == 'accept' and task.get('commit'):
             delivery.merge(self.path, data, task, commit, self.workspace)
@@ -885,7 +939,15 @@ class Session:
                 raise ValueError('Phiên đã thay đổi. Hãy tải lại trang.')
             if not self.path and payload.get('runId'):
                 raise ValueError('Phiên đã đóng. Hãy tải lại trang.')
-            if action == 'quit':
+            if action == 'delete-history':
+                if self.jobs:
+                    raise ValueError('Hãy chờ các lượt đang chạy trước khi xóa hồ sơ.')
+                run_id=clean(payload.get('id'),'Mã phiên',12)
+                session_archive.delete_record(run_id,self.workspace,
+                                              current_id=self.path.name if self.path else None)
+                self._history=[]
+                self._expiry=0
+            elif action == 'quit':
                 if self.jobs:
                     raise ValueError('Hãy ngắt các lượt đang chạy trước khi tắt.')
                 self.shutdown = True

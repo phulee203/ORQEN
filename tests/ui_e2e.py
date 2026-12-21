@@ -20,6 +20,17 @@ root=Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parents[
 sys.path.insert(0,str(root/'scripts'))
 import console,session,isolation
 isolation.WORKTREES=home/'worktrees'
+history_record=session.board.create('Completed session to remove',[('agent-1','Saved history fixture')],workspace=work)
+history_path=session.board.directory(history_record['id'])
+history_data=session.board.read(history_path)
+history_data['console']=dict(workspace=str(work),parallel=1)
+history_data['status']='done'
+session.board.save(history_path,history_data)
+history_worktree=home/'worktrees'/('session-'+history_record['id'])
+history_worktree.mkdir(parents=True)
+(history_worktree/'saved.py').write_text('preserved local worktree',encoding='utf-8')
+history_branch='orqen-history-'+history_record['id']
+git(work,'branch',history_branch)
 job_gate=threading.Event()
 partial=threading.Event()
 plan_gate=threading.Event();plan_gate.set()
@@ -119,6 +130,19 @@ with sync_playwright() as pw:
         page.goto(server.url)
         expect(find('#goal')).to_be_visible()
         assert '#' not in page.url
+        click('#history')
+        expect(find('#dialog-title')).to_have_text('Lịch sử phiên')
+        expect(find('#dialog-body')).to_contain_text(history_record['id'])
+        btn('Xóa hồ sơ').click()
+        expect(find('#dialog-title')).to_have_text('Xóa hồ sơ phiên?')
+        expect(find('#dialog-body')).to_contain_text('nhánh Git vẫn còn trên máy')
+        btn('Xóa hồ sơ').click()
+        expect(find('#dialog-title')).to_have_text('Lịch sử phiên')
+        expect(find('#dialog-body')).not_to_contain_text(history_record['id'])
+        assert not history_path.exists()
+        assert (history_worktree/'saved.py').read_text(encoding='utf-8')=='preserved local worktree'
+        assert history_branch in git(work,'branch','--list',history_branch)
+        assert not session.board.latest_path(work).exists()
         page.reload();expect(find('#goal')).to_be_visible()
         sizes('idle')
         page.click('#language')

@@ -7,14 +7,16 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 if __package__:
-    from . import board, edits, integration, isolation, swarm_tasks
+    from . import board, edits, integration, isolation, results, swarm_tasks
 else:
     import board
     import edits
     import integration
     import isolation
+    import results
     import swarm_tasks
 
 
@@ -37,6 +39,14 @@ def view(data):
         return None
     cfg = data['console']
     state, receipt = cfg['git'], cfg['verification']
+    if isinstance(receipt.get('verification'), dict):
+        verification = results.normalize(receipt['verification'], kind=receipt.get('check', 'integration'))
+    elif receipt:
+        verification = results.normalize(receipt, kind=receipt.get('check', 'integration'))
+    else:
+        project_id, check_id = results.identifiers(state['root'], dict(kind='integration', status='not_run'))
+        verification = results.receipt('not_run', kind='integration', project_id=project_id, check_id=check_id,
+                                       scope='No integrated check has run for the current tip.')
     index = {t['id']: t for t in data['tasks']}
     undoable = []
     if cfg['applied'] and not cfg['rollback']:
@@ -47,7 +57,7 @@ def view(data):
     return dict(branch=state['branch'], base=state['base'], tip=state['tip'],
                 verified=bool(receipt.get('ok') and receipt.get('tip') == state['tip']),
                 check=receipt.get('check', ''), applied=cfg['applied'], rollback=cfg['rollback'],
-                files=cfg['combined'], error=cfg['mergeError'], undoable=undoable)
+                files=cfg['combined'], error=cfg['mergeError'], verification=verification, undoable=undoable)
 
 
 def folder(cfg, job, task):
@@ -268,22 +278,92 @@ def reconcile(path, data, workspace):
 
 
 def _unittest(workspace):
-    # Only selected by an explicit local panel action. No user-supplied command string.
-    runner = """import sys, unittest
-sys.path.insert(0, '.')
-suite = unittest.defaultTestLoader.discover(sys.argv[1])
-result = unittest.TextTestRunner().run(suite)
-sys.exit(0 if result.wasSuccessful() and result.testsRun > len(result.skipped) else 1)
+    return _unittest_receipt(workspace, workspace)
+
+
+def _unittest_receipt(workspace, identity_workspace, tip=''):
+    # The child discards project output and sends only bounded counts to the parent.
+    runner = r"""import json, os, sys, unittest
+saved_out, saved_err = os.dup(1), os.dup(2)
+sink = os.open(os.devnull, os.O_WRONLY)
+os.dup2(sink, 1); os.dup2(sink, 2)
+try:
+    sys.path.insert(0, os.getcwd())
+    class CountResult(unittest.TextTestResult):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.failure_count = 0; self.error_count = 0; self.skipped_count = 0
+            self.unexpected_success_count = 0
+        def addFailure(self, test, err): self.failure_count += 1
+        def addError(self, test, err): self.error_count += 1
+        def addSkip(self, test, reason): self.skipped_count += 1
+        def addSubTest(self, test, subtest, err):
+            if err is not None:
+                if issubclass(err[0], test.failureException): self.failure_count += 1
+                else: self.error_count += 1
+        def addUnexpectedSuccess(self, test): self.unexpected_success_count += 1
+        def wasSuccessful(self):
+            return not (self.failure_count or self.error_count or self.unexpected_success_count)
+    loader = unittest.defaultTestLoader
+    suite = loader.discover(sys.argv[1])
+    result = unittest.TextTestRunner(verbosity=0, resultclass=CountResult).run(suite)
+    counts = dict(tests_run=result.testsRun, tests_skipped=result.skipped_count,
+                  failures=result.failure_count, errors=result.error_count, discovery_errors=len(loader.errors),
+                  unexpected_successes=result.unexpected_success_count)
+    if not result.wasSuccessful() or loader.errors: status = 'failed'
+    elif result.testsRun == 0: status = 'no_tests'
+    elif result.skipped_count == result.testsRun: status = 'skipped'
+    else: status = 'passed'
+    payload = dict(status=status, counts=counts)
+except BaseException as error:
+    payload = dict(status='failed', counts=dict(tests_run=0, tests_skipped=0, failures=0, errors=1, discovery_errors=0),
+                   reason='The unittest runner failed before completing discovery.')
+finally:
+    os.dup2(saved_out, 1); os.dup2(saved_err, 2)
+    os.close(saved_out); os.close(saved_err); os.close(sink)
+sys.stdout.write(json.dumps(payload, separators=(',', ':')))
+sys.exit(0 if payload['status'] == 'passed' else 1)
 """
+    identity = dict(kind='unittest', tip=tip, timeout=120)
+    project_id, check_id = results.identifiers(identity_workspace, identity)
+    started = time.monotonic()
+    target = 'tests' if (workspace / 'tests').is_dir() else '.'
     try:
-        result = subprocess.run([sys.executable, '-I', '-B', '-c', runner,
-                                 'tests' if (workspace / 'tests').is_dir() else '.'],
-                                cwd=workspace, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL, timeout=120,
-                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-        return result.returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        return False
+        process = subprocess.run([sys.executable, '-I', '-B', '-c', runner, target], cwd=workspace,
+                                 stdin=subprocess.DEVNULL, capture_output=True, timeout=120,
+                                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    except subprocess.TimeoutExpired:
+        return results.receipt('timeout', kind='unittest', project_id=project_id, check_id=check_id,
+                               elapsed_seconds=round(time.monotonic() - started, 3),
+                               reason='The integrated unittest check exceeded 120 seconds.',
+                               scope='unittest discovery ran against the isolated integrated tip.')
+    except OSError as error:
+        return results.receipt('failed', kind='unittest', project_id=project_id, check_id=check_id,
+                               elapsed_seconds=round(time.monotonic() - started, 3), reason=str(error)[:500],
+                               scope='unittest discovery ran against the isolated integrated tip.')
+    elapsed = round(time.monotonic() - started, 3)
+    try:
+        payload = json.loads(process.stdout.decode('utf-8'))
+        status, counts = payload['status'], payload['counts']
+        if status not in results.STATUSES or status == 'not_run':
+            raise ValueError('Invalid unittest status.')
+    except (UnicodeDecodeError, json.JSONDecodeError, KeyError, TypeError, ValueError):
+        return results.receipt('failed', kind='unittest', project_id=project_id, check_id=check_id,
+                               exit_code=process.returncode, elapsed_seconds=elapsed,
+                               reason='The unittest runner did not return a valid result record.',
+                               scope='unittest discovery ran against the isolated integrated tip.')
+    reasons = {'failed': 'One or more tests failed, errored, or could not be discovered.',
+               'no_tests': 'No tests were discovered.', 'skipped': 'Every discovered test was skipped.'}
+    return results.receipt(status, kind='unittest', project_id=project_id, check_id=check_id,
+                           exit_code=process.returncode, elapsed_seconds=elapsed, counts=counts,
+                           reason=payload.get('reason') or reasons.get(status),
+                           scope='unittest discovery ran against the isolated integrated tip.')
+
+
+def _manual_check(workspace, tip):
+    project_id, check_id = results.identifiers(workspace, dict(kind='manual', tip=tip))
+    return results.receipt('passed', kind='manual', project_id=project_id, check_id=check_id,
+                           scope='The coordinator confirmed a manual check of the exact integrated tip.')
 
 
 def publish(path, data, workspace, payload):
@@ -312,11 +392,18 @@ def publish(path, data, workspace, payload):
         if check not in ('unittest', 'manual') or (check == 'manual' and payload.get('confirmed') is not True):
             raise ValueError('Chọn cách kiểm tra và xác nhận đúng bản ghép.')
         _preview(path, cfg)
-        receipt = integration.verify(state, _unittest if check == 'unittest' else lambda _: True)
+        if check == 'unittest':
+            runner = lambda path: _unittest_receipt(path, state['root'], state['tip'])
+        else:
+            runner = lambda path: _manual_check(state['root'], state['tip'])
+        receipt = integration.verify(state, runner)
         cfg['verification'] = dict(receipt, check=check)
-        if not receipt['ok']:
-            cfg['mergeError'] = 'Kiểm tra không đạt, không có test được chạy hoặc đã hết thời gian.'
-        _event(data, cfg['mergeError'] or 'Đã kiểm tra bản ghép · ' + check + ' · ' + state['tip'][:12])
+        result = receipt['verification']
+        cfg['mergeError'] = result.get('reason', '') if result['status'] != 'passed' else ''
+        label = {'passed': 'đạt', 'failed': 'không đạt', 'skipped': 'chỉ có test bị bỏ qua',
+                 'no_tests': 'không tìm thấy test', 'timeout': 'hết thời gian',
+                 'unverified': 'chưa xác minh', 'not_run': 'chưa chạy'}[result['status']]
+        _event(data, 'Kiểm tra bản ghép ' + label + ' · ' + check + ' · ' + state['tip'][:12])
     elif action == 'apply':
         if (payload.get('confirmed') is not True or not cfg['verification'].get('ok')
                 or cfg.get('previewTip') != state['tip']):

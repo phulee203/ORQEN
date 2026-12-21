@@ -1,7 +1,7 @@
 // Parse only the supplied text. Never load project configuration or execute user code.
 'use strict';
 const ts = require('../node_modules/typescript');
-const {source, extension, names} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const {source, extension, names} = JSON.parse(require('fs').readFileSync(0, 'utf8'));
 const file = ts.createSourceFile('input' + extension, source, ts.ScriptTarget.Latest, true);
 const hits = [];
 function visit(node) {

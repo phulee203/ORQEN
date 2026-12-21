@@ -1,4 +1,4 @@
-"""Run Swarm's local control panel for a project. Python 3.9+ and Codex CLI."""
+"""Run ORQEN's local control panel for a project. Python 3.9+ and Codex CLI."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -14,10 +14,12 @@ from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
 if __package__:
-    from . import board, codex_client, session
+    from . import board, codex_client, delivery, results, session
 else:
     import board
     import codex_client
+    import delivery
+    import results
     import session
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
@@ -60,7 +62,48 @@ def report(data):
             lines.extend(['### Tệp liên quan', ''])
             lines.extend('- ' + f['path'] + (' (agent báo cáo)' if f['kind'] == 'reported' else '') for f in files)
             lines.append('')
+        review = t.get('review_result')
+        if not review and t.get('review'):
+            review = results.receipt(
+                'unverified', kind='review', include_baseline=False,
+                scope='A review from an earlier board revision.',
+                reason='No structured acceptance checklist was saved for this earlier review.')
+        if review:
+            lines.extend(['### Kết quả duyệt', '', *_result_lines(review), ''])
+    integration = delivery.view(data) if cfg else None
+    if integration:
+        lines.extend(['## Kiểm tra bản ghép', '', f"Commit: `{integration['tip']}`", '',
+                      *_result_lines(integration['verification']), ''])
     return '\n'.join(lines)
+
+
+def _result_lines(result):
+    lines = [f"- Status: `{result.get('status', 'unverified')}`",
+             f"- Kind: `{result.get('kind', 'unknown')}`"]
+    for key, label in (('project_id', 'Project ID'), ('check_id', 'Check ID'),
+                       ('exit_code', 'Exit code'), ('elapsed_seconds', 'Duration'), ('scope', 'Scope')):
+        value = result.get(key)
+        if value is not None and value != '':
+            lines.append(f'- {label}: `{value}`')
+    counts = result.get('counts')
+    if isinstance(counts, dict):
+        lines.append('- Tests: ' + ', '.join(f"{key.replace('_', ' ')} {value}"
+                                             for key, value in counts.items()))
+    baseline = result.get('baseline')
+    if isinstance(baseline, dict):
+        lines.append(f"- Baseline: `{baseline.get('status', 'unverified')}`")
+        if baseline.get('reason'):
+            lines.append('  ' + baseline['reason'])
+    if result.get('reason'):
+        lines.append('- Reason: ' + result['reason'])
+    for criterion in result.get('criteria', []):
+        if not isinstance(criterion, dict):
+            continue
+        lines.append(f"- {criterion.get('id', 'Criterion')} · `{criterion.get('status', 'unverified')}` · "
+                     f"{criterion.get('text', '')}")
+        if criterion.get('evidence'):
+            lines.append('  Evidence: ' + criterion['evidence'])
+    return lines
 
 
 def pick_folder(start):
@@ -230,7 +273,7 @@ class Handler(BaseHTTPRequestHandler):
                 reconnect(busy.path, ctrl.workspace)
                 result = {'reconnected': True}
             return self._reply(result)
-        return self._reply({'error': 'Đường dẫn không có trong Swarm.'}, 404)
+        return self._reply({'error': 'Đường dẫn không có trong ORQEN.'}, 404)
 
     def do_GET(self):
         try:
@@ -247,14 +290,14 @@ def doctor(path):
     cli = codex_client.executable()
     print('Python', sys.version.split()[0])
     print('Project', path)
-    print('Swarm home', board.ROOT)
+    print('ORQEN home', board.ROOT)
     ready = True
     for name, _ in STATIC.values():
         if not (ASSETS / name).is_file():
             print('Missing', name)
             ready = False
     if not cli:
-        print('Không tìm thấy Codex CLI. Kiểm tra PATH rồi mở lại Swarm.')
+        print('Không tìm thấy Codex CLI. Kiểm tra PATH rồi mở lại ORQEN.')
         return 1
     for args in [['--version'], ['login', 'status'], ['app-server', '--help']]:
         check = subprocess.run([cli, *args], capture_output=True, timeout=20,
@@ -280,7 +323,7 @@ def launch():
     reader = threading.Thread(target=lambda: lines.append(proc.stdout.readline()), daemon=True)
     reader.start()
     reader.join(30)
-    if lines and lines[0].startswith(b'Swarm ready '):
+    if lines and lines[0].startswith(b'ORQEN ready '):
         print(lines[0].decode('utf-8', 'replace').strip())
         proc.stdout.close()
         return 0
@@ -290,7 +333,7 @@ def launch():
     reader.join(2)
     proc.stdout.close()
     msg = lines[0].decode('utf-8', 'replace').strip() if lines else ''
-    raise ValueError(msg or 'Không mở được Swarm. Chạy console.py trực tiếp trong terminal.')
+    raise ValueError(msg or 'Không mở được ORQEN. Chạy console.py trực tiếp trong terminal.')
 
 
 def main():
@@ -335,16 +378,16 @@ def main():
                 if args.no_browser:
                     raise
                 reconnect(busy.path, workspace)
-                print('Swarm ready · Đã mở lại phiên', args.run, flush=True)
+                print('ORQEN ready · Đã mở lại phiên', args.run, flush=True)
                 return 0
         with LocalServer(controller, args.port) as server:
             server.browser_enabled = not args.no_browser
             if args.background:
                 if not webbrowser.open(server.url, new=2):
                     raise ValueError('Không mở được trình duyệt. Chạy console.py trực tiếp trong terminal.')
-                print('Swarm ready ·', workspace, '· PID', os.getpid(), flush=True)
+                print('ORQEN ready ·', workspace, '· PID', os.getpid(), flush=True)
             else:
-                print('Swarm ·', workspace, flush=True)
+                print('ORQEN ·', workspace, flush=True)
                 print('Giữ liên kết này riêng tư. Dùng nút nguồn hoặc Ctrl+C để tắt.', flush=True)
                 print(server.url, flush=True)
                 if not args.no_browser:
@@ -353,7 +396,7 @@ def main():
     except KeyboardInterrupt:
         return 0
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
-        parser.exit(1, f'Swarm: {exc}\n')
+        parser.exit(1, f'ORQEN: {exc}\n')
     return 0
 
 
