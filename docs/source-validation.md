@@ -28,7 +28,11 @@ The PowerShell snippets in both READMEs parse successfully, and their local link
 
 ## Known limits
 
-- Windows standard-permission Codex CLI execution has previously failed with a runtime provisioning error. Native helpers use the permissions of the current host. No sandbox restriction was bypassed or disabled by these checks.
+- The final no-model `doctor --probe-sandbox` check still failed with `app runtime provisioning service is unavailable; refusing helper fallback`, exit code 1 and no verified workspace write. Native helpers use the permissions of the current host. No sandbox restriction was bypassed or disabled by these checks.
 - There is no valid comparative token-savings result. No paid benchmark or additional model session is part of this milestone.
 - Owner-specific development records are ignored and removed from the current tracked tree while retained locally. Existing Git history is preserved; this is not a history purge.
 - The product remains a development build. A project-wide open-source license and commercial release are deferred.
+
+## GitHub source recheck
+
+After pushing implementation commit `ef0f136ffa824a01b61b224d22538ad8151eedf1`, a fresh shallow clone from GitHub passed locked dependency installation, the Windows source-install/first-task integration test and all five result-contract tests. This check used disposable profiles, made zero model calls and did not modify the owner's configuration. Owner-specific development records were absent from the cloned source tree. Subsequent publication changes only this validation record.
