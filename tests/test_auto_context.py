@@ -74,7 +74,8 @@ class AutoContextTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)
             (root/"a.py").write_text("def total(values):\n    return sum(values)\n")
-            result={"plan":[{"brief":"Explain total in a.py"},{"brief":"Explain total in a.py"}]}
+            result={"plan":[{"brief":"Explain total in a.py","owner":"agent-1"},
+                           {"brief":"Explain total in a.py","owner":"agent-1"}]}
             stream=io.StringIO()
             with patch.object(native_route.engine,"native",return_value=result):
                 with patch("sys.argv",["native_route","--goal","task","--workspace",str(root)]):
@@ -84,6 +85,48 @@ class AutoContextTests(unittest.TestCase):
             self.assertIn("context",rows[0])
             self.assertNotIn("context",rows[1])
             self.assertEqual(rows[1]["contextRefs"][0]["task"],0)
+
+    def test_context_deduplicates_identical_content_only_for_same_owner(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from scripts import native_route
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            source="def total():\n    return 1\n"
+            (root/"a.py").write_text(source)
+            (root/"b.py").write_text(source)
+            result={"plan":[
+                {"brief":"Explain total in a.py","owner":"agent-1"},
+                {"brief":"Explain total in b.py","owner":"agent-1"},
+                {"brief":"Explain total in b.py","owner":"agent-2"},
+            ]}
+            stream=io.StringIO()
+            with patch.object(native_route.engine,"native",return_value=result):
+                with patch("sys.argv",["native_route","--goal","task","--workspace",str(root)]):
+                    with redirect_stdout(stream):
+                        native_route.main()
+            rows=json.loads(stream.getvalue())["plan"]
+            self.assertNotIn("context",rows[1])
+            self.assertEqual(rows[1]["contextRefs"][0]["task"],0)
+            self.assertIn("context",rows[2])
+
+    def test_javascript_and_typescript_context_is_function_scoped(self):
+        from scripts import auto_planner
+        samples={
+            "app.js":"export function total(values) { return values.reduce((a,b)=>a+b,0); }\nfunction unrelated(){ return 99; }\n",
+            "app.jsx":"export function total(){ return <span>ok</span>; }\nfunction unrelated(){ return 99; }\n",
+            "app.ts":"export function total(values: number[]): number { return values.length; }\nfunction unrelated(): number { return 99; }\n",
+            "app.tsx":"export function total(): JSX.Element { return <span>ok</span>; }\nfunction unrelated(): number { return 99; }\n",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name,source in samples.items():
+                (root/name).write_text(source)
+                packet=auto_context.context(root,f"Explain total in {name}")
+                self.assertEqual(len(packet["fragments"]),1,name)
+                self.assertIn("function total",packet["fragments"][0]["source"],name)
+                self.assertNotIn("unrelated",packet["fragments"][0]["source"],name)
 
     def test_long_skill_is_not_cut_into_partial_instructions(self):
         from types import SimpleNamespace

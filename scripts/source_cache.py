@@ -15,15 +15,21 @@ def context(root,goal,cache_root=None):
     if not names or len(names)>16:
         return auto_context.context(root,goal),False
     parts=[str(root),goal,str(SCHEMA)]
+    sources={}
     for name in sorted(set(names)):
         rel=auto_planner.edits.relative(root,name)
         if not rel or not auto_planner.edits.permitted(rel):
             return auto_context.context(root,goal),False
         file=root/rel
         try:
-            if not file.resolve().is_relative_to(root) or file.stat().st_size>auto_planner.edits.MAX_FILE:
+            info=file.lstat()
+            if not file.resolve().is_relative_to(root) or info.st_size>auto_planner.edits.MAX_FILE:
                 return auto_context.context(root,goal),False
-            parts.append(name+hashlib.sha256(file.read_bytes()).hexdigest())
+            raw=auto_planner.edits.read_text(file,info)
+            if raw is None:
+                return auto_context.context(root,goal),False
+            sources[rel.as_posix()]=raw
+            parts.append(name+hashlib.sha256(raw).hexdigest())
         except OSError:
             return auto_context.context(root,goal),False
     for path in (root/".orqen.json",Path(__file__).parent/"auto_context.py",Path(__file__).parent/"symbols.cjs",Path(__file__).parent/"auto_planner.py",
@@ -55,7 +61,7 @@ def context(root,goal,cache_root=None):
                 return packet,True
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
         pass
-    packet=auto_context.context(root,goal)
+    packet=auto_context.context(root,goal,sources=sources)
     try:
         install.atomic(file,json.dumps(packet,ensure_ascii=True).encode())
     except OSError:

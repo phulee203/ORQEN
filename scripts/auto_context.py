@@ -41,11 +41,12 @@ def skills(intent):
     return selected
 
 
-def context(root, intent, limit=4800):
+def context(root, intent, limit=4800, sources=None):
     """Return bounded source evidence, explicitly flag missing context."""
     if limit <= 0:
         return dict(fragments=[], incomplete=True, expand=["inspect remaining scope directly"])
-    location, fragment = auto_planner.focus(root, intent)
+    sources = sources if isinstance(sources, dict) else {}
+    location, fragment = auto_planner.focus(root, intent, sources=sources)
     if location and fragment and len(fragment) <= limit:
         return dict(fragments=[dict(location=location, source=fragment)],
                     incomplete=True, expand=["callers", "imports", "related tests"])
@@ -63,7 +64,9 @@ def context(root, intent, limit=4800):
                 continue
             if file.stat().st_size > min(2400, limit-used):
                 continue
-            raw = auto_planner.edits.read_text(file, file.lstat())
+            raw = sources.get(rel.as_posix())
+            if raw is None:
+                raw = auto_planner.edits.read_text(file, file.lstat())
             if not raw or auto_planner.integration.SENSITIVE.search(raw):
                 continue
             source = raw.decode("utf-8-sig")

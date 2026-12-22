@@ -95,11 +95,52 @@ def verify(workspace, command, timeout=120):
     status,counts=_recognized_test_result(command,raw_text,code)
     if timed_out:
         status='timeout'
+    omitted=status=='passed'
     return results.receipt(status,
                            kind='command',project_id=project_id,check_id=check_id,exit_code=code,
                            command=command,elapsed_seconds=round(time.monotonic()-started,3),
-                           output=text,output_truncated=size>8192,output_complete=not reader.is_alive(),counts=counts,
+                           output='' if omitted else text,output_omitted=omitted,output_bytes=size,
+                           output_truncated=size>8192,output_complete=not reader.is_alive(),counts=counts,
                            reason='The check exceeded its time limit.' if status=='timeout' else
                                   'No tests were discovered.' if status=='no_tests' else
                                   'Every discovered test was skipped.' if status=='skipped' else None,
                            scope="Only the explicitly supplied command was checked.")
+
+
+def verify_many(workspace, checks, timeout=120):
+    """Run named independent checks in one local batch and preserve each receipt."""
+    root=Path(workspace).resolve()
+    if not root.is_dir() or not isinstance(checks,dict) or timeout<=0:
+        raise ValueError("An existing workspace, named checks and positive timeout are required.")
+    if any(not isinstance(name,str) or not name or not isinstance(command,(list,tuple)) or not command
+           for name,command in checks.items()):
+        raise ValueError("Each named check needs a nonempty command.")
+    started=time.monotonic()
+    outcomes=[]
+    output_budget=8192
+    for name,command in checks.items():
+        receipt=verify(root,command,timeout)
+        if receipt.get("status")!="passed":
+            text=receipt.get("output","")
+            keep=max(0,min(len(text),output_budget))
+            if keep<len(text):
+                receipt["output"]=text[-keep:] if keep else ""
+                receipt["output_truncated"]=True
+                receipt["output_omitted"]=not keep
+            output_budget-=keep
+        outcomes.append(dict(name=name,receipt=receipt))
+    statuses=[item["receipt"]["status"] for item in outcomes]
+    if not statuses:
+        status="no_tests"
+    elif all(item=="passed" for item in statuses):
+        status="passed"
+    else:
+        status=next((item for item in ("failed","timeout","no_tests","skipped","unverified","not_run")
+                     if item in statuses),"unverified")
+    project_id,check_id=identifiers(root,{"checks":[[name,list(command)] for name,command in checks.items()],"timeout":timeout})
+    counts={name:statuses.count(name) for name in sorted(set(statuses))}
+    return results.receipt(status,kind="check_batch",project_id=project_id,check_id=check_id,
+                           exit_code=0 if status=="passed" else 1,
+                           elapsed_seconds=round(time.monotonic()-started,3),output="",
+                           output_omitted=True,counts=dict(checks=len(outcomes),statuses=counts),
+                           checks=outcomes,scope="Named checks ran sequentially as one local batch; each receipt keeps its own status and bounded failure output.")

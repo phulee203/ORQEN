@@ -1,5 +1,6 @@
 """Print offline routing JSON. Never executes the proposed work."""
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -34,11 +35,14 @@ def main():
                 packet = engine.auto_context.context(args.workspace.resolve(), task["brief"], remaining)
                 unique = []
                 for fragment in packet["fragments"]:
-                    key = (fragment["location"], fragment["source"])
-                    if key in seen_context:
-                        task.setdefault("contextRefs", []).append(dict(task=seen_context[key], location=fragment["location"]))
+                    owner = task.get("owner")
+                    key = (owner, hashlib.sha256(fragment["source"].encode("utf-8")).digest())
+                    if owner is not None and key in seen_context:
+                        source_task, location = seen_context[key]
+                        task.setdefault("contextRefs", []).append(dict(task=source_task, location=location))
                     else:
-                        seen_context[key] = index
+                        if owner is not None:
+                            seen_context[key] = (index, fragment["location"])
                         unique.append(fragment)
                 if unique:
                     task["context"] = unique[0]

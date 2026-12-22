@@ -46,6 +46,7 @@ def main():
     item.add_argument("check",nargs=argparse.REMAINDER)
     item=sub.add_parser("verify")
     item.add_argument("--profile",help="Run a named check from .orqen.json.")
+    item.add_argument("--all",action="store_true",help="Run every named project check in one local batch.")
     item.add_argument("--workspace",type=Path,default=Path.cwd())
     item.add_argument("--timeout",type=int,default=120)
     item.add_argument("check",nargs=argparse.REMAINDER)
@@ -90,6 +91,17 @@ def main():
             result=profiles.save_check(args.workspace,args.name,command) if command else profiles.load(args.workspace)
         elif args.command=="verify":
             command=args.check[1:] if args.check and args.check[0]=="--" else args.check
+            if args.all:
+                if args.profile or command:
+                    raise ValueError("Use --all, a named profile or one explicit command, not a combination.")
+                result=verify.verify_many(args.workspace,profiles.load(args.workspace)["checks"],args.timeout)
+                for row in result.get("checks",[]):
+                    try:
+                        local_history.append(row["receipt"])
+                    except (OSError,ValueError):
+                        pass
+                print(json.dumps(result,ensure_ascii=True,indent=2))
+                return 0 if result["status"]=="passed" else 1
             if args.profile:
                 if command:
                     raise ValueError("Choose a profile check or an explicit command.")

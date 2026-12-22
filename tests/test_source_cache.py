@@ -5,6 +5,23 @@ from unittest.mock import patch
 from scripts import source_cache
 
 class CacheTests(unittest.TestCase):
+    def test_cache_miss_reuses_the_content_already_read_for_its_key(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"a.py").write_text("def total():\n    return 1\n")
+            cache=Path(folder)/"cache"
+            reader=source_cache.auto_planner.edits.read_text
+            calls=[]
+            def counted(path,info):
+                if path.name=="a.py":
+                    calls.append(path.name)
+                return reader(path,info)
+            with patch.object(source_cache.auto_planner.edits,"read_text",side_effect=counted):
+                result,hit=source_cache.context(root,"Explain total in a.py",cache)
+            self.assertFalse(hit)
+            self.assertEqual(calls,["a.py"])
+            self.assertIn("return 1",result["fragments"][0]["source"])
+
     def test_hit_and_source_invalidation(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)/"project"

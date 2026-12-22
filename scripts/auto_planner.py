@@ -349,7 +349,7 @@ def locate(root, text):
 
 
 
-def focus(root, text):
+def focus(root, text, sources=None):
 
     """Bound reads to named files in the actual checkout. Never execute project code."""
 
@@ -377,7 +377,9 @@ def focus(root, text):
 
         file = root / rel
 
-        raw = edits.read_text(file, file.lstat())
+        raw = sources.get(rel.as_posix()) if isinstance(sources, dict) else None
+        if raw is None:
+            raw = edits.read_text(file, file.lstat())
 
         if not raw:
 
