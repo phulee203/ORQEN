@@ -17,5 +17,43 @@ class RelatedTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             self.assertEqual(hints(Path(folder),"General task")["candidates"],[])
 
+    def test_returns_test_paths_without_loading_typescript_tests(self):
+        from unittest.mock import patch
+        from scripts import related_context
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"src").mkdir()
+            (root/"tests").mkdir()
+            (root/"src"/"pricing.tsx").write_text("export function total() { return 1; }\n")
+            (root/"src"/"pricing.test.tsx").write_text("test('total', () => {});\n")
+            (root/"tests"/"pricing.spec.tsx").write_text("test('total', () => {});\n")
+            with patch.object(related_context.edits,"read_text",side_effect=AssertionError("Lazy test hints must not load source.")):
+                result=hints(root,"Inspect total in src/pricing.tsx")
+            self.assertEqual(result["test_candidates"],["src/pricing.test.tsx","tests/pricing.spec.tsx"])
+            self.assertEqual(result["candidates"],[])
+
+    def test_test_candidate_names_cover_supported_source_extensions(self):
+        from unittest.mock import patch
+        from scripts import related_context
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            cases={
+                "src/calc.py":"tests/test_calc.py",
+                "src/calc.js":"tests/calc.test.js",
+                "src/calc.jsx":"tests/calc.spec.jsx",
+                "src/calc.ts":"tests/calc.test.ts",
+                "src/calc.tsx":"tests/calc.spec.tsx",
+            }
+            for source,test in cases.items():
+                source_path=root/source
+                test_path=root/test
+                source_path.parent.mkdir(parents=True,exist_ok=True)
+                test_path.parent.mkdir(parents=True,exist_ok=True)
+                source_path.write_text("source fixture\n")
+                test_path.write_text("test fixture\n")
+                with patch.object(related_context.edits,"read_text",side_effect=AssertionError("Test candidates must be lazy.")):
+                    found=related_context._test_candidates(root,f"Inspect {source}",8)
+                self.assertIn(test,found,source)
+
 if __name__=="__main__":
     unittest.main()

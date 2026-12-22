@@ -3,14 +3,56 @@ import ast
 import os
 from pathlib import Path
 import re
+import stat
 if __package__:
     from . import auto_planner, edits
 else:
     import auto_planner
     import edits
 
+def _test_candidates(root, goal, limit):
+    found=[]
+    seen=set()
+    for name in auto_planner.paths(goal):
+        source=edits.relative(root,name)
+        if not source or not edits.permitted(source):
+            continue
+        if re.search(r"(?:^|[._-])(?:test|spec)(?:$|[._-])",source.stem.casefold()):
+            continue
+        suffix=source.suffix.casefold()
+        stem=source.stem
+        if suffix==".py":
+            candidates=(source.with_name("test_"+stem+".py"),source.with_name(stem+"_test.py"),
+                        Path("tests")/("test_"+stem+".py"),
+                        Path("tests")/source.parent/("test_"+stem+".py"))
+        elif suffix in (".js",".jsx",".ts",".tsx"):
+            test=stem+".test"+suffix
+            spec=stem+".spec"+suffix
+            candidates=(source.with_name(test),source.with_name(spec),
+                        source.parent/"__tests__"/test,source.parent/"__tests__"/spec,
+                        Path("tests")/test,Path("tests")/spec,
+                        Path("tests")/source.parent/test,Path("tests")/source.parent/spec)
+        else:
+            continue
+        for candidate in candidates:
+            rel=edits.relative(root,candidate.as_posix())
+            if not rel or rel.as_posix() in seen or not edits.permitted(rel):
+                continue
+            file=root/rel
+            try:
+                info=file.lstat()
+                if stat.S_ISREG(info.st_mode) and not edits.linked(info):
+                    seen.add(rel.as_posix())
+                    found.append(rel.as_posix())
+                    if len(found)>=limit:
+                        return found
+            except OSError:
+                continue
+    return found
+
 def hints(root,goal,limit=8):
     root=Path(root).resolve()
+    tests=_test_candidates(root,goal,limit)
     symbols=set()
     for name in auto_planner.paths(goal):
         rel=edits.relative(root,name)
@@ -28,7 +70,8 @@ def hints(root,goal,limit=8):
         except (OSError,ValueError,SyntaxError):
             continue
     if not symbols:
-        return dict(candidates=[],complete=False,reason="No unambiguous Python symbol scope.")
+        return dict(candidates=[],test_candidates=tests,complete=False,
+                    reason="No unambiguous Python call-site scope.")
     found=[]
     files=entries=used=0
     for parent,dirs,names in os.walk(root):
@@ -71,7 +114,9 @@ def hints(root,goal,limit=8):
                     if target in symbols:
                         found.append(dict(path=rel.as_posix(),line=node.lineno,symbol=target,kind="candidate-call"))
                         if len(found)>=limit:
-                            return dict(candidates=found,complete=False,reason="Result limit reached.")
+                            return dict(candidates=found,test_candidates=tests,complete=False,
+                                        reason="Result limit reached.")
             except (OSError,ValueError,SyntaxError):
                 continue
-    return dict(candidates=found,complete=False,reason="Names and attributes may be aliased; inspect candidates before changing code.")
+    return dict(candidates=found,test_candidates=tests,complete=False,
+                reason="Names and attributes may be aliased; inspect candidates before changing code.")

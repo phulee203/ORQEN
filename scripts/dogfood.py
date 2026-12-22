@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = "orqen.dogfood.v1"
 IGNORED = frozenset(("__pycache__",))
 FOCUSED_TESTS = ("dogfood", "measurement", "benchmark_report", "source_cache",
-                 "auto_context", "collect", "verify")
+                 "auto_context", "related_context", "collect", "verify")
 
 
 def _resolve(path):
