@@ -27,7 +27,12 @@ class RelatedTests(unittest.TestCase):
             (root/"src"/"pricing.tsx").write_text("export function total() { return 1; }\n")
             (root/"src"/"pricing.test.tsx").write_text("test('total', () => {});\n")
             (root/"tests"/"pricing.spec.tsx").write_text("test('total', () => {});\n")
-            with patch.object(related_context.edits,"read_text",side_effect=AssertionError("Lazy test hints must not load source.")):
+            reader=related_context.edits.read_text
+            def forbid_tests(path,info):
+                if path.name.endswith((".test.tsx",".spec.tsx")):
+                    raise AssertionError("Lazy test hints must not load test source.")
+                return reader(path,info)
+            with patch.object(related_context.edits,"read_text",side_effect=forbid_tests):
                 result=hints(root,"Inspect total in src/pricing.tsx")
             self.assertEqual(result["test_candidates"],["src/pricing.test.tsx","tests/pricing.spec.tsx"])
             self.assertEqual(result["candidates"],[])
@@ -54,6 +59,21 @@ class RelatedTests(unittest.TestCase):
                 with patch.object(related_context.edits,"read_text",side_effect=AssertionError("Test candidates must be lazy.")):
                     found=related_context._test_candidates(root,f"Inspect {source}",8)
                 self.assertIn(test,found,source)
+
+    def test_typescript_call_sites_ignore_comments_and_strings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"src").mkdir()
+            (root/"src"/"pricing.ts").write_text(
+                "export function subtotal(values: number[]): number { return values.reduce((a,b) => a+b,0); }\n")
+            (root/"src"/"app.ts").write_text(
+                "import { subtotal } from './pricing';\n"
+                "const result = subtotal([1, 2]);\n"
+                "const note = 'subtotal([3])';\n"
+                "// subtotal([4])\n")
+            result=hints(root,"Inspect subtotal in src/pricing.ts")
+            self.assertEqual(result["candidates"],[
+                dict(path="src/app.ts",line=2,symbol="subtotal",kind="candidate-call")])
 
 if __name__=="__main__":
     unittest.main()
