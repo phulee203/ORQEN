@@ -56,6 +56,43 @@ class AutoContextTests(unittest.TestCase):
             (root/"a.py").write_text("def total(values):\n    return sum(values)\n")
             self.assertEqual(auto_context.context(root,"Explain total in a.py",5)["fragments"],[])
 
+    def test_function_context_uses_packet_budget_for_supported_languages(self):
+        body="".join("    total += 1\n" for _ in range(180))
+        js_body="".join("  total += 1;\n" for _ in range(180))
+        samples={
+            "app.py":"def total():\n    total = 0\n"+body+"    return total\n\ndef unrelated():\n    return 99\n",
+            "app.js":"export function total() {\n  let total = 0;\n"+js_body+"  return total;\n}\nfunction unrelated() { return 99; }\n",
+            "app.jsx":"export function total() {\n  let total = 0;\n"+js_body+"  return <span>{total}</span>;\n}\nfunction unrelated() { return 99; }\n",
+            "app.ts":"export function total(): number {\n  let total = 0;\n"+js_body+"  return total;\n}\nfunction unrelated(): number { return 99; }\n",
+            "app.tsx":"export function total(): JSX.Element {\n  let total = 0;\n"+js_body+"  return <span>{total}</span>;\n}\nfunction unrelated(): number { return 99; }\n",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name,source in samples.items():
+                self.assertGreater(len(source),2400,name)
+                self.assertLess(len(source),4800,name)
+                (root/name).write_text(source)
+                packet=auto_context.context(root,f"Explain total in {name}")
+                self.assertEqual(len(packet["fragments"]),1,name)
+                self.assertIn("return",packet["fragments"][0]["source"],name)
+                self.assertNotIn("unrelated",packet["fragments"][0]["source"],name)
+
+    def test_over_budget_function_context_does_not_read_the_file_twice(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            source="def total():\n    total = 0\n"+"    total += 1\n"*400+"    return total\n"
+            (root/"large.py").write_text(source)
+            reader=auto_context.auto_planner.edits.read_text
+            calls=[]
+            def counted(path,info):
+                if path.name=="large.py":
+                    calls.append(path.name)
+                return reader(path,info)
+            with patch.object(auto_context.auto_planner.edits,"read_text",side_effect=counted):
+                packet=auto_context.context(root,"Explain total in large.py")
+            self.assertEqual(packet["fragments"],[])
+            self.assertEqual(calls,["large.py"])
+
     def test_snapshot_budget_covers_all_fragments(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)

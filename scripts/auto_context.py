@@ -46,10 +46,14 @@ def context(root, intent, limit=4800, sources=None):
     if limit <= 0:
         return dict(fragments=[], incomplete=True, expand=["inspect remaining scope directly"])
     sources = sources if isinstance(sources, dict) else {}
-    location, fragment = auto_planner.focus(root, intent, sources=sources)
+    location, fragment = auto_planner.focus(root, intent, sources=sources, limit=limit)
     if location and fragment and len(fragment) <= limit:
         return dict(fragments=[dict(location=location, source=fragment)],
                     incomplete=True, expand=["callers", "imports", "related tests"])
+    if location:
+        return dict(fragments=[], incomplete=True,
+                    expand=["focused context is unavailable under the current budget or privacy filter"],
+                    missing=[location])
     fragments, used, seen = [], 0, set()
     for name in auto_planner.paths(intent):
         if name in seen:

@@ -349,7 +349,7 @@ def locate(root, text):
 
 
 
-def focus(root, text, sources=None):
+def focus(root, text, sources=None, limit=4800):
 
     """Bound reads to named files in the actual checkout. Never execute project code."""
 
@@ -447,7 +447,7 @@ def focus(root, text, sources=None):
 
         location = f'{rel.as_posix()}:{start}-{end}'
 
-        if len(fragment) > 2400 or integration.SENSITIVE.search(fragment.encode()):
+        if len(fragment) > limit or integration.SENSITIVE.search(fragment.encode()):
 
             return location, ''
 
