@@ -211,7 +211,12 @@ def validate(candidate_id, source=ROOT, *, home=None, codex=None, state=None, ti
     attempts.append(safe)
     metadata["validation"] = safe
     install.write_json(meta_path, metadata)
-    return safe
+    live=dict(safe)
+    if safe['status']!='passed' and receipt.get('output'):
+        live['diagnostics']=dict(output=receipt['output'],
+                                 output_truncated=receipt.get('output_truncated',False),
+                                 output_complete=receipt.get('output_complete',True))
+    return live
 
 
 def _installer(script, action, home, codex):
@@ -350,6 +355,8 @@ def main(argv=None):
             result = record_usage(args.events, candidate_id=args.candidate_id, home=args.home,
                                   codex=args.codex_home, state=args.state)
         print(json.dumps(result, ensure_ascii=True, indent=2))
+        if args.action == 'validate':
+            return 0 if result.get('status') == 'passed' else 1
         return 0 if result.get("status") not in ("failed",) else 1
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
         parser.exit(1, str(error) + "\n")

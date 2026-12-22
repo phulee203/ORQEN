@@ -127,6 +127,27 @@ class DogfoodTests(unittest.TestCase):
         for action in ("prepare", "validate", "promote", "rollback", "record"):
             self.assertIn(action, output.getvalue())
 
+    def test_failed_validation_shows_diagnostics_without_persisting_log(self):
+        candidate_id,_=self.candidate()
+        failure=dict(status='failed',exit_code=1,elapsed_seconds=1,
+                     output='Error: diagnostic-fixture-only',output_truncated=True,
+                     output_complete=True,counts=None)
+        with patch.object(dogfood.verify,'verify',return_value=failure):
+            result=dogfood.validate(candidate_id,**self.args())
+        self.assertEqual(result['diagnostics']['output'],failure['output'])
+        self.assertTrue(result['diagnostics']['output_truncated'])
+        path,metadata=dogfood._metadata(self.state,candidate_id)
+        self.assertNotIn('diagnostics',metadata['validation'])
+        self.assertNotIn('diagnostic-fixture-only',path.read_text())
+
+    def test_validation_cli_returns_nonzero_for_every_nonpassing_status(self):
+        import io
+        from contextlib import redirect_stdout
+        for status in ('failed','timeout','no_tests','skipped','unverified','not_run','passed'):
+            with self.subTest(status=status), patch.object(dogfood,'validate',return_value=dict(status=status)):
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(dogfood.main(['validate','candidate']),0 if status=='passed' else 1)
+
 
 if __name__ == "__main__":
     unittest.main()
