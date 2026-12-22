@@ -122,6 +122,26 @@ class AutoContextTests(unittest.TestCase):
                 packet=auto_context.context(root,"Explain function total in a.py")
             self.assertNotIn("kind",packet["fragments"][0])
 
+    def test_edit_delta_does_not_replace_context_for_another_function(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            file=root/"a.py"
+            source=("def total():\n    total = 0\n"+"    total += 1\n"*180+
+                    "    return total\n\ndef other():\n    return 1\n")
+            file.write_text(source)
+            for command in (["git","init","-q"],
+                            ["git","config","user.name","ORQEN Test"],
+                            ["git","config","user.email","orqen-test@example.invalid"],
+                            ["git","add","a.py"],
+                            ["git","commit","-qm","baseline"]):
+                subprocess.run(command,cwd=root,check=True,capture_output=True)
+            file.write_text(source.replace("    return 1\n","    return 2\n"))
+            packet=auto_context.context(root,"Fix function total in a.py")
+            item=packet["fragments"][0]
+            self.assertNotIn("kind",item)
+            self.assertIn("    total += 1",item["source"])
+            self.assertNotIn("+    return 2",item["source"])
+
     def test_snapshot_budget_covers_all_fragments(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)
@@ -135,6 +155,7 @@ class AutoContextTests(unittest.TestCase):
     def test_native_deduplicates_identical_source_packets(self):
         import io
         import json
+        import hashlib
         from contextlib import redirect_stdout
         from scripts import native_route
         with tempfile.TemporaryDirectory() as folder:
@@ -151,6 +172,8 @@ class AutoContextTests(unittest.TestCase):
             self.assertIn("context",rows[0])
             self.assertNotIn("context",rows[1])
             self.assertEqual(rows[1]["contextRefs"][0]["task"],0)
+            self.assertEqual(rows[1]["contextRefs"][0]["contentId"],
+                             hashlib.sha256(rows[0]["context"]["source"].encode()).hexdigest())
 
     def test_context_deduplicates_identical_content_only_for_same_owner(self):
         import io
@@ -175,7 +198,33 @@ class AutoContextTests(unittest.TestCase):
             rows=json.loads(stream.getvalue())["plan"]
             self.assertNotIn("context",rows[1])
             self.assertEqual(rows[1]["contextRefs"][0]["task"],0)
+            self.assertEqual(rows[1]["contextRefs"][0]["contentId"],rows[0]["context"]["contentId"])
             self.assertIn("context",rows[2])
+
+    def test_changed_content_for_same_owner_is_sent_again(self):
+        import io
+        import json
+        from contextlib import redirect_stdout
+        from scripts import native_route
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            packets=[
+                dict(fragments=[dict(location="a.py:1-2",source="def total(): return 1")],incomplete=True,expand=[]),
+                dict(fragments=[dict(location="a.py:1-2",source="def total(): return 2")],incomplete=True,expand=[]),
+            ]
+            result={"plan":[{"brief":"Fix total in a.py","owner":"agent-1"},
+                           {"brief":"Fix total in a.py","owner":"agent-1"}]}
+            stream=io.StringIO()
+            with patch.object(native_route.engine,"native",return_value=result):
+                with patch.object(native_route.engine.auto_context,"context",side_effect=packets):
+                    with patch("sys.argv",["native_route","--goal","task","--workspace",str(root)]):
+                        with redirect_stdout(stream):
+                            native_route.main()
+            rows=json.loads(stream.getvalue())["plan"]
+            self.assertIn("context",rows[0])
+            self.assertIn("context",rows[1])
+            self.assertNotIn("contextRefs",rows[1])
+            self.assertNotEqual(rows[0]["context"]["contentId"],rows[1]["context"]["contentId"])
 
     def test_javascript_and_typescript_context_is_function_scoped(self):
         from scripts import auto_planner

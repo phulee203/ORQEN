@@ -47,10 +47,49 @@ def _write_intent(intent):
     return bool(re.search(r"\b(?:fix|add|update|edit|change|modify|implement|refactor|remove|delete|create|write|"
                           r"sua|them|cap nhat|chinh sua|xoa)\b",normalized))
 
-def _git_delta(root,name,limit):
+def _focus_hunks(delta,start,end):
+    lines=delta.splitlines()
+    first=next((index for index,line in enumerate(lines) if line.startswith("@@ ")),None)
+    if first is None:
+        return None
+    header=lines[:first]
+    hunks=[]
+    index=first
+    while index<len(lines):
+        if not lines[index].startswith("@@ "):
+            index+=1
+            continue
+        stop=index+1
+        while stop<len(lines) and not lines[stop].startswith("@@ "):
+            stop+=1
+        chunk=lines[index:stop]
+        match=re.match(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@",chunk[0])
+        if match:
+            line=int(match.group(1))
+            touches=False
+            for item in chunk[1:]:
+                if item.startswith("+++"):
+                    continue
+                if item.startswith("+"):
+                    touches=touches or start<=line<=end
+                    line+=1
+                elif item.startswith("-"):
+                    touches=touches or start<=line<=end+1
+                elif item.startswith(" "):
+                    line+=1
+            if touches:
+                hunks.extend(chunk)
+        index=stop
+    return "\n".join(header+hunks)+"\n" if hunks else None
+
+def _git_delta(root,name,location,limit):
     rel=auto_planner.edits.relative(root,name)
     if not rel or not auto_planner.edits.permitted(rel) or limit<=0:
         return None
+    match=re.fullmatch(re.escape(rel.as_posix())+r":(\d+)-(\d+)",location)
+    if not match:
+        return None
+    start,end=map(int,match.groups())
     try:
         proc=subprocess.run(["git","diff","--no-ext-diff","--no-color","--unified=3","HEAD","--",rel.as_posix()],
                             cwd=root,capture_output=True,timeout=4,
@@ -58,11 +97,12 @@ def _git_delta(root,name,limit):
     except (OSError,subprocess.TimeoutExpired):
         return None
     raw=proc.stdout
-    if (proc.returncode!=0 or not raw or len(raw)>limit*4
+    if (proc.returncode!=0 or not raw or len(raw)>limit*16
         or b"@@" not in raw or auto_planner.integration.SENSITIVE.search(raw)):
         return None
     text=raw.decode("utf-8",errors="replace")
-    return text if len(text)<limit else None
+    focused=_focus_hunks(text,start,end)
+    return focused if focused and len(focused)<limit else None
 
 
 def context(root, intent, limit=4800, sources=None):
@@ -75,7 +115,7 @@ def context(root, intent, limit=4800, sources=None):
         item=dict(location=location,source=fragment)
         expand=["callers","imports","related tests"]
         if _write_intent(intent):
-            delta=_git_delta(root,location.split(":",1)[0],min(limit,len(fragment)))
+            delta=_git_delta(root,location.split(":",1)[0],location,min(limit,len(fragment)))
             if delta and len(delta)<len(fragment):
                 item.update(source=delta,kind="delta")
                 expand.insert(0,"full function if the focused diff is insufficient")
