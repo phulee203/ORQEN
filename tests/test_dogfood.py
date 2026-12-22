@@ -96,6 +96,21 @@ class DogfoodTests(unittest.TestCase):
         self.assertNotIn("secret source text", saved)
         self.assertIn("recorded_worker_usage", saved)
 
+    def test_candidate_keeps_timed_out_and_focused_validation_attempts_separate(self):
+        candidate_id,_=self.candidate()
+        timeout=dict(status="timeout",exit_code=1,elapsed_seconds=900.0,counts=None)
+        passed=dict(status="passed",exit_code=0,elapsed_seconds=2.0,
+                    counts=dict(tests_run=49,tests_skipped=0,failures=0,errors=0))
+        with patch.object(dogfood.verify,"verify",side_effect=[timeout,passed]):
+            first=dogfood.validate(candidate_id,**self.args())
+            second=dogfood.validate(candidate_id,focused=True,**self.args())
+        self.assertEqual(first["status"],"timeout")
+        self.assertEqual(second["status"],"passed")
+        self.assertEqual(second["scope"],"focused")
+        _,metadata=dogfood._metadata(self.state,candidate_id)
+        self.assertEqual([item["status"] for item in metadata["validation_attempts"]],["timeout","passed"])
+        self.assertEqual(metadata["validation_attempts"][0]["scope"],"full")
+
     def test_cli_exposes_profile_batch_and_dogfood_lifecycle(self):
         import io
         from contextlib import redirect_stdout

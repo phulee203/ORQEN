@@ -20,6 +20,8 @@ else:
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = "orqen.dogfood.v1"
 IGNORED = frozenset(("__pycache__",))
+FOCUSED_TESTS = ("dogfood", "measurement", "benchmark_report", "source_cache",
+                 "auto_context", "collect", "verify")
 
 
 def _resolve(path):
@@ -163,26 +165,49 @@ def prepare(source=ROOT, *, home=None, codex=None, state=None):
                 stable_unchanged=True, path_is_local=True)
 
 
-def validate(candidate_id, source=ROOT, *, home=None, codex=None, state=None, timeout=900):
+def validate(candidate_id, source=ROOT, *, home=None, codex=None, state=None, timeout=900, focused=False):
     _, _, state, _ = _paths(home, codex, state)
     meta_path, metadata = _metadata(state, candidate_id)
     candidate = state / "candidates" / candidate_id
     if fingerprint(candidate) != metadata["payload_sha256"]:
         raise ValueError("Candidate changed after staging; prepare it again.")
     source = _resolve(source)
-    command = [sys.executable, "-c",
-               "import sys,unittest;_,_,candidate,tests=sys.argv;sys.path.insert(0,candidate);"
-               "suite=unittest.defaultTestLoader.discover(tests);"
-               "result=unittest.TextTestRunner(verbosity=1).run(suite);"
-               "raise SystemExit(not result.wasSuccessful())",
-               "unittest", str(candidate), str(source / "tests")]
+    if focused:
+        code=("import importlib.util,sys,unittest\n"
+              "_,_,candidate,tests,modules=sys.argv\n"
+              "sys.path.insert(0,candidate)\n"
+              "loader=unittest.defaultTestLoader\n"
+              "suite=unittest.TestSuite()\n"
+              "for name in modules.split(','):\n"
+              "    spec=importlib.util.spec_from_file_location('orqen_focus_'+name,tests+'/test_'+name+'.py')\n"
+              "    module=importlib.util.module_from_spec(spec)\n"
+              "    spec.loader.exec_module(module)\n"
+              "    suite.addTests(loader.loadTestsFromModule(module))\n"
+              "result=unittest.TextTestRunner(verbosity=1).run(suite)\n"
+              "raise SystemExit(not result.wasSuccessful())\n")
+        command=[sys.executable,"-c",code,"unittest",str(candidate),str(source/"tests"),
+                 ",".join(FOCUSED_TESTS)]
+    else:
+        command = [sys.executable, "-c",
+                   "import sys,unittest;_,_,candidate,tests=sys.argv;sys.path.insert(0,candidate);"
+                   "suite=unittest.defaultTestLoader.discover(tests);"
+                   "result=unittest.TextTestRunner(verbosity=1).run(suite);"
+                   "raise SystemExit(not result.wasSuccessful())",
+                   "unittest", str(candidate), str(source / "tests")]
     started = time.monotonic()
     receipt = verify.verify(source, command, timeout)
     safe = dict(schema=SCHEMA, candidate_id=candidate_id, payload_sha256=metadata["payload_sha256"],
+                scope="focused" if focused else "full",
+                test_modules=list(FOCUSED_TESTS) if focused else ["all"],
                 status=receipt["status"], exit_code=receipt.get("exit_code"),
                 elapsed_seconds=receipt.get("elapsed_seconds", round(time.monotonic()-started, 3)),
                 counts=receipt.get("counts"))
     metadata["status"] = "verified" if safe["status"] == "passed" and safe["exit_code"] == 0 else "candidate"
+    attempts=metadata.setdefault("validation_attempts",[])
+    if not isinstance(attempts,list):
+        attempts=[]
+        metadata["validation_attempts"]=attempts
+    attempts.append(safe)
     metadata["validation"] = safe
     install.write_json(meta_path, metadata)
     return safe
@@ -300,6 +325,7 @@ def main(argv=None):
     parser.add_argument("--state", type=Path)
     parser.add_argument("--events", type=Path)
     parser.add_argument("--timeout", type=int, default=900)
+    parser.add_argument("--focused", action="store_true", help="Run the ORQEN M0/M1/M3 regression modules only.")
     args = parser.parse_args(argv)
     try:
         if args.action == "prepare":
@@ -308,7 +334,7 @@ def main(argv=None):
             if not args.candidate_id:
                 raise ValueError("Validation requires a candidate ID.")
             result = validate(args.candidate_id, args.workspace, home=args.home, codex=args.codex_home,
-                              state=args.state, timeout=args.timeout)
+                              state=args.state, timeout=args.timeout, focused=args.focused)
         elif args.action == "promote":
             if not args.candidate_id:
                 raise ValueError("Promotion requires a candidate ID.")
