@@ -36,3 +36,12 @@ The PowerShell snippets in both READMEs parse successfully, and their local link
 ## GitHub source recheck
 
 After pushing implementation commit `ef0f136ffa824a01b61b224d22538ad8151eedf1`, a fresh shallow clone from GitHub passed locked dependency installation, the Windows source-install/first-task integration test and all five result-contract tests. This check used disposable profiles, made zero model calls and did not modify the owner's configuration. Owner-specific development records were absent from the cloned source tree. Subsequent publication changes only this validation record.
+
+
+## Latest Stable validation
+
+The 5.0.0-beta.1 candidate with payload SHA-256 5b72244b3cc050594cbc8c09ea97422cdd5fefcd2cd235e60268d2cbe4c89d9b passed the full isolated candidate suite, 290 tests in 307.617 seconds with zero skips, failures or errors. Chrome/Playwright lifecycle and responsive EN/VI checks passed separately with simulated model responses. It was promoted to Stable with a saved rollback. Doctor confirms one registration, global activation and no pending recovery.
+
+Recovery subprocesses now have a bounded 180-second lifecycle deadline instead of 60 seconds, plus process-tree cleanup on timeout. The former outer bound could expire before a single Git operation's own 90-second bound. The seven recovery tests passed separately before the full candidate validation. The timeout cleanup and rethrow branch passed a mocked-process check. No recovery correctness assertions were weakened.
+
+Installed Stable session-cost inspection reproduced the prior session's counters without model calls. Savings and fresh-chat autonomous selection remain unverified. Existing Windows CLI sandbox limitations remain documented. See try-with-a-friend.vi.md for the trial workflow.

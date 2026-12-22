@@ -105,8 +105,23 @@ class Recovery(unittest.TestCase):
         self.assertEqual(self.base, git(self.root, 'rev-parse', 'HEAD'))
 
     def restart(self, stage):
-        child = subprocess.run([sys.executable, '-X', 'utf8', '-B', __file__, stage,
-                                str(self.parent), str(self.root)], timeout=60, capture_output=True)
+        # This lifecycle contains many Git operations, each bounded at 90s.
+        # A 60s outer timeout could kill a healthy child during preview on Windows.
+        process = subprocess.Popen([sys.executable, '-X', 'utf8', '-B', __file__, stage,
+                                    str(self.parent), str(self.root)],
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                   start_new_session=os.name != 'nt')
+        try:
+            stdout, stderr = process.communicate(timeout=180)
+        except subprocess.TimeoutExpired:
+            if os.name == 'nt':
+                subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], capture_output=True)
+            else:
+                import signal
+                os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+            raise
+        child = subprocess.CompletedProcess(process.args, process.returncode, stdout, stderr)
         self.assertEqual(child.returncode, 73, child.stderr.decode('utf8', 'replace'))
         run = next(p.name for p in board.ROOT.glob('????????????') if p.is_dir())
         ctrl = self.controller(lambda *_: self.fail('Unexpected model call'))
