@@ -5,6 +5,8 @@ description: Handle coding, debugging, testing, refactoring and project document
 
 # ORQEN
 
+Keep each task focused. Reuse unchanged source already present in context; read the affected function and callers when evidence is missing. Save long logs locally and return bounded new diagnostics. Wait on the existing process handle instead of repeatedly reading unchanged logs. After a failure, diagnose it before rerunning the same suite. At task boundaries, inspect `scripts/orqen.py cost --thread THREAD_UUID` when a Desktop session log is available. Its budget is advisory and whole-session scoped. If context has grown substantially, leave a concise handoff with files, decisions, checks and live handles. Do not claim savings without a matched comparison.
+
 Work in the current conversation using available tools and the user's language. Follow project instructions and preserve unrelated edits. Never recursively activate this skill in a delegated worker.
 
 1. Inspect relevant instructions and the smallest useful code scope. Define observable success checks.

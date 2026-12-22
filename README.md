@@ -47,6 +47,8 @@ The original example intentionally reports **one failure out of three tests**. O
 
 ## Local commands
 
+Inspect Desktop session usage locally with `ORQEN.cmd cost --thread THREAD_UUID --budget 20000`. Replace THREAD_UUID with the UUID in the chat link. The command reads existing local logs and makes no model calls. It reports fresh input, cached input and output through the latest snapshot. Warnings start at 80% of the advisory budget. Missing, malformed or reset counters produce unknown usage. It covers the whole root session, not a per-task allocation or verified child-agent total, and does not stop Codex automatically.
+
 ~~~powershell
 .\ORQEN.cmd collect --goal "Explain total in app.py"
 .\ORQEN.cmd verify -- python -m unittest discover -v

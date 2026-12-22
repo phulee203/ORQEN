@@ -45,6 +45,8 @@ Ví dụ gốc cố ý có **1 test lỗi trong 3 test**. Xem đường dẫn b�
 
 ## Lệnh cục bộ
 
+Dùng `ORQEN.cmd cost --thread THREAD_UUID --budget 20000` để đọc usage chat Desktop cục bộ. Thay THREAD_UUID bằng mã UUID trong liên kết chat. Lệnh không gọi model, báo input mới, cache và output đến snapshot gần nhất, cảnh báo từ 80% ngưỡng tham khảo. Dữ liệu thiếu, hỏng hoặc bộ đếm reset sẽ được báo unknown. Phạm vi là toàn phiên gốc, chưa xác minh tổng agent con và không tự dừng Codex.
+
 ~~~powershell
 .\ORQEN.cmd collect --goal "Explain total in app.py"
 .\ORQEN.cmd verify -- python -m unittest discover -v

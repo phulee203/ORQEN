@@ -21,6 +21,9 @@ def main():
     parser=argparse.ArgumentParser(prog="orqen")
     parser.add_argument("--version",action="version",version="ORQEN "+(ROOT/"VERSION").read_text().strip())
     sub=parser.add_subparsers(dest="command",required=True)
+    item=sub.add_parser("cost",help="Inspect local Desktop session usage without model calls.")
+    item.add_argument("--thread",default=os.environ.get("CODEX_THREAD_ID"))
+    item.add_argument("--budget",type=int,default=20000)
     for name in ("install","update","uninstall","doctor"):
         item=sub.add_parser(name)
         item.add_argument("--dry-run",action="store_true")
@@ -52,7 +55,13 @@ def main():
     item.add_argument("check",nargs=argparse.REMAINDER)
     args=parser.parse_args()
     try:
-        if args.command=="preview":
+        if args.command=="cost":
+            if __package__:
+                from . import session_cost
+            else:
+                import session_cost
+            result=session_cost.inspect(args.thread,args.budget)
+        elif args.command=="preview":
             import webbrowser
             page=ROOT/"site/index.html"
             if not page.is_file():
