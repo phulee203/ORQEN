@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = "orqen.dogfood.v1"
 IGNORED = frozenset(("__pycache__",))
 FOCUSED_TESTS = ("dogfood", "measurement", "benchmark_report", "source_cache",
-                 "auto_context", "related_context", "collect", "verify")
+                 "auto_context", "related_context", "collect", "verify", "semantic")
 
 
 def _resolve(path):
@@ -175,6 +175,7 @@ def validate(candidate_id, source=ROOT, *, home=None, codex=None, state=None, ti
     if focused:
         code=("import importlib.util,sys,unittest\n"
               "_,_,candidate,tests,modules=sys.argv\n"
+              "sys.path.insert(0,tests)\n"
               "sys.path.insert(0,candidate)\n"
               "loader=unittest.defaultTestLoader\n"
               "suite=unittest.TestSuite()\n"

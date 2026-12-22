@@ -349,7 +349,7 @@ def locate(root, text):
 
 
 
-def focus(root, text, sources=None, limit=4800):
+def focus(root, text, sources=None, limit=2400):
 
     """Bound reads to named files in the actual checkout. Never execute project code."""
 

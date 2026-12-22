@@ -1,5 +1,4 @@
 import tempfile
-import subprocess
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -100,14 +99,12 @@ class AutoContextTests(unittest.TestCase):
             file=root/"a.py"
             source="def total():\n    total = 0\n"+"    total += 1\n"*180+"    return total\n"
             file.write_text(source)
-            for command in (["git","init","-q"],
-                            ["git","config","user.name","ORQEN Test"],
-                            ["git","config","user.email","orqen-test@example.invalid"],
-                            ["git","add","a.py"],
-                            ["git","commit","-qm","baseline"]):
-                subprocess.run(command,cwd=root,check=True,capture_output=True)
-            file.write_text(source.replace("    total += 1\n","    total += 2\n",1))
-            packet=auto_context.context(root,"Fix function total in a.py")
+            delta=("diff --git a/a.py b/a.py\nindex 1111111..2222222 100644\n"
+                   "--- a/a.py\n+++ b/a.py\n@@ -3,3 +3,3 @@\n     total = 0\n"
+                   "-    total += 1\n+    total += 2\n     total += 1\n")
+            completed=auto_context.subprocess.CompletedProcess(["git","diff"],0,delta.encode(),b"")
+            with patch.object(auto_context.subprocess,"run",return_value=completed):
+                packet=auto_context.context(root,"Fix function total in a.py")
             item=packet["fragments"][0]
             self.assertEqual(item["kind"],"delta")
             self.assertIn("+    total += 2",item["source"])
@@ -129,14 +126,11 @@ class AutoContextTests(unittest.TestCase):
             source=("def total():\n    total = 0\n"+"    total += 1\n"*180+
                     "    return total\n\ndef other():\n    return 1\n")
             file.write_text(source)
-            for command in (["git","init","-q"],
-                            ["git","config","user.name","ORQEN Test"],
-                            ["git","config","user.email","orqen-test@example.invalid"],
-                            ["git","add","a.py"],
-                            ["git","commit","-qm","baseline"]):
-                subprocess.run(command,cwd=root,check=True,capture_output=True)
-            file.write_text(source.replace("    return 1\n","    return 2\n"))
-            packet=auto_context.context(root,"Fix function total in a.py")
+            delta=("diff --git a/a.py b/a.py\nindex 1111111..2222222 100644\n"
+                   "--- a/a.py\n+++ b/a.py\n@@ -185,1 +185,1 @@\n-    return 1\n+    return 2\n")
+            completed=auto_context.subprocess.CompletedProcess(["git","diff"],0,delta.encode(),b"")
+            with patch.object(auto_context.subprocess,"run",return_value=completed):
+                packet=auto_context.context(root,"Fix function total in a.py")
             item=packet["fragments"][0]
             self.assertNotIn("kind",item)
             self.assertIn("    total += 1",item["source"])
