@@ -33,6 +33,17 @@ def report(records,base):
         complete=all(usage["usage_complete"] for _,usage,_,_,_ in rows)
         accepted=sum(ok for _,_,ok,_,_ in rows)
         tokens=sum(usage["recorded_total_tokens"] for _,usage,_,_,_ in rows) if complete else None
+        def sum_metric(field):
+            values=[usage.get(field) for _,usage,_,_,_ in rows]
+            return sum(values) if all(type(value) is int and value>=0 for value in values) else None
+        def sum_usage_field(field):
+            values=[usage.get("recorded_usage") for _,usage,_,_,_ in rows]
+            if not complete or not all(isinstance(value,dict) and type(value.get(field)) is int for value in values):
+                return None
+            return sum(value[field] for value in values)
+        usage_totals=dict(input_tokens=sum_usage_field("input_tokens"),
+                          cached_input_tokens=sum_usage_field("cached_input_tokens"),
+                          output_tokens=sum_usage_field("output_tokens"))
         reads=[row[3] for row in rows]
         read_records=all(isinstance(item,dict) and "expected" in item and isinstance(item.get("observed"),list) for item in reads)
         read_complete=read_records and all(item.get("observation_complete") is True for item in reads)
@@ -52,12 +63,31 @@ def report(records,base):
         agent_bytes=[usage["agent_message_bytes"] for _,usage,_,_,_ in rows]
         command_bytes=[usage["command_output_bytes"] for _,usage,_,_,_ in rows]
         statuses=dict(Counter(status or "unknown" for *_,status in rows))
-        summary[variant]=dict(skill_read_telemetry_complete=read_complete,skill_read_counts=read_stats,attempts=len(rows),accepted_from_supplied_checks=accepted,
+        summary[variant]=dict(skill_read_telemetry_complete=read_complete,skill_read_counts=read_stats,attempts=len(rows),
+                              retry_attempts=len(rows)-len({case for case,_,_,_,_ in rows}),
+                              accepted_from_supplied_checks=accepted,
                               check_status_counts=statuses,usage_complete=complete,total_tokens=tokens,
+                              input_tokens=usage_totals["input_tokens"],cached_input_tokens=usage_totals["cached_input_tokens"],
+                              uncached_input_tokens=sum_metric("uncached_input_tokens"),
+                              output_tokens=usage_totals["output_tokens"],
                               completed_turns=sum(usage["completed_turns"] for _,usage,_,_,_ in rows),
                               completed_tool_calls=sum(tool_calls) if all(type(value) is int for value in tool_calls) else None,
+                              command_execution_calls=sum_metric("command_execution_calls"),
+                              mcp_tool_calls=sum_metric("mcp_tool_calls"),failed_tool_calls=sum_metric("failed_tool_calls"),
+                              get_content_calls=sum_metric("get_content_calls"),
+                              unique_file_reads_per_attempt_total=sum_metric("unique_files_read"),
+                              repeated_file_reads=sum_metric("repeated_file_reads"),
+                              log_read_calls=sum_metric("log_read_calls"),potential_log_polls=sum_metric("potential_log_polls"),
+                              read_telemetry_complete=all(usage.get("read_telemetry_complete") is True for _,usage,_,_,_ in rows),
+                              duplicate_event_ids=sum_metric("duplicate_event_ids"),subcommand_calls=None,
+                              subcommand_segments=sum_metric("subcommand_segments"),
+                              subcommand_segments_complete=all(usage.get("subcommand_segments_complete") is True for _,usage,_,_,_ in rows),
+                              worker_usage_unknown_attempts=sum(usage["agent_spawn_observed"] for _,usage,_,_,_ in rows),
+                              worker_recorded_turns=sum(usage["worker_turns"] for _,usage,_,_,_ in rows),
                               agent_message_bytes=sum(agent_bytes) if all(type(value) is int for value in agent_bytes) else None,
                               command_output_bytes=sum(command_bytes) if all(type(value) is int for value in command_bytes) else None,
+                              mcp_result_payload_bytes=sum_metric("mcp_result_payload_bytes"),
+                              returned_tool_output_bytes=sum_metric("returned_tool_output_bytes"),
                               event_log_bytes=sum_recorded("event_log_bytes"),stderr_bytes=sum_recorded("stderr_bytes"),
                               elapsed_seconds_total=round(sum(elapsed),3) if len(elapsed)==len(rows) else None,
                               elapsed_seconds_median=round(median(elapsed),3) if len(elapsed)==len(rows) else None,

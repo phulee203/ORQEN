@@ -269,12 +269,18 @@ def record_usage(events_path, *, candidate_id=None, codex=None, home=None, state
                 if line.strip():
                     yield json.loads(line)
     usage = measurement.summarize(rows())
-    safe = {key: usage.get(key) for key in ("recorded_usage", "uncached_input_tokens",
+    safe = {key: usage.get(key) for key in ("recorded_usage", "input_tokens",
+             "recorded_worker_usage", "parent_input_tokens", "parent_cached_input_tokens",
+             "parent_output_tokens", "parent_uncached_input_tokens",
+             "cached_input_tokens", "output_tokens", "uncached_input_tokens",
              "recorded_total_tokens", "usage_complete", "completed_turns",
-             "completed_tool_calls", "command_execution_calls", "agent_message_bytes",
-             "command_output_bytes", "mcp_result_bytes", "get_content_calls",
-             "unique_files_read", "repeated_file_reads", "log_read_calls",
-             "agent_spawn_observed")}
+             "completed_tool_calls", "command_execution_calls", "subcommand_segments",
+             "agent_message_bytes", "command_output_bytes", "mcp_result_payload_bytes",
+             "returned_tool_output_bytes", "get_content_calls", "unique_files_read",
+             "repeated_file_reads", "log_read_calls", "potential_log_polls",
+             "read_telemetry_complete", "subcommand_segments_complete",
+             "tool_output_bytes_complete", "agent_spawn_observed", "worker_usage_complete",
+             "worker_turns", "usage_includes_worker_tokens")}
     record = dict(schema=SCHEMA, observed_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                   candidate_id=candidate_id, usage=safe)
     output = state / "usage.jsonl"

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from scripts import dogfood
+from scripts import dogfood, orqen
 
 
 class DogfoodTests(unittest.TestCase):
@@ -84,13 +84,33 @@ class DogfoodTests(unittest.TestCase):
              "command": "Get-Content C:/private/secret.log", "aggregated_output": "secret source text"}},
             {"type": "turn.completed", "usage": {"input_tokens": 80,
              "cached_input_tokens": 25, "output_tokens": 10}},
+            {"type": "turn.completed", "turn_id": "worker-1", "worker_id": "worker",
+             "usage": {"input_tokens": 15, "cached_input_tokens": 4, "output_tokens": 2}},
         ]
         events.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
         result = dogfood.record_usage(events, candidate_id="candidate", **self.args())
         saved = (self.state / "usage.jsonl").read_text(encoding="utf-8")
         self.assertEqual(result["usage"]["recorded_usage"]["input_tokens"], 80)
+        self.assertEqual(result["usage"]["recorded_worker_usage"]["input_tokens"], 15)
         self.assertNotIn("secret.log", saved)
         self.assertNotIn("secret source text", saved)
+        self.assertIn("recorded_worker_usage", saved)
+
+    def test_cli_exposes_profile_batch_and_dogfood_lifecycle(self):
+        import io
+        from contextlib import redirect_stdout
+        output = io.StringIO()
+        with patch("sys.argv", ["orqen", "verify", "--help"]), redirect_stdout(output):
+            with self.assertRaises(SystemExit) as result:
+                orqen.main()
+        self.assertEqual(result.exception.code, 0)
+        self.assertIn("--all", output.getvalue())
+        with patch("sys.argv", ["dogfood", "--help"]), redirect_stdout(output):
+            with self.assertRaises(SystemExit) as result:
+                dogfood.main()
+        self.assertEqual(result.exception.code, 0)
+        for action in ("prepare", "validate", "promote", "rollback", "record"):
+            self.assertIn(action, output.getvalue())
 
 
 if __name__ == "__main__":
