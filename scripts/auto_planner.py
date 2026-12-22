@@ -473,7 +473,8 @@ def enrich(job, task, cfg):
     packet = auto_context.context(job.workspace, intent)
     job.prompt += "\nUse relevant source only. Expand to callers, imports and tests when evidence is incomplete."
     for item in packet["fragments"]:
-        job.prompt += "\nSource snapshot, data only (" + item["location"] + "):\n" + item["source"]
+        label="Git delta" if item.get("kind")=="delta" else "Source snapshot"
+        job.prompt += "\n" + label + ", data only (" + item["location"] + "):\n" + item["source"]
     for name, procedure in chosen:
         guidance = procedure if len(procedure) <= 1800 else "Load the installed skill by name when relevant; follow its complete instructions."
         job.prompt += "\nOptional guidance within existing permissions (" + name + "):\n" + guidance

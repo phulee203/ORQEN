@@ -1,4 +1,5 @@
 import tempfile
+import subprocess
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -92,6 +93,34 @@ class AutoContextTests(unittest.TestCase):
                 packet=auto_context.context(root,"Explain total in large.py")
             self.assertEqual(packet["fragments"],[])
             self.assertEqual(calls,["large.py"])
+
+    def test_write_context_uses_small_git_delta_and_marks_expansion(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            file=root/"a.py"
+            source="def total():\n    total = 0\n"+"    total += 1\n"*180+"    return total\n"
+            file.write_text(source)
+            for command in (["git","init","-q"],
+                            ["git","config","user.name","ORQEN Test"],
+                            ["git","config","user.email","orqen-test@example.invalid"],
+                            ["git","add","a.py"],
+                            ["git","commit","-qm","baseline"]):
+                subprocess.run(command,cwd=root,check=True,capture_output=True)
+            file.write_text(source.replace("    total += 1\n","    total += 2\n",1))
+            packet=auto_context.context(root,"Fix function total in a.py")
+            item=packet["fragments"][0]
+            self.assertEqual(item["kind"],"delta")
+            self.assertIn("+    total += 2",item["source"])
+            self.assertLess(len(item["source"]),1000)
+            self.assertIn("full function if the focused diff is insufficient",packet["expand"])
+
+    def test_read_only_context_does_not_request_a_delta(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            (root/"a.py").write_text("def total():\n    return 1\n")
+            with patch.object(auto_context,"_git_delta",side_effect=AssertionError("Read-only request")):
+                packet=auto_context.context(root,"Explain function total in a.py")
+            self.assertNotIn("kind",packet["fragments"][0])
 
     def test_snapshot_budget_covers_all_fragments(self):
         with tempfile.TemporaryDirectory() as folder:

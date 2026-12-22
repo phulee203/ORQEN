@@ -1,4 +1,6 @@
 """Bounded shared context and skill recommendations for Auto execution."""
+import re
+import subprocess
 if __package__:
     from . import auto_planner
 else:
@@ -40,6 +42,28 @@ def skills(intent):
             break
     return selected
 
+def _write_intent(intent):
+    normalized=auto_planner.router.normalize(intent)
+    return bool(re.search(r"\b(?:fix|add|update|edit|change|modify|implement|refactor|remove|delete|create|write|"
+                          r"sua|them|cap nhat|chinh sua|xoa)\b",normalized))
+
+def _git_delta(root,name,limit):
+    rel=auto_planner.edits.relative(root,name)
+    if not rel or not auto_planner.edits.permitted(rel) or limit<=0:
+        return None
+    try:
+        proc=subprocess.run(["git","diff","--no-ext-diff","--no-color","--unified=3","HEAD","--",rel.as_posix()],
+                            cwd=root,capture_output=True,timeout=4,
+                            creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+    except (OSError,subprocess.TimeoutExpired):
+        return None
+    raw=proc.stdout
+    if (proc.returncode!=0 or not raw or len(raw)>limit*4
+        or b"@@" not in raw or auto_planner.integration.SENSITIVE.search(raw)):
+        return None
+    text=raw.decode("utf-8",errors="replace")
+    return text if len(text)<limit else None
+
 
 def context(root, intent, limit=4800, sources=None):
     """Return bounded source evidence, explicitly flag missing context."""
@@ -48,8 +72,14 @@ def context(root, intent, limit=4800, sources=None):
     sources = sources if isinstance(sources, dict) else {}
     location, fragment = auto_planner.focus(root, intent, sources=sources, limit=limit)
     if location and fragment and len(fragment) <= limit:
-        return dict(fragments=[dict(location=location, source=fragment)],
-                    incomplete=True, expand=["callers", "imports", "related tests"])
+        item=dict(location=location,source=fragment)
+        expand=["callers","imports","related tests"]
+        if _write_intent(intent):
+            delta=_git_delta(root,location.split(":",1)[0],min(limit,len(fragment)))
+            if delta and len(delta)<len(fragment):
+                item.update(source=delta,kind="delta")
+                expand.insert(0,"full function if the focused diff is insufficient")
+        return dict(fragments=[item],incomplete=True,expand=expand)
     if location:
         return dict(fragments=[], incomplete=True,
                     expand=["focused context is unavailable under the current budget or privacy filter"],
