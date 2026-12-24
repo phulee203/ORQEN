@@ -1,5 +1,7 @@
 # Dùng thử ORQEN
 
+Checkpoint mới đạt 306 test và sáu phiên so sánh trên ba bài nhỏ. Cả sáu sửa đúng nhưng token khác nhau theo bài; chưa cam kết tiết kiệm chung. Xem [kết quả và giới hạn](daily-use-results.vi.md).
+
 Làm theo phần cài Windows trong README.vi.md, mở chat Codex mới trong một dự án thử rồi yêu cầu sửa một bug nhỏ có test rõ ràng. Nếu skill chưa được chọn, thêm $orqen vào đầu yêu cầu. Dùng model và effort cố định trong suốt bài thử.
 
 Sau khi hoàn thành, từ thư mục source chạy lệnh sau với UUID trong liên kết chat.

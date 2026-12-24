@@ -45,3 +45,9 @@ The 5.0.0-beta.1 candidate with payload SHA-256 5b72244b3cc050594cbc8c09ea97422c
 Recovery subprocesses now have a bounded 180-second lifecycle deadline instead of 60 seconds, plus process-tree cleanup on timeout. The former outer bound could expire before a single Git operation's own 90-second bound. The seven recovery tests passed separately before the full candidate validation. The timeout cleanup and rethrow branch passed a mocked-process check. No recovery correctness assertions were weakened.
 
 Installed Stable session-cost inspection reproduced the prior session's counters without model calls. Savings and fresh-chat autonomous selection remain unverified. Existing Windows CLI sandbox limitations remain documented. See try-with-a-friend.vi.md for the trial workflow.
+
+## Daily-use checkpoint after c627496
+
+Candidate payload `7b105efdd0de970d58c0add1d558d2cc9fe58c9bf0800d63f34b7414ead592e7` passed 306 isolated tests in 964.787 seconds, with zero failures, errors or skips. The separate Chrome/Playwright UI lifecycle, EN/VI and responsive checks passed using simulated responses. The exact verified payload was promoted to Stable with rollback available. Doctor found one skill registration, global activation, JS context and no pending recovery; autonomous activation remains unverified.
+
+Six authorized real-model sessions compared it with installed-Stable source `68f0a09`. All passed independent checks. The aggregate fresh-input-plus-output reduction was 24.62% on these three synthetic pairs, while LRU increased 14.57% and total elapsed time increased slightly. This does not establish general or end-to-end savings. Controller usage remains separate and pending. These trials inherited already-authorized host full access and did not validate Windows workspace sandbox provisioning. See [full results and limitations](daily-use-results.md).
