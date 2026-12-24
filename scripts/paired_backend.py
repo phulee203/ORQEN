@@ -19,8 +19,9 @@ def flags(settings):
 
 def run_one(label, manifest):
     work=ROOT/label/'work'; result={'variant':label,'usage':None,'retry':0,'turn_starts':0}; start=time.monotonic()
+    source_file=manifest.get('source_file','cache.py')
     frozen=next(x for x in manifest['variants'] if x['variant']==label)
-    if digest(work/'cache.py')!=frozen['source_sha256']: raise ValueError('Source changed before run')
+    if digest(work/source_file)!=frozen['source_sha256']: raise ValueError('Source changed before run')
     if digest(work/'test_smoke.py')!=frozen['smoke_sha256']: raise ValueError('Smoke check changed before run')
     if digest(ROOT/'prompt.txt')!=manifest['prompt_sha256']: raise ValueError('Prompt changed before run')
     if digest(ROOT/'oracle.py')!=manifest['oracle_sha256']: raise ValueError('Oracle changed before run')

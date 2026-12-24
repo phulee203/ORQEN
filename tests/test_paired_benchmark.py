@@ -77,10 +77,13 @@ class PairedBenchmarkTests(unittest.TestCase):
                 (out/label/'result.json').write_text(json.dumps(result))
                 return result
             with patch.object(runner.subprocess,'check_output',return_value='fake-cli 1'),patch.object(runner.backend,'run_one',side_effect=fake):
-                result=runner.live(out,manifest,2,10000)
+                ledger=Path(folder)/'shared.json'
+                runner.benchmark_budget.initialize(ledger,6,[])
+                result=runner.live(out,manifest,2,10000,budget_ledger=ledger)
                 with self.assertRaises(ValueError):runner.live(out,manifest,2,10000)
             self.assertEqual(calls,['new','old'])
             self.assertEqual(result['recorded_pair_total'],220)
+            self.assertEqual(runner.benchmark_budget.remaining(ledger),4)
             self.assertIsNone(result['orchestration_tokens'])
             self.assertEqual(runner.grade(out),runner.grade(out))
             result=json.loads((out/'new/result.json').read_text());result.pop('usage')

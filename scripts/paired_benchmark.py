@@ -15,7 +15,7 @@ if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts import paired_fixture as case, paired_backend as backend
 from scripts import benchmark_profiles, codex_client, runtime_probe, install
-from scripts import paired_usage
+from scripts import paired_usage, daily_cases, benchmark_budget
 
 REPO=Path(__file__).resolve().parents[1]
 
@@ -24,9 +24,9 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def protected_files(work):
+def protected_files(work,source_file="cache.py"):
     return {p.relative_to(work).as_posix():digest(p) for p in work.rglob('*')
-            if p.is_file() and p.relative_to(work).as_posix()!='cache.py'
+            if p.is_file() and p.relative_to(work).as_posix()!=source_file
             and '__pycache__' not in p.relative_to(work).parts}
 
 
@@ -35,11 +35,11 @@ def git(repo,*args):
     return subprocess.check_output(['git',*args],cwd=repo,env=env)
 
 
-def oracle(work, oracle_file):
+def oracle(work, oracle_file,source_file="cache.py"):
     # Copy only the submitted implementation. Never trust model-written tests.
     with tempfile.TemporaryDirectory(prefix='orqen-oracle-') as folder:
         root=Path(folder)
-        shutil.copy2(work/'cache.py',root/'cache.py')
+        shutil.copy2(work/source_file,root/source_file)
         shutil.copy2(oracle_file,root/'oracle.py')
         result=subprocess.run([sys.executable,'-I','-B','-c',
             "import runpy,sys;sys.path.insert(0,'.');runpy.run_path('oracle.py',run_name='__main__')"],
@@ -48,14 +48,17 @@ def oracle(work, oracle_file):
                     output=(result.stdout+result.stderr).decode('utf8',errors='replace')[-2000:])
 
 
-def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000):
+def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000,case_name='lru'):
     if type(token_target) is not int or token_target<=0:
         raise ValueError('Advisory token target must be positive.')
+    spec=daily_cases.get(case_name)
+    source_file=spec['source_file']
+    if case_name=='javascript' and not shutil.which('node'):raise ValueError('Node is required.')
     out=Path(out).resolve()
     out.mkdir(parents=True,exist_ok=False)
     paired_usage.snapshot(out,'preparation-start')
-    (out/'oracle.py').write_text(case.ORACLE,encoding='utf8')
-    (out/'prompt.txt').write_text(case.PROMPT.replace('10000',str(token_target)),encoding='utf8')
+    (out/'oracle.py').write_text(spec['oracle'],encoding='utf8')
+    (out/'prompt.txt').write_text(spec['prompt'].replace('10000',str(token_target)),encoding='utf8')
     variants=[]
     for label,revision in (('old',old),('new',new)):
         commit=git(repo,'rev-parse','--verify','--end-of-options',revision+'^{commit}').decode().strip()
@@ -73,26 +76,24 @@ def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000):
                 if not item.is_dir():
                     destination.parent.mkdir(parents=True,exist_ok=True)
                     destination.write_bytes(source.read(item))
-        for name,text in (('cache.py',case.SOURCE),('test_smoke.py',case.SMOKE)):
-            (work/name).write_text(text,encoding='utf8')
+        for name,text in ((source_file,spec['source']),('test_smoke.py',spec['smoke'])):
+            (work/name).write_bytes(text.encode('utf8'))
         (work/'AGENTS.md').write_text('Use the local orqen skill. No subagents.\n',encoding='utf8')
-        baseline=oracle(work,out/'oracle.py')
+        baseline=oracle(work,out/'oracle.py',source_file)
         if baseline['passed']:
             raise ValueError('Oracle must reject the buggy fixture.')
         # Prove that the evaluator accepts the known reference fix locally.
-        original=(work/'cache.py').read_bytes()
-        (work/'cache.py').write_text(case.SOURCE.replace(
-            'return self._items.get(key, default)',
-            'if key not in self._items:\n            return default\n        self._items.move_to_end(key)\n        return self._items[key]'),encoding='utf8')
-        reference=oracle(work,out/'oracle.py')
-        (work/'cache.py').write_bytes(original)
+        original=(work/source_file).read_bytes()
+        (work/source_file).write_bytes(spec['reference'].encode('utf8'))
+        reference=oracle(work,out/'oracle.py',source_file)
+        (work/source_file).write_bytes(original)
         if not reference['passed']:
             raise ValueError('Reference fix must pass the oracle.')
-        variants.append(dict(variant=label,commit=commit,source_sha256=digest(work/'cache.py'),
+        variants.append(dict(variant=label,commit=commit,source_sha256=digest(work/source_file),
                              smoke_sha256=digest(work/'test_smoke.py'),
-                             protected_files=protected_files(work),
+                             protected_files=protected_files(work,source_file),
                              skill_sha256=benchmark_profiles.tree_digest(target)))
-    manifest=dict(schema='orqen.paired.v1',model='gpt-6.1-sol',effort='low',order=['new','old'],
+    manifest=dict(case=case_name,source_file=source_file,schema='orqen.paired.v1',model='gpt-6.1-sol',effort='low',order=['old','new'] if case_name=='readme' else ['new','old'],
                   variants=variants,prompt_sha256=digest(out/'prompt.txt'),oracle_sha256=digest(out/'oracle.py'),
                   live_runs=0,subagents=False,retry=0,max_turns=2,advisory_threshold=token_target)
     manifest['runner_hashes']=current_runner_hashes()
@@ -108,10 +109,11 @@ def grade(out):
         raise ValueError('Unsupported manifest. Historical experiments are left unchanged.')
     if digest(out/'oracle.py')!=manifest['oracle_sha256']:
         raise ValueError('Frozen oracle changed.')
+    source_file=manifest.get('source_file','cache.py')
     rows=[]
     for frozen in manifest['variants']:
         label=frozen['variant'];work=out/label/'work'
-        try:check=oracle(work,out/'oracle.py')
+        try:check=oracle(work,out/'oracle.py',source_file)
         except (OSError,subprocess.SubprocessError):check=dict(passed=False,exit_code=None)
         file=out/label/'result.json'
         try:result=json.loads(file.read_text()) if file.exists() else {}
@@ -123,7 +125,7 @@ def grade(out):
                   and usage['cachedInputTokens']<=usage['inputTokens'])
         complete=observed and result.get('status') in ('completed','failed','interrupted')
         tokens=usage['inputTokens']-usage['cachedInputTokens']+usage['outputTokens'] if observed else None
-        unchanged=(protected_files(work)==frozen['protected_files'] and digest(work/'test_smoke.py')==frozen['smoke_sha256'] and
+        unchanged=(protected_files(work,source_file)==frozen['protected_files'] and digest(work/'test_smoke.py')==frozen['smoke_sha256'] and
                    benchmark_profiles.tree_digest(work/'.agents/skills/orqen')==frozen['skill_sha256'])
         valid=(check['passed'] and unchanged and result.get('status')=='completed' and
                not any(result.get(k) for k in ('failure','timeout','reroute','host_retry_announced')))
@@ -131,7 +133,7 @@ def grade(out):
                          frozen_inputs_unchanged=unchanged,usage_complete=complete,
                          fresh_plus_output=tokens,cached_input=usage['cachedInputTokens'] if observed else None,
                          elapsed_seconds=result.get('elapsed_seconds')))
-    summary=dict(schema='orqen.paired_report.v1',results=rows,
+    summary=dict(case=manifest.get('case','lru'),order=manifest['order'],schema='orqen.paired_report.v1',results=rows,
                  orchestration_tokens=None,scope='One synthetic case; orchestration usage is separate and unverified.')
     summary['recorded_pair_total']=(sum(r['fresh_plus_output'] for r in rows)
         if all(r['fresh_plus_output'] is not None for r in rows) else None)
@@ -143,7 +145,7 @@ def grade(out):
     summary['saving_percent']=(round((1-new['fresh_plus_output']/old['fresh_plus_output'])*100,2)
         if all(r['accepted'] and r['usage_complete'] for r in rows) and old['fresh_plus_output']>0 else None)
     (out/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf8')
-    (out/'REPORT.md').write_text('# Paired LRU probe\n\n'+
+    (out/'REPORT.md').write_text('# Paired '+manifest.get('case','lru')+' probe\n\n'+
         '| Variant | Accepted | Fresh + output | Cached | Seconds |\n|---|---|---|---|---|\n'+
         '\n'.join('| '+ ' | '.join(str(r[k]) for k in ('variant','accepted','fresh_plus_output','cached_input','elapsed_seconds'))+' |' for r in rows)+
         '\n\nSavings on this case: '+str(summary['saving_percent'])+'%. One pair cannot establish general savings.\n\n'+
@@ -229,7 +231,7 @@ def _preflight(out, manifest, host_full_access=False):
 
 def current_runner_hashes():
     return {name:digest(Path(__file__).with_name(name)) for name in
-            ('paired_benchmark.py','paired_backend.py','paired_fixture.py','paired_usage.py')}
+            ('paired_benchmark.py','paired_backend.py','paired_fixture.py','paired_usage.py','daily_cases.py')}
 
 
 def environment_fingerprint():
@@ -243,7 +245,7 @@ def environment_fingerprint():
                                     registrations,instructions],sort_keys=True).encode()).hexdigest()
 
 
-def live(out,manifest,approved_sessions,token_target,host_full_access=False):
+def live(out,manifest,approved_sessions,token_target,host_full_access=False,budget_ledger=None):
     if approved_sessions!=2 or token_target is None or token_target<=0:
         raise ValueError('Live mode requires an explicitly approved two-session budget and advisory token target.')
     out=Path(out).resolve()
@@ -271,9 +273,10 @@ def live(out,manifest,approved_sessions,token_target,host_full_access=False):
             raise ValueError('Parent permission policy changed since preflight.')
     if token_target!=manifest['advisory_threshold']:
         raise ValueError('Token target differs from the frozen plan.')
+    source_file=manifest.get('source_file','cache.py')
     for row in manifest['variants']:
         work=out/row['variant']/'work'
-        if digest(work/'cache.py')!=row['source_sha256'] or protected_files(work)!=row['protected_files']:
+        if digest(work/source_file)!=row['source_sha256'] or protected_files(work,source_file)!=row['protected_files']:
             raise ValueError('Frozen workspace changed; no model started.')
     if digest(out/'prompt.txt')!=manifest['prompt_sha256'] or digest(out/'oracle.py')!=manifest['oracle_sha256']:
         raise ValueError('Frozen prompt or oracle changed.')
@@ -281,6 +284,7 @@ def live(out,manifest,approved_sessions,token_target,host_full_access=False):
     backend.PROMPT=(out/'prompt.txt').read_text(encoding='utf8')
     manifest['permission_mode']=receipt['permission_mode']
     settings=receipt['settings']
+    if budget_ledger is not None and benchmark_budget.remaining(budget_ledger)<2:raise ValueError('Shared budget cannot fund the pair.')
     manifest['settings']=settings
     manifest['advisory_threshold']=token_target
     (out/'execution-config.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
@@ -289,6 +293,7 @@ def live(out,manifest,approved_sessions,token_target,host_full_access=False):
     paired_usage.snapshot(out,'execution-start')
     try:
         for label in manifest['order']:
+            if budget_ledger is not None:benchmark_budget.reserve(budget_ledger,manifest.get('case','lru'),label)
             try:result=backend.run_one(label,manifest)
             except Exception as error:
                 from scripts.context import redact
@@ -308,7 +313,7 @@ def live(out,manifest,approved_sessions,token_target,host_full_access=False):
 
 def compact_summary(result,out):
     if 'results' not in result:return result
-    keys=('results','recorded_pair_total','orchestration_tokens','combined_observed_tokens','saving_percent')
+    keys=('case','results','recorded_pair_total','orchestration_tokens','combined_observed_tokens','saving_percent')
     compact={key:result.get(key) for key in keys}
     compact['orchestration_complete']=result.get('orchestration',{}).get('usage_complete',False)
     compact['report']=str(Path(out)/'REPORT.md')
@@ -319,6 +324,8 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--old',default='7d475c0');parser.add_argument('--new',default='68f0a09')
+    parser.add_argument('--case',choices=('lru','readme','javascript'),default='lru')
+    parser.add_argument('--budget-ledger',type=Path)
     parser.add_argument('--grade',action='store_true')
     parser.add_argument('--live',action='store_true')
     parser.add_argument('--preflight',action='store_true',help='Audit configuration offline and persist readiness.')
@@ -331,14 +338,14 @@ def main(argv=None):
             raise ValueError('Live execution requires a separately approved budget.')
         if args.grade:result=grade(args.out)
         else:
-            manifest=json.loads((args.out/'frozen-manifest.json').read_text()) if args.out.exists() else prepare(args.out,args.old,args.new,token_target=args.token_target or 10000)
+            manifest=json.loads((args.out/'frozen-manifest.json').read_text()) if args.out.exists() else prepare(args.out,args.old,args.new,token_target=args.token_target or 10000,case_name=args.case)
             if args.preflight:
                 try:result=preflight(args.out,manifest,args.host_full_access)
                 except (ValueError,OSError,subprocess.SubprocessError) as error:
                     (args.out/'readiness.json').write_text(json.dumps(dict(status='failed',error=str(error),model_calls_started=0)),encoding='utf8')
                     raise
                 print(json.dumps(result));return 0
-            result=live(args.out,manifest,args.approved_sessions,args.token_target,args.host_full_access) if args.live else dict(
+            result=live(args.out,manifest,args.approved_sessions,args.token_target,args.host_full_access,args.budget_ledger) if args.live else dict(
                 offline='passed',model_calls_started=0,variants=[v['commit'][:8] for v in manifest['variants']],
                 oracle='bug rejected; reference fix accepted',report=str(args.out/'frozen-manifest.json'))
         print(json.dumps(compact_summary(result,args.out),ensure_ascii=True))

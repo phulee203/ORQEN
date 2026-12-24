@@ -54,3 +54,10 @@ The canonical verification example is now in SKILL.md. It avoids inspecting the 
 To evaluate the new verify instruction, commit source changes first and prepare with --new HEAD. The default --new 68f0a09 intentionally reproduces the historical comparison and does not include uncommitted edits. A later execution uses the resolved commits in the frozen manifest, not the moving HEAD name.
 
 If a variant loses terminal usage, reports a host retry or fails infrastructure checks, the runner stops before the next variant and still generates a partial report. Reservations remain consumed. Do not repair and restart the same paid experiment. Fix configuration offline and obtain a new authorization for any additional model session.
+
+
+## Daily-use cases and shared budget
+
+Use --case lru, --case readme or --case javascript when preparing a new experiment. The JavaScript case requires Node. Each has a separate frozen independent evaluator and known reference fix. The README pair runs old first, while LRU and JavaScript run new first. Choose --old and --new explicitly for a new release comparison.
+
+Pass --budget-ledger PATH for a shared session ceiling across pairs. A reservation is written before each variant starts and remains counted after interruption or failure. A whole pair needs at least two remaining reservations at entry. Do not reset the ledger or use a fresh ledger to repeat an unsuccessful authorized trial. Model-token targets remain advisory; session count is the enforced ceiling.
