@@ -137,6 +137,15 @@ def recover(journal):
     journal.unlink()
     return True
 
+def activation_block_valid(path):
+    if not path.is_file():return False
+    text=path.read_text(encoding='utf-8-sig')
+    if text.count(START)!=1 or text.count(END)!=1:return False
+    if text.index(END)<text.index(START):return False
+    block=text[text.index(START):text.index(END)+len(END)]
+    return [line.strip() for line in block.splitlines() if line.strip()]==[line.strip() for line in BLOCK.splitlines() if line.strip()]
+
+
 def diagnostic(home, codex):
     target = home / ".agents/skills/orqen"
     legacy = codex / "skills/swarm"
@@ -151,12 +160,14 @@ def diagnostic(home, codex):
                     pass
     instructions = codex / "AGENTS.md"
     override = codex / "AGENTS.override.md"
-    return {"installed": (target / MARKER).is_file(),
+    skill=target/'SKILL.md'
+    valid_skill=skill.is_file()
+    return {"installed": (target / MARKER).is_file() and valid_skill,
             "target": str(target), "legacy_present": exists(legacy),
             "skill_registrations": duplicates,
             "duplicate_registration": len(duplicates) > 1,
             "instructions": str(instructions),
-            "global_activation": START.encode() in (instructions.read_bytes() if instructions.exists() else b""),
+            "global_activation": activation_block_valid(instructions),
             "override_present": override.exists() and bool(override.read_bytes().strip()),
             "pending_recovery": (codex / "swarm-install-v4/transaction.json").exists(),
             "codex_available": shutil.which("codex") is not None,

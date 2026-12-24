@@ -87,6 +87,22 @@ ORQEN remains a development build and an internal working name. No comparative t
 - **An existing unmanaged skill is detected** — the installer leaves it untouched. Back it up and resolve the duplicate before retrying.
 - **Codex reports a sandbox/runtime provisioning error** — this Windows host limitation can prevent agent execution even when local helpers work. Update/restart Codex and verify its normal workspace permissions. Do not disable sandbox protections to pass this check. A passing `doctor` alone does not validate that runtime.
 
+## Activation and offline checks
+
+From the source checkout, diagnose without changing project rules or calling a model:
+
+```powershell
+.\ORQEN.cmd activation --workspace C:/Projects/demo --probe-discovery
+.\ORQEN.cmd machine-check --workspace C:/Projects/demo --out ../machine-check.json
+.\ORQEN.cmd offline --out ../orqen-check
+```
+
+Configuration, prompt discovery and actual automatic application are different evidence levels. Explicit `$orqen` remains the fallback. `machine-check` exports status and runtime versions without raw prompts or instruction paths. Sandbox failures remain unverified and never trigger a full-access fallback.
+
+`offline` is for ORQEN development from source. It writes compact reports and durable checkpoints. Use `--scope full` in a new directory before release; `--status` reads a checkpoint; `--resume` continues unchanged inputs and labels previous outcomes historical. Diagnose failures before `--resume --retry-step NAME`, which preserves the earlier attempt. Inspect the original process before resolving an ownership lock.
+
+See [the hardening guide](docs/reliability-hardening.md) for comparison reporting and remaining live verification gates.
+
 ## License
 
 This repository is published for inspection and use according to the permissions granted by its owner. A project-wide open-source license has not yet been selected; no additional redistribution or commercial license is granted here. TypeScript retains its own license and notices.

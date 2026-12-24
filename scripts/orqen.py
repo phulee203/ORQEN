@@ -21,6 +21,24 @@ def main():
     parser=argparse.ArgumentParser(prog="orqen")
     parser.add_argument("--version",action="version",version="ORQEN "+(ROOT/"VERSION").read_text().strip())
     sub=parser.add_subparsers(dest="command",required=True)
+    item=sub.add_parser('machine-check',help='Export no-model activation and sandbox evidence.')
+    item.add_argument('--workspace',type=Path,default=Path.cwd())
+    item.add_argument('--out',type=Path,required=True)
+    item=sub.add_parser('benchmark-report',help='Regrade saved pairs and count shared controller tasks once, without model calls.')
+    item.add_argument('--runs',type=Path,nargs='+',required=True)
+    item.add_argument('--out',type=Path,required=True)
+    item=sub.add_parser('offline',help='Run local checks and generate a resumable report; never starts a model.')
+    item.add_argument('--workspace',type=Path,default=ROOT)
+    item.add_argument('--out',type=Path,required=True)
+    item.add_argument('--scope',choices=('focused','full'),default='focused')
+    item.add_argument('--resume',action='store_true')
+    item.add_argument('--status',action='store_true',help='Read the checkpoint without starting checks.')
+    item.add_argument('--retry-step',help='Explicitly retry one diagnosed local step; preserves its previous attempt.')
+    item.add_argument('--timeout',type=int,default=1800)
+    item=sub.add_parser('activation',help='Read-only configuration, discovery and skill-read diagnostics.')
+    item.add_argument('--workspace',type=Path,default=Path.cwd())
+    item.add_argument('--probe-discovery',action='store_true')
+    item.add_argument('--thread')
     item=sub.add_parser("literal-check",help="Verify a single README substitution using Git.")
     item.add_argument("--workspace",type=Path,default=Path.cwd())
     for option in ("before","after","old","new","file"):
@@ -64,6 +82,41 @@ def main():
     item.add_argument("check",nargs=argparse.REMAINDER)
     args=parser.parse_args()
     try:
+        if args.command=='machine-check':
+            if __package__:
+                from . import machine_check
+            else:
+                import sys
+                sys.path.insert(0,str(ROOT))
+                from scripts import machine_check
+            result=machine_check.run(args.workspace,args.out)
+            print(json.dumps(result,ensure_ascii=True))
+            return 0 if result['status']=='passed' else 1
+        if args.command=='benchmark-report':
+            if __package__:
+                from . import comparison_report
+            else:
+                import sys
+                sys.path.insert(0,str(ROOT))
+                from scripts import comparison_report
+            print(json.dumps(comparison_report.build(args.runs,args.out),ensure_ascii=True))
+            return 0
+        if args.command=='offline':
+            if __package__:
+                from . import offline
+            else:
+                import offline
+            result=offline.inspect(args.out) if args.status else offline.run(args.workspace,args.out,args.scope,args.resume,args.timeout,args.retry_step)
+            print(json.dumps(result,ensure_ascii=True))
+            return 0 if result['status']=='passed' else 1
+        elif args.command=='activation':
+            if __package__:
+                from . import activation
+            else:
+                import activation
+            result=activation.audit(args.workspace,probe=args.probe_discovery,thread=args.thread)
+            print(json.dumps(result,ensure_ascii=True,indent=2))
+            return 0
         if args.command=="literal-check":
             if __package__:
                 from . import literal_check

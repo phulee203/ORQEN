@@ -6,6 +6,21 @@ from unittest.mock import patch
 from scripts.runtime_probe import sandbox
 
 class RuntimeProbeTests(unittest.TestCase):
+    def test_generated_probe_really_reads_writes_tests_and_cleans_up(self):
+        import subprocess
+        import sys
+        run_local=subprocess.run
+        with tempfile.TemporaryDirectory() as folder:
+            def execute(command,**kwargs):
+                self.assertEqual(command[1:4],['sandbox','-P',':workspace'])
+                return run_local([sys.executable,'-c',command[-1]],cwd=folder,capture_output=True,text=True)
+            with patch('scripts.runtime_probe.executable',return_value='codex'):
+                with patch('scripts.runtime_probe.subprocess.run',side_effect=execute):
+                    result=sandbox(workspace=folder)
+            self.assertTrue(result['workspace_test_verified'])
+            self.assertFalse(result['full_access_fallback'])
+            self.assertEqual(list(Path(folder).iterdir()),[])
+
     def test_requires_successful_write_marker(self):
         with tempfile.TemporaryDirectory() as folder:
             with patch("scripts.runtime_probe.executable",return_value="codex"):

@@ -109,3 +109,19 @@ Repo được công bố để xem và sử dụng theo quyền chủ sở hữu
 ```
 
 Report tự lấy mốc nhiệm vụ do host cung cấp, không tính cả lịch sử chat. Begin/end dùng để đánh dấu phạm vi thủ công, TASK_ID do begin trả về. Số liệu chỉ gồm snapshot đã ghi, chưa xác minh agent con. Chi tiết ở references/task-cost.md.
+
+## Kiểm tra kích hoạt và giảm điều phối
+
+Từ thư mục source, chạy các kiểm tra local không dùng model:
+
+```powershell
+.\ORQEN.cmd activation --workspace C:/Projects/demo --probe-discovery
+.\ORQEN.cmd machine-check --workspace C:/Projects/demo --out ../machine-check.json
+.\ORQEN.cmd offline --out ../orqen-check
+```
+
+`activation` phân biệt cài đúng, có trong prompt và quan sát đọc skill; chưa chứng minh tự áp dụng. `machine-check` xuất trạng thái và phiên bản runtime, không xuất prompt thô hay đường dẫn hướng dẫn. Sandbox lỗi thì giữ chưa xác minh, không chuyển full-access. Nếu Codex chưa chọn skill, thêm `$orqen`.
+
+`offline` dành cho phát triển ORQEN từ source: chạy test tập trung và lưu checkpoint, báo cáo gọn. Dùng `--scope full` với thư mục kết quả mới trước phát hành. `--status` chỉ đọc; `--resume` tiếp tục với đầu vào không đổi và đánh dấu kết quả cũ là lịch sử. Chẩn đoán lỗi trước khi dùng `--resume --retry-step NAME` để chạy lại một bước, giữ kết quả cũ. Không xóa lock chỉ vì chờ lâu; kiểm tra tiến trình gốc trước.
+
+Xem [hướng dẫn và các phần còn chờ xác minh](docs/reliability-hardening.md). Các lệnh này không cấp ngân sách model mới.

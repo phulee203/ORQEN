@@ -17,6 +17,8 @@ Work in the current chat and user language. Respect project rules, host permissi
 
 Only open UI on request. For dashboard use references/panel.md. For persistent native teams use references/native-team.md. For ORQEN development use references/dogfooding.md; keep Stable installed, validate an isolated candidate, then promote only a passing candidate.
 
+For activation problems use `orqen activation --workspace PROJECT --probe-discovery`; discovery is not proof of automatic use. For ORQEN source checks use `orqen offline --out OUTSIDE_SOURCE` and read its compact summary. Use full scope before release. Historical checkpoints never replace fresh validation.
+
 For status or resume, read the existing board with scripts/board.py board ID --json --limit 3. Reconcile files and live handles. Do not create a replacement run for a status request. A console field identifies a panel session; reopen with scripts/console.py --launch --workspace PROJECT --run ID when requested.
 
 Discover only relevant external capabilities and batch independent local reads when useful. Do not install or remove connectors for optimization. When context is lost or transferred, reload needed source. Leave a concise handoff for long work.

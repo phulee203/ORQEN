@@ -25,8 +25,9 @@ def digest(path):
 
 
 def protected_files(work,source_file="cache.py"):
+    editable={source_file} if isinstance(source_file,str) else set(source_file)
     return {p.relative_to(work).as_posix():digest(p) for p in work.rglob('*')
-            if p.is_file() and p.relative_to(work).as_posix()!=source_file
+            if p.is_file() and p.relative_to(work).as_posix() not in editable
             and '__pycache__' not in p.relative_to(work).parts}
 
 
@@ -39,7 +40,12 @@ def oracle(work, oracle_file,source_file="cache.py"):
     # Copy only the submitted implementation. Never trust model-written tests.
     with tempfile.TemporaryDirectory(prefix='orqen-oracle-') as folder:
         root=Path(folder)
-        shutil.copy2(work/source_file,root/source_file)
+        files=[source_file] if isinstance(source_file,str) else source_file
+        for name in files:
+            destination=root/name
+            if not destination.resolve().is_relative_to(root.resolve()):raise ValueError('Unsafe oracle path.')
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(work/name,destination)
         shutil.copy2(oracle_file,root/'oracle.py')
         result=subprocess.run([sys.executable,'-I','-B','-c',
             "import runpy,sys;sys.path.insert(0,'.');runpy.run_path('oracle.py',run_name='__main__')"],
@@ -48,11 +54,20 @@ def oracle(work, oracle_file,source_file="cache.py"):
                     output=(result.stdout+result.stderr).decode('utf8',errors='replace')[-2000:])
 
 
-def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000,case_name='lru'):
+def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000,case_name='lru',case_spec=None):
     if type(token_target) is not int or token_target<=0:
         raise ValueError('Advisory token target must be positive.')
-    spec=daily_cases.get(case_name)
+    spec=case_spec if case_spec is not None else daily_cases.get(case_name)
     source_file=spec['source_file']
+    editable=spec.get('editable_files',[source_file])
+    project_files=[source_file,*spec.get('files',{})]
+    for name in [*project_files,*editable,'test_smoke.py']:
+        path=Path(name)
+        if path.is_absolute() or '..' in path.parts or not path.parts or path.parts[0].startswith('.') or name=='AGENTS.md':
+            raise ValueError('Unsafe case file path.')
+    if not set(editable).issubset(project_files):raise ValueError('Editable files must belong to the frozen project.')
+    if not set(spec.get('references',{})).issubset(editable):raise ValueError('Reference fixes must stay within editable files.')
+    if source_file=='test_smoke.py' or 'test_smoke.py' in spec.get('files',{}):raise ValueError('The frozen smoke check is reserved.')
     if case_name=='javascript' and not shutil.which('node'):raise ValueError('Node is required.')
     out=Path(out).resolve()
     out.mkdir(parents=True,exist_ok=False)
@@ -76,24 +91,27 @@ def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000,case_na
                 if not item.is_dir():
                     destination.parent.mkdir(parents=True,exist_ok=True)
                     destination.write_bytes(source.read(item))
-        for name,text in ((source_file,spec['source']),('test_smoke.py',spec['smoke'])):
+        for name,text in ((source_file,spec['source']),('test_smoke.py',spec['smoke']),*spec.get('files',{}).items()):
+            (work/name).parent.mkdir(parents=True,exist_ok=True)
             (work/name).write_bytes(text.encode('utf8'))
-        (work/'AGENTS.md').write_text('Use the local orqen skill. No subagents.\n',encoding='utf8')
-        baseline=oracle(work,out/'oracle.py',source_file)
+        (work/'AGENTS.md').write_text('Work only in this project. No subagents.\n' if spec.get('auto_activation') else 'Use the local orqen skill. No subagents.\n',encoding='utf8')
+        baseline=oracle(work,out/'oracle.py',project_files)
         if baseline['passed']:
             raise ValueError('Oracle must reject the buggy fixture.')
         # Prove that the evaluator accepts the known reference fix locally.
-        original=(work/source_file).read_bytes()
-        (work/source_file).write_bytes(spec['reference'].encode('utf8'))
-        reference=oracle(work,out/'oracle.py',source_file)
-        (work/source_file).write_bytes(original)
+        originals={name:(work/name).read_bytes() for name in editable}
+        for name,text in {source_file:spec['reference'],**spec.get('references',{})}.items():
+            (work/name).write_bytes(text.encode('utf8'))
+        reference=oracle(work,out/'oracle.py',project_files)
+        for name,data in originals.items():(work/name).write_bytes(data)
         if not reference['passed']:
             raise ValueError('Reference fix must pass the oracle.')
         variants.append(dict(variant=label,commit=commit,source_sha256=digest(work/source_file),
+                             editable_sha256={name:digest(work/name) for name in editable},
                              smoke_sha256=digest(work/'test_smoke.py'),
-                             protected_files=protected_files(work,source_file),
+                             protected_files=protected_files(work,editable),
                              skill_sha256=benchmark_profiles.tree_digest(target)))
-    manifest=dict(case=case_name,source_file=source_file,schema='orqen.paired.v1',model='gpt-6.1-sol',effort='low',order=['old','new'] if case_name=='readme' else ['new','old'],
+    manifest=dict(case=case_name,auto_activation=bool(spec.get('auto_activation')),source_file=source_file,editable_files=editable,project_files=project_files,schema='orqen.paired.v1',model='gpt-6.1-sol',effort='low',order=spec.get('order',['old','new'] if case_name in ('readme','write-tests') else ['new','old']),
                   variants=variants,prompt_sha256=digest(out/'prompt.txt'),oracle_sha256=digest(out/'oracle.py'),
                   live_runs=0,subagents=False,retry=0,max_turns=2,advisory_threshold=token_target)
     manifest['runner_hashes']=current_runner_hashes()
@@ -113,7 +131,7 @@ def grade(out):
     rows=[]
     for frozen in manifest['variants']:
         label=frozen['variant'];work=out/label/'work'
-        try:check=oracle(work,out/'oracle.py',source_file)
+        try:check=oracle(work,out/'oracle.py',manifest.get('project_files',source_file))
         except (OSError,subprocess.SubprocessError):check=dict(passed=False,exit_code=None)
         file=out/label/'result.json'
         try:result=json.loads(file.read_text()) if file.exists() else {}
@@ -125,7 +143,7 @@ def grade(out):
                   and usage['cachedInputTokens']<=usage['inputTokens'])
         complete=observed and result.get('status') in ('completed','failed','interrupted')
         tokens=usage['inputTokens']-usage['cachedInputTokens']+usage['outputTokens'] if observed else None
-        unchanged=(protected_files(work,source_file)==frozen['protected_files'] and digest(work/'test_smoke.py')==frozen['smoke_sha256'] and
+        unchanged=(protected_files(work,manifest.get('editable_files',source_file))==frozen['protected_files'] and digest(work/'test_smoke.py')==frozen['smoke_sha256'] and
                    benchmark_profiles.tree_digest(work/'.agents/skills/orqen')==frozen['skill_sha256'])
         valid=(check['passed'] and unchanged and result.get('status')=='completed' and
                not any(result.get(k) for k in ('failure','timeout','reroute','host_retry_announced')))
@@ -231,7 +249,7 @@ def _preflight(out, manifest, host_full_access=False):
 
 def current_runner_hashes():
     return {name:digest(Path(__file__).with_name(name)) for name in
-            ('paired_benchmark.py','paired_backend.py','paired_fixture.py','paired_usage.py','daily_cases.py')}
+            ('paired_benchmark.py','paired_backend.py','paired_fixture.py','paired_usage.py','daily_cases.py','project_cases.py')}
 
 
 def environment_fingerprint():
@@ -276,7 +294,8 @@ def live(out,manifest,approved_sessions,token_target,host_full_access=False,budg
     source_file=manifest.get('source_file','cache.py')
     for row in manifest['variants']:
         work=out/row['variant']/'work'
-        if digest(work/source_file)!=row['source_sha256'] or protected_files(work,source_file)!=row['protected_files']:
+        hashes=row.get('editable_sha256',{source_file:row['source_sha256']})
+        if any(digest(work/name)!=value for name,value in hashes.items()) or protected_files(work,manifest.get('editable_files',source_file))!=row['protected_files']:
             raise ValueError('Frozen workspace changed; no model started.')
     if digest(out/'prompt.txt')!=manifest['prompt_sha256'] or digest(out/'oracle.py')!=manifest['oracle_sha256']:
         raise ValueError('Frozen prompt or oracle changed.')
@@ -324,7 +343,7 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--old',default='7d475c0');parser.add_argument('--new',default='68f0a09')
-    parser.add_argument('--case',choices=('lru','readme','javascript'),default='lru')
+    parser.add_argument('--case',choices=('lru','readme','javascript','invoice','write-tests','auto'),default='lru')
     parser.add_argument('--budget-ledger',type=Path)
     parser.add_argument('--grade',action='store_true')
     parser.add_argument('--live',action='store_true')

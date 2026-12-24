@@ -3,6 +3,14 @@ from . import paired_fixture
 
 
 def get(name):
+    if name=='auto':
+        spec=get('lru')
+        spec['auto_activation']=True
+        spec['prompt']='Fix the LRU cache get operation so a successful read refreshes recency and eviction removes the least recently used entry. Preserve missing-key behavior and capacity semantics. Run python -m unittest test_smoke. Change only cache.py. No subagents, retries or extra model sessions.'
+        return spec
+    if name in ('invoice','write-tests'):
+        from . import project_cases
+        return project_cases.get(name)
     if name=='lru':
         return dict(source_file='cache.py',source=paired_fixture.SOURCE,smoke=paired_fixture.SMOKE,
                     oracle=paired_fixture.ORACLE,prompt=paired_fixture.PROMPT,
