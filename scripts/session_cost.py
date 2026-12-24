@@ -53,12 +53,70 @@ def summarize(lines, budget=20000):
                 scope='Whole root session through its last available cumulative usage snapshot. Not a billing estimate.')
 
 
-def inspect(thread, budget=20000):
+def session_files(thread):
     if not isinstance(thread, str) or not re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', thread):
         raise ValueError('Provide a valid thread UUID.')
     root = Path(os.environ.get('CODEX_HOME', Path.home() / '.codex')) / 'sessions'
     files = list(root.rglob('*' + thread + '*.jsonl'))
-    if len(files) != 1:
-        raise ValueError('Expected exactly one session log; use stats for other event formats.')
-    with files[0].open(encoding='utf-8') as lines:
-        return summarize(lines, budget)
+    if not files:
+        raise ValueError('No plain JSONL session log was found.')
+    if len(files)>1:
+        for path in files:
+            with path.open('rb') as file:
+                row=json.loads(file.readline())
+            if row.get('type')!='session_meta' or row.get('payload',{}).get('id')!=thread:
+                raise ValueError('Ambiguous session files; identity could not be verified.')
+    return sorted(files,key=lambda p:p.name)
+
+
+class LogStream:
+    """Seek over chronological, append-only JSONL segments without copying logs."""
+    def __init__(self, paths):
+        self.files=[]
+        try:
+            for path in paths:
+                self.files.append(path.open('rb'))
+        except OSError:
+            self.close()
+            raise
+        self.sizes=[os.fstat(f.fileno()).st_size for f in self.files]
+        self.index=0
+        self.position=0
+
+    def close(self):
+        for file in self.files:
+            file.close()
+
+    def seek(self, offset):
+        self.position=offset
+        self.index=0
+        while self.index<len(self.files)-1 and offset>=self.sizes[self.index]:
+            offset-=self.sizes[self.index]
+            self.index+=1
+        self.files[self.index].seek(offset)
+
+    def tell(self):
+        return self.position
+
+    def readline(self):
+        while True:
+            line=self.files[self.index].readline()
+            if line or self.index==len(self.files)-1:
+                self.position+=len(line)
+                return line
+            self.index+=1
+            self.files[self.index].seek(0)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self,*args):
+        self.close()
+
+
+def inspect(thread, budget=20000):
+    def lines():
+        for path in session_files(thread):
+            with path.open(encoding='utf-8') as file:
+                yield from file
+    return summarize(lines(), budget)

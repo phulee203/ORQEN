@@ -38,7 +38,10 @@ class Auto(unittest.TestCase):
     def test_wrong_edit_needs_review(self):
         self.check_edit('wrong', ['work', 'review'])
 
-    def check_edit(self, replacement, expected):
+    def test_vietnamese_literal_avoids_model_reviewer(self):
+        self.check_edit('new', ['work'], goal='Sửa lỗi chính tả "old" bằng "new" trong README.md')
+
+    def check_edit(self, replacement, expected, goal='Replace "old" with "new" in README.md'):
         path = self.root / 'README.md'
         path.write_bytes(b'old')
         helpers.git(self.root, 'add', 'README.md')
@@ -51,7 +54,7 @@ class Auto(unittest.TestCase):
             (job.workspace / 'README.md').write_bytes(replacement.encode())
             return dict(status='done', report='Changed README', files=['README.md'])
         ctrl = self.controller(runner)
-        ctrl.action(dict(action='auto', goal='Replace "old" with "new" in README.md', write=True))
+        ctrl.action(dict(action='auto', goal=goal, write=True))
         state = helpers.wait(ctrl)
         self.assertEqual(seen, expected)
         self.assertEqual(state['phase']=='ready', replacement=='new')

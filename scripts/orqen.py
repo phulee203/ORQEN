@@ -21,8 +21,17 @@ def main():
     parser=argparse.ArgumentParser(prog="orqen")
     parser.add_argument("--version",action="version",version="ORQEN "+(ROOT/"VERSION").read_text().strip())
     sub=parser.add_subparsers(dest="command",required=True)
+    item=sub.add_parser("literal-check",help="Verify a single README substitution using Git.")
+    item.add_argument("--workspace",type=Path,default=Path.cwd())
+    for option in ("before","after","old","new","file"):
+        item.add_argument("--"+option,required=True)
     item=sub.add_parser("cost",help="Inspect local Desktop session usage without model calls.")
     item.add_argument("--thread",default=os.environ.get("CODEX_THREAD_ID"))
+    item.add_argument("--budget",type=int,default=20000)
+    item=sub.add_parser("task-cost",help="Mark explicit task usage boundaries locally.")
+    item.add_argument("action",choices=("begin","end","report"))
+    item.add_argument("--thread",default=os.environ.get("CODEX_THREAD_ID"))
+    item.add_argument("--task-id")
     item.add_argument("--budget",type=int,default=20000)
     for name in ("install","update","uninstall","doctor"):
         item=sub.add_parser(name)
@@ -55,7 +64,21 @@ def main():
     item.add_argument("check",nargs=argparse.REMAINDER)
     args=parser.parse_args()
     try:
-        if args.command=="cost":
+        if args.command=="literal-check":
+            if __package__:
+                from . import literal_check
+            else:
+                import literal_check
+            result=literal_check.check(args.workspace,args.before,args.after,args.old,args.new,args.file)
+            print(json.dumps(result,ensure_ascii=True))
+            return 0 if result['status']=='passed' else 1
+        elif args.command=="task-cost":
+            if __package__:
+                from . import task_cost
+            else:
+                import task_cost
+            result=task_cost.mark(args.thread,args.action,args.task_id,args.budget)
+        elif args.command=="cost":
             if __package__:
                 from . import session_cost
             else:

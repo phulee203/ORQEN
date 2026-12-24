@@ -22,7 +22,7 @@ def _initial_plan(goal, payload):
         raise ValueError('Quyền ghi không hợp lệ.')
     text = router.normalize(goal)
     risk = re.search(r'auth|token|login|password|permission|security|migration|payment|billing|deploy|database|secret|review|audit|phan quyen|dang nhap|mat khau|bao mat|thanh toan|kiem toan|ra soat|duyet doc lap', text)
-    simple = re.fullmatch(r'(?:fix typo|sua loi chinh ta|replace|thay) ["“]([^"”]+)["”] (?:with|bang) ["“]([^"”]+)["”] (?:in|trong) (readme(?:[.]vi)?[.]md)', goal.strip(), re.I)
+    simple = re.fullmatch(r'(?:fix typo|sua loi chinh ta|sửa lỗi chính tả|replace|thay) ["“]([^"”]+)["”] (?:with|bang|bằng) ["“]([^"”]+)["”] (?:in|trong) (readme(?:[.]vi)?[.]md)', goal.strip(), re.I)
     # Only a literal, independently verifiable README edit may skip code review.
     literal = list(simple.groups()) if simple and write and not risk else None
     brief = goal
@@ -155,6 +155,8 @@ def native(goal, payload):
     return dict(version=VERSION, workers=opts["parallel"],
                 execution="current-chat", write=opts["write"],
                 plan=plan, risk=route["risk"],
-                review="candidate-evidence-required" if opts["autoReview"] else "targeted-checks",
+                review="local-literal-check-then-escalate" if route.get("literal") else
+                       "candidate-evidence-required" if opts["autoReview"] else "targeted-checks",
+                **({"literal_check":route["literal"]} if route.get("literal") else {}),
                 planner_limit=planning_limit(opts, route, turns),
                 model="inherit", budget=budget, reason=route["reason"])

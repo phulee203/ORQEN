@@ -120,3 +120,14 @@ The dashboard session history lets you delete completed conversation and report 
 Screenshot from the local UI test. Sample task data is simulated and retains its original language.
 
 Run ORQEN.cmd preview to view the bilingual private-preview page at your machine. It opens a local HTML file and starts no server.
+
+
+## Task usage
+
+```powershell
+.\ORQEN.cmd task-cost report --thread UUID
+.\ORQEN.cmd task-cost begin --thread UUID
+.\ORQEN.cmd task-cost end --thread UUID --task-id TASK_ID
+```
+
+Report uses host task boundaries, while begin/end define a manual scope. TASK_ID is returned by begin. Values cover recorded snapshots, with independent child usage unverified. See references/task-cost.md.

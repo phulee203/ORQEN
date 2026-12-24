@@ -27,3 +27,6 @@ Review remains conservative for writes and risky work. candidate-evidence-requir
 Both adapters call scripts/engine.py. The engine contains the shared routing policy and reuses the existing local planner, preserving their conservative splitting rules. It starts no model, agent or server and does not override host instructions.
 
 V4.3 returns up to two ranked skill recommendations per task. Source packets explicitly mark incomplete evidence and suggest callers, imports and tests to inspect. Shared explicit file scopes use one writer. Recommendations remain advisory when actual project evidence requires a different scope.
+
+
+For local-literal-check-then-escalate, use the returned literal_check tuple (old text, new text, README path). Run scripts/orqen.py literal-check --workspace PROJECT --before BASE_SHA --after CANDIDATE_SHA --old OLD --new NEW --file README.md against the actual immutable commits. The checker requires exactly one occurrence and only the requested text change in that file. A non-passed result needs additional review. Recheck after any edit, and preserve Git application approval. The panel already implements this local check before requesting an AI review.

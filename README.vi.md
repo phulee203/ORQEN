@@ -98,3 +98,14 @@ ORQEN vẫn là bản phát triển và tên nội bộ. Chưa có số liệu x
 Repo được công bố để xem và sử dụng theo quyền chủ sở hữu cho phép. Chưa chọn giấy phép nguồn mở chung; tài liệu này không cấp thêm quyền phân phối lại hoặc giấy phép thương mại. TypeScript giữ license và thông báo riêng.
 
 [Hướng dẫn đầy đủ](README.md)
+
+
+## Token theo nhiệm vụ
+
+```powershell
+.\ORQEN.cmd task-cost report --thread UUID
+.\ORQEN.cmd task-cost begin --thread UUID
+.\ORQEN.cmd task-cost end --thread UUID --task-id TASK_ID
+```
+
+Report tự lấy mốc nhiệm vụ do host cung cấp, không tính cả lịch sử chat. Begin/end dùng để đánh dấu phạm vi thủ công, TASK_ID do begin trả về. Số liệu chỉ gồm snapshot đã ghi, chưa xác minh agent con. Chi tiết ở references/task-cost.md.
