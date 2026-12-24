@@ -62,13 +62,14 @@ def run_one(label, manifest):
                 if 'error' in msg: raise RuntimeError(str(msg['error'])[:700])
                 if key==1:
                     send(None,'initialized',{})
-                    send(2,'thread/start',{'cwd':str(work),'runtimeWorkspaceRoots':[str(work)],'approvalPolicy':'never','sandbox':'workspace-write','ephemeral':True,'model':'gpt-6.1-sol','allowProviderModelFallback':False,'config':manifest['settings'],'developerInstructions':'Run this local single-executor bug-fix experiment. Use only this workspace. Never launch subagents or other model sessions. Do not access parent or sibling files. Do not retry failed model requests.'})
+                    send(2,'thread/start',{'cwd':str(work),'runtimeWorkspaceRoots':[str(work)],'approvalPolicy':'never','sandbox':manifest['settings'].get('sandbox_mode','workspace-write'),'ephemeral':True,'model':'gpt-6.1-sol','allowProviderModelFallback':False,'config':manifest['settings'],'developerInstructions':'Run this local single-executor bug-fix experiment. Use only this workspace. Never launch subagents or other model sessions. Do not access parent or sibling files. Do not retry failed model requests.'})
                 elif key==2:
                     r=msg['result']; result['effective']={k:r.get(k) for k in ('model','reasoningEffort','approvalPolicy','sandbox')}
                     if r.get('model')!='gpt-6.1-sol' or r.get('reasoningEffort')!='low' or r.get('approvalPolicy')!='never': raise RuntimeError('effective config mismatch')
                     sandbox=r.get('sandbox')
                     sandbox_type=sandbox.get('type') if isinstance(sandbox,dict) else sandbox
-                    if sandbox_type not in ('workspaceWrite','workspace-write'): raise RuntimeError('effective workspace sandbox mismatch')
+                    expected=('dangerFullAccess','danger-full-access') if manifest.get('permission_mode')=='host-full-access' else ('workspaceWrite','workspace-write')
+                    if sandbox_type not in expected: raise RuntimeError('effective sandbox mismatch')
                     tid=r['thread']['id']; result['turn_starts']=1
                     send(3,'turn/start',{'threadId':tid,'input':[{'type':'text','text':PROMPT}]})
                 elif key==3: turnid=msg['result']['turn']['id']

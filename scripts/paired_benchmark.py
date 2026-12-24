@@ -15,6 +15,7 @@ if not __package__:
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from scripts import paired_fixture as case, paired_backend as backend
 from scripts import benchmark_profiles, codex_client, runtime_probe, install
+from scripts import paired_usage
 
 REPO=Path(__file__).resolve().parents[1]
 
@@ -52,6 +53,7 @@ def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000):
         raise ValueError('Advisory token target must be positive.')
     out=Path(out).resolve()
     out.mkdir(parents=True,exist_ok=False)
+    paired_usage.snapshot(out,'preparation-start')
     (out/'oracle.py').write_text(case.ORACLE,encoding='utf8')
     (out/'prompt.txt').write_text(case.PROMPT.replace('10000',str(token_target)),encoding='utf8')
     variants=[]
@@ -93,9 +95,9 @@ def prepare(out,old='7d475c0',new='68f0a09',repo=REPO,token_target=10000):
     manifest=dict(schema='orqen.paired.v1',model='gpt-6.1-sol',effort='low',order=['new','old'],
                   variants=variants,prompt_sha256=digest(out/'prompt.txt'),oracle_sha256=digest(out/'oracle.py'),
                   live_runs=0,subagents=False,retry=0,max_turns=2,advisory_threshold=token_target)
-    manifest['runner_hashes']={name:digest(Path(__file__).with_name(name))
-        for name in ('paired_benchmark.py','paired_backend.py','paired_fixture.py')}
+    manifest['runner_hashes']=current_runner_hashes()
     (out/'frozen-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
+    paired_usage.snapshot(out,'preparation-end')
     return manifest
 
 
@@ -109,9 +111,12 @@ def grade(out):
     rows=[]
     for frozen in manifest['variants']:
         label=frozen['variant'];work=out/label/'work'
-        check=oracle(work,out/'oracle.py')
+        try:check=oracle(work,out/'oracle.py')
+        except (OSError,subprocess.SubprocessError):check=dict(passed=False,exit_code=None)
         file=out/label/'result.json'
-        result=json.loads(file.read_text()) if file.exists() else {}
+        try:result=json.loads(file.read_text()) if file.exists() else {}
+        except (OSError,ValueError):result={}
+        if not isinstance(result,dict):result={}
         usage=result.get('usage')
         observed=(isinstance(usage,dict) and all(type(usage.get(k)) is int and usage[k]>=0
                   for k in ('inputTokens','cachedInputTokens','outputTokens'))
@@ -130,6 +135,10 @@ def grade(out):
                  orchestration_tokens=None,scope='One synthetic case; orchestration usage is separate and unverified.')
     summary['recorded_pair_total']=(sum(r['fresh_plus_output'] for r in rows)
         if all(r['fresh_plus_output'] is not None for r in rows) else None)
+    summary['orchestration']=paired_usage.summary(out)
+    summary['orchestration_tokens']=summary['orchestration']['observed_tokens']
+    summary['combined_observed_tokens']=(summary['recorded_pair_total']+summary['orchestration_tokens']
+        if summary['recorded_pair_total'] is not None and summary['orchestration_tokens'] is not None else None)
     old,new=rows
     summary['saving_percent']=(round((1-new['fresh_plus_output']/old['fresh_plus_output'])*100,2)
         if all(r['accepted'] and r['usage_complete'] for r in rows) and old['fresh_plus_output']>0 else None)
@@ -137,16 +146,25 @@ def grade(out):
     (out/'REPORT.md').write_text('# Paired LRU probe\n\n'+
         '| Variant | Accepted | Fresh + output | Cached | Seconds |\n|---|---|---|---|---|\n'+
         '\n'.join('| '+ ' | '.join(str(r[k]) for k in ('variant','accepted','fresh_plus_output','cached_input','elapsed_seconds'))+' |' for r in rows)+
-        '\n\nSavings on this case: '+str(summary['saving_percent'])+'%. Orchestration usage is unknown. One pair cannot establish general savings.\n',encoding='utf8')
+        '\n\nSavings on this case: '+str(summary['saving_percent'])+'%. One pair cannot establish general savings.\n\n'+
+        'Controller observed tokens: '+str(summary['orchestration_tokens'])+'; complete: '+str(summary['orchestration']['usage_complete'])+
+        '. Combined observed subtotal: '+str(summary['combined_observed_tokens'])+'.\n',encoding='utf8')
     return summary
 
 
-def live(out,manifest,approved_sessions,token_target):
-    if approved_sessions!=2 or token_target is None or token_target<=0:
-        raise ValueError('Live mode requires an explicitly approved two-session budget and advisory token target.')
+def preflight(out,manifest,host_full_access=False):
+    try:
+        return _preflight(out,manifest,host_full_access)
+    except (OSError,ValueError,subprocess.SubprocessError) as error:
+        from scripts.context import redact
+        (Path(out)/'readiness.json').write_text(json.dumps(dict(status='failed',error=redact(str(error)),model_calls_started=0)),encoding='utf8')
+        raise
+
+
+def _preflight(out, manifest, host_full_access=False):
     out=Path(out).resolve()
-    if (out/'live-started.json').exists():
-        raise ValueError('This experiment has already started. No implicit retry.')
+    paired_usage.snapshot(out,'preflight-start')
+    (out/'readiness.json').write_text(json.dumps(dict(status='checking',model_calls_started=0)))
     backend.ROOT=out
     backend.PROMPT=(out/'prompt.txt').read_text(encoding='utf8')
     home=Path(os.environ.get('CODEX_HOME',Path.home()/'.codex'))
@@ -158,32 +176,143 @@ def live(out,manifest,approved_sessions,token_target):
     settings.update({'features.multi_agent':False,'features.multi_agent_v2':False,'features.apps':False,
                      'features.plugins':False,'features.browser_use':False,'skills.config':disabled,
                      'sandbox_workspace_write.network_access':False})
+    if host_full_access:
+        # Inherit only an already-authorized parent policy, never expand it.
+        from scripts.session_cost import session_files
+        thread=os.environ.get('CODEX_THREAD_ID')
+        context=None
+        for path in session_files(thread):
+            with path.open(encoding='utf8') as file:
+                for line in file:
+                    row=json.loads(line)
+                    if row.get('type')=='turn_context':context=row.get('payload',{})
+        if not context or context.get('sandbox_policy',{}).get('type')!='danger-full-access':
+            raise ValueError('Parent full-access policy was not verified.')
+        settings.update(sandbox_mode='danger-full-access',default_permissions=':full-access')
+        settings.pop('default_permissions')  # Legacy CLI has no :full-access built-in profile.
+        manifest['permission_mode']='host-full-access'
     # Read configuration only to disable registered MCP servers, never copy credentials.
     try:
         import tomllib
     except ImportError:
         raise ValueError('Live profile auditing requires Python 3.11+. Offline mode supports Python 3.9+.')
     cfg=tomllib.loads((home/'config.toml').read_text(encoding='utf8')) if (home/'config.toml').exists() else {}
-    for name in cfg.get('mcp_servers',{}):settings['mcp_servers.'+json.dumps(name)+'.enabled']=False
+    for name in cfg.get('mcp_servers',{}):
+        if not name.replace('_','').replace('-','').isalnum():
+            raise ValueError('Unsupported MCP override name; no model request started.')
+        settings['mcp_servers.'+name+'.enabled']=False
     for label in manifest['order']:
         work=out/label/'work'
-        probe=runtime_probe.sandbox(workspace=work)
-        if probe.get('workspace_write_verified') is not True:
-            raise ValueError('Workspace sandbox preflight failed; no model request started.')
+        if not host_full_access:
+            probe=runtime_probe.sandbox(workspace=work)
+            if probe.get('workspace_write_verified') is not True:
+                raise ValueError('Workspace sandbox preflight failed; no model request started.')
         audit=subprocess.run([codex_client.executable(),'debug','prompt-input',*backend.flags(settings),backend.PROMPT],
                              cwd=work,capture_output=True,encoding='utf8',timeout=30)
-        if audit.returncode:raise ValueError('Prompt audit failed.')
+        if audit.returncode:
+            from scripts.context import redact
+            raise ValueError('Prompt audit failed: '+redact(audit.stderr[-500:]))
         catalog=benchmark_profiles.catalog_paths(json.loads(audit.stdout))
         if benchmark_profiles.normalized(str(work/'.agents/skills/orqen/SKILL.md')) not in catalog or any(
             benchmark_profiles.normalized(x['path']) in catalog for x in disabled):
             raise ValueError('Skill isolation audit failed.')
+    receipt=dict(schema='orqen.ready.v1',status='ready',manifest_sha256=digest(out/'frozen-manifest.json'),
+                 settings=settings,permission_mode=manifest.get('permission_mode','workspace'),
+                 cli=codex_client.executable(),cli_version=subprocess.check_output(
+                     [codex_client.executable(),'--version'],encoding='utf8',timeout=15).strip(),
+                 runner_hashes=current_runner_hashes())
+    receipt['environment_fingerprint']=environment_fingerprint()
+    (out/'readiness.json').write_text(json.dumps(receipt,indent=2),encoding='utf8')
+    paired_usage.snapshot(out,'preflight-ready')
+    return dict(status='ready',model_calls_started=0,permission_mode=receipt['permission_mode'])
+
+
+def current_runner_hashes():
+    return {name:digest(Path(__file__).with_name(name)) for name in
+            ('paired_benchmark.py','paired_backend.py','paired_fixture.py','paired_usage.py')}
+
+
+def environment_fingerprint():
+    home=Path(os.environ.get('CODEX_HOME',Path.home()/'.codex'))
+    config=home/'config.toml'
+    registrations=sorted(str(p.resolve()) for base in (Path.home()/'.agents/skills',home/'skills')
+                         if base.exists() for p in base.glob('*/SKILL.md'))
+    instructions={name:digest(home/name) if (home/name).exists() else None
+                  for name in ('AGENTS.md','AGENTS.override.md')}
+    return hashlib.sha256(json.dumps([str(home.resolve()),digest(config) if config.exists() else None,
+                                    registrations,instructions],sort_keys=True).encode()).hexdigest()
+
+
+def live(out,manifest,approved_sessions,token_target,host_full_access=False):
+    if approved_sessions!=2 or token_target is None or token_target<=0:
+        raise ValueError('Live mode requires an explicitly approved two-session budget and advisory token target.')
+    out=Path(out).resolve()
+    if (out/'live-started.json').exists():
+        raise ValueError('This experiment has already started. No implicit retry.')
+    receipt=json.loads((out/'readiness.json').read_text(encoding='utf8'))
+    if receipt.get('status')!='ready' or receipt.get('manifest_sha256')!=digest(out/'frozen-manifest.json'):
+        raise ValueError('A matching successful offline preflight is required.')
+    if receipt['runner_hashes']!=current_runner_hashes() or receipt['cli']!=codex_client.executable():
+        raise ValueError('Runner or CLI changed; repeat offline preflight.')
+    version=subprocess.check_output([codex_client.executable(),'--version'],encoding='utf8',timeout=15).strip()
+    if version!=receipt['cli_version'] or environment_fingerprint()!=receipt['environment_fingerprint']:
+        raise ValueError('Host configuration changed; repeat offline preflight.')
+    if receipt['permission_mode']!=('host-full-access' if host_full_access else 'workspace'):
+        raise ValueError('Permission choice differs from preflight.')
+    if host_full_access:
+        from scripts.session_cost import session_files
+        context=None
+        for path in session_files(os.environ.get('CODEX_THREAD_ID')):
+            with path.open(encoding='utf8') as file:
+                for line in file:
+                    row=json.loads(line)
+                    if row.get('type')=='turn_context':context=row.get('payload',{})
+        if not context or context.get('sandbox_policy',{}).get('type')!='danger-full-access':
+            raise ValueError('Parent permission policy changed since preflight.')
+    if token_target!=manifest['advisory_threshold']:
+        raise ValueError('Token target differs from the frozen plan.')
+    for row in manifest['variants']:
+        work=out/row['variant']/'work'
+        if digest(work/'cache.py')!=row['source_sha256'] or protected_files(work)!=row['protected_files']:
+            raise ValueError('Frozen workspace changed; no model started.')
+    if digest(out/'prompt.txt')!=manifest['prompt_sha256'] or digest(out/'oracle.py')!=manifest['oracle_sha256']:
+        raise ValueError('Frozen prompt or oracle changed.')
+    backend.ROOT=out
+    backend.PROMPT=(out/'prompt.txt').read_text(encoding='utf8')
+    manifest['permission_mode']=receipt['permission_mode']
+    settings=receipt['settings']
     manifest['settings']=settings
     manifest['advisory_threshold']=token_target
+    (out/'execution-config.json').write_text(json.dumps(manifest,indent=2),encoding='utf8')
     with (out/'live-started.json').open('x',encoding='utf8') as file:
         json.dump(dict(approved_sessions=2,advisory_token_target=token_target),file)
-    for label in manifest['order']:
-        backend.run_one(label,manifest)
+    paired_usage.snapshot(out,'execution-start')
+    try:
+        for label in manifest['order']:
+            try:result=backend.run_one(label,manifest)
+            except Exception as error:
+                from scripts.context import redact
+                result=dict(failure=redact(str(error)),usage=None,status='not_completed')
+                (out/label/'result.json').write_text(json.dumps(result),encoding='utf8')
+            if any(result.get(key) for key in ('failure','timeout','host_retry_announced')):
+                break
+            usage=result.get('usage')
+            if (result.get('status')!='completed' or result.get('reroute') or not isinstance(usage,dict)
+                or any(type(usage.get(k)) is not int or usage[k]<0 for k in ('inputTokens','cachedInputTokens','outputTokens'))
+                or usage['cachedInputTokens']>usage['inputTokens']):
+                break
+    finally:
+        paired_usage.snapshot(out,'execution-end')
     return grade(out)
+
+
+def compact_summary(result,out):
+    if 'results' not in result:return result
+    keys=('results','recorded_pair_total','orchestration_tokens','combined_observed_tokens','saving_percent')
+    compact={key:result.get(key) for key in keys}
+    compact['orchestration_complete']=result.get('orchestration',{}).get('usage_complete',False)
+    compact['report']=str(Path(out)/'REPORT.md')
+    return compact
 
 
 def main(argv=None):
@@ -192,19 +321,27 @@ def main(argv=None):
     parser.add_argument('--old',default='7d475c0');parser.add_argument('--new',default='68f0a09')
     parser.add_argument('--grade',action='store_true')
     parser.add_argument('--live',action='store_true')
+    parser.add_argument('--preflight',action='store_true',help='Audit configuration offline and persist readiness.')
+    parser.add_argument('--host-full-access',action='store_true',help='Inherit verified full-access parent permissions for both variants.')
     parser.add_argument('--approved-sessions',type=int);parser.add_argument('--token-target',type=int)
     args=parser.parse_args(argv)
     try:
-        if args.grade and args.live:raise ValueError('Choose grade or live.')
+        if sum((args.grade,args.live,args.preflight))>1:raise ValueError('Choose one stage.')
         if args.live and (args.approved_sessions!=2 or not args.token_target or args.token_target<=0):
             raise ValueError('Live execution requires a separately approved budget.')
         if args.grade:result=grade(args.out)
         else:
-            manifest=prepare(args.out,args.old,args.new,token_target=args.token_target or 10000)
-            result=live(args.out,manifest,args.approved_sessions,args.token_target) if args.live else dict(
+            manifest=json.loads((args.out/'frozen-manifest.json').read_text()) if args.out.exists() else prepare(args.out,args.old,args.new,token_target=args.token_target or 10000)
+            if args.preflight:
+                try:result=preflight(args.out,manifest,args.host_full_access)
+                except (ValueError,OSError,subprocess.SubprocessError) as error:
+                    (args.out/'readiness.json').write_text(json.dumps(dict(status='failed',error=str(error),model_calls_started=0)),encoding='utf8')
+                    raise
+                print(json.dumps(result));return 0
+            result=live(args.out,manifest,args.approved_sessions,args.token_target,args.host_full_access) if args.live else dict(
                 offline='passed',model_calls_started=0,variants=[v['commit'][:8] for v in manifest['variants']],
                 oracle='bug rejected; reference fix accepted',report=str(args.out/'frozen-manifest.json'))
-        print(json.dumps(result,ensure_ascii=True))
+        print(json.dumps(compact_summary(result,args.out),ensure_ascii=True))
         return 0
     except (OSError,ValueError,subprocess.SubprocessError) as error:
         parser.exit(1,str(error)+'\n')
