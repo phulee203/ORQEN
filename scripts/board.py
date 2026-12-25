@@ -47,7 +47,7 @@ def directory(run_id):
     if not re.fullmatch('[0-9a-f]{12}', run_id):
         raise ValueError('Invalid Swarm ID')
     path = ROOT / run_id
-    if not path.is_dir() or path.resolve().parent != ROOT:
+    if not path.is_dir() or path.resolve().parent != ROOT.resolve():
         raise ValueError('Unknown Swarm ID')
     ensure_available(path)
     return path

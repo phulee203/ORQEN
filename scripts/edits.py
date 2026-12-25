@@ -40,7 +40,7 @@ def relative(workspace, name):
                     return None
             except FileNotFoundError:
                 break
-        if node.resolve().is_relative_to(workspace):
+        if node.resolve().is_relative_to(workspace.resolve()):
             return path
     except (OSError, ValueError, RuntimeError):
         pass
