@@ -76,7 +76,7 @@ class Isolation(unittest.TestCase):
         self.assertTrue(one.exists())
         retry = iso.worker(state, 'T1', 2)
         self.assertNotEqual(retry['path'], a['path'])
-        self.assertEqual(Path(retry['path']).parent.parent, iso.WORKTREES)
+        self.assertEqual(Path(retry['path']).parent.parent.resolve(), iso.WORKTREES.resolve())
         self.assertTrue(iso.cleanup(state, retry))
         self.assertFalse(Path(retry['path']).exists())
         self.assertFalse(iso.cleanup(state, dict(a, path=str(self.root))))

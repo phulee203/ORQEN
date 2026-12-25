@@ -148,7 +148,7 @@ def score(path, case, tip=None):
                 return 0, 5
         else:
             f = path / name
-            if not f.is_file() or f.is_symlink() or f.resolve().parent != path or f.stat().st_size > 32768:
+            if not f.is_file() or f.is_symlink() or f.resolve().parent != path.resolve() or f.stat().st_size > 32768:
                 return 0, 5
             try:
                 source = f.read_text(encoding='utf-8')

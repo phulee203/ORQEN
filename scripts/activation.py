@@ -61,7 +61,7 @@ def audit(workspace, home=None, codex=None, probe=False, thread=None):
         # Only a matching host tool-call/output pair containing the skill body is
         # evidence of a read. User text, catalog entries and commands alone are not.
         calls = set()
-        expected = str(target.resolve()).replace('\\', '/').lower()
+        expected = {str(path).replace('\\', '/').lower() for path in (target.absolute(),target.resolve())}
         for path in session_cost.session_files(thread):
             with path.open(encoding='utf8') as file:
                 for line in file:
@@ -75,7 +75,7 @@ def audit(workspace, home=None, codex=None, probe=False, thread=None):
                     kind = payload.get('type')
                     if kind in ('function_call','custom_tool_call'):
                         args = str(payload.get('arguments', payload.get('input',''))).replace('\\\\', '/').replace('\\', '/').lower()
-                        if expected in args:
+                        if any(path in args for path in expected):
                             calls.add(payload.get('call_id'))
                     if kind in ('function_call_output','custom_tool_call_output') and payload.get('call_id') in calls:
                         output = str(payload.get('output', ''))

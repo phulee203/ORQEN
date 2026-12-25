@@ -287,13 +287,13 @@ class Session:
             return self._history
         history = []
         for path in board.ROOT.glob('????????????'):
-            if not re.fullmatch(r'[a-f0-9]{12}', path.name) or path.resolve().parent != board.ROOT:
+            if not re.fullmatch(r'[a-f0-9]{12}', path.name) or path.resolve().parent != board.ROOT.resolve():
                 continue
             try:
                 if (path / '.delete-pending').exists():
                     continue
                 data = board.read(path)
-                if Path(data['console']['workspace']) == self.workspace:
+                if Path(data['console']['workspace']).resolve() == self.workspace.resolve():
                     history.append(dict(id=data['id'], title=data['title'], status=data['status'],
                                         time=data['posts'][-1]['time']))
             except (KeyError, OSError, ValueError, IndexError, TypeError):
@@ -352,7 +352,7 @@ class Session:
                 raise ValueError('Hồ sơ phiên đang được xóa.')
             data = board.read(path)
             cfg = data.get('console')
-            if not cfg or Path(cfg['workspace']) != self.workspace:
+            if not cfg or Path(cfg['workspace']).resolve() != self.workspace.resolve():
                 raise ValueError('Phiên này không thuộc dự án đang chọn.')
             roster(cfg['parallel'])
             self._clear()
@@ -933,7 +933,7 @@ class Session:
             if not isinstance(payload, dict) or not isinstance(payload.get('action'), str) or self.shutdown:
                 raise ValueError('Yêu cầu không hợp lệ hoặc Swarm đã tắt.')
             action = payload['action']
-            if payload.get('expectedWorkspace', str(self.workspace)) != str(self.workspace):
+            if Path(payload.get('expectedWorkspace', str(self.workspace))).resolve() != self.workspace.resolve():
                 raise ValueError('Thư mục đã thay đổi. Kiểm tra lại dự án trước khi chạy.')
             if self.path and self.path.name != payload.get('runId'):
                 raise ValueError('Phiên đã thay đổi. Hãy tải lại trang.')
