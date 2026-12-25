@@ -1,5 +1,13 @@
 # Hardening checkpoint
 
+## Cross-platform follow-up
+
+Commit `1c2d913a64582cc3591ba17f0267203d25a2df36` passed the configured full offline CI on Windows/Python 3.14 and Linux/Python 3.12: [run 51801560664](https://github.com/phulee203/ORQEN/actions/runs/51801560664). An isolated candidate additionally passed 87 focused tests with zero skips, failures or errors in 65.411 seconds. Payload `82a64daa546a2b1063cbb82e188cbb28549d607bcb1943b496941db543aa5d6c` was promoted with rollback.
+
+CI uncovered Windows root-junction mismatches in board, history, workspace checks and benchmark grading. Comparisons now use canonical roots; a real junction regression test preserves rejection of traversal and internal links escaping the workspace. CI also requires historical benchmark commits, so checkout fetches the full history. Failure diagnostics are bounded and encoding-safe.
+
+Passing hosted tests is not proof of a signed-in Codex sandbox or automatic activation on a friend's machine. Those external observations and the interrupted trial's missing telemetry remain unresolved. No new model sessions were used for these fixes.
+
 Source `824654c`, candidate payload `917963f2e6f8b2a31f61dfad17ef9fb80973ec3542351555307cbab11b012ea9`, passed 322 isolated tests in 845.839 seconds with zero failures, errors or skips.
 
 The newly authorized eight-session ledger reserved two automatic-use observations and six practical comparison sessions. An interruption left one automatic observation without terminal telemetry. It was not retried or replaced. The other completed using 5,428 fresh-input-plus-output tokens and visibly read ORQEN and ran its verifier without an explicit skill request. This is one successful observation, not cross-machine proof.
