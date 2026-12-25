@@ -6,6 +6,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  PYTHONIOENCODING: utf-8
 jobs:
   local-checks:
     strategy:
@@ -30,7 +32,15 @@ jobs:
           node-version: '22'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Full local suite, no model or credentials
-        run: python scripts/orqen.py offline --scope full --out "${{ runner.temp }}/orqen-offline"
+        shell: python
+        run: |
+          import os, subprocess, sys
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'orqen-offline'
+          root.mkdir(exist_ok=True)
+          with (root/'runner-console.log').open('wb') as log:
+              result=subprocess.run([sys.executable,'scripts/orqen.py','offline','--scope','full','--out',str(root)],stdout=log,stderr=subprocess.STDOUT)
+          raise SystemExit(result.returncode)
       - name: Expose bounded test diagnostics
         if: failure()
         shell: python
@@ -39,12 +49,17 @@ jobs:
           from pathlib import Path
           path=Path(os.environ['RUNNER_TEMP'])/'orqen-offline/checkpoint.json'
           if path.exists():
-              state=json.loads(path.read_text())
+              state=json.loads(path.read_text(encoding='utf8'))
               for step in state.get('steps',[]):
                   if step['status'] not in ('passed','not_run'):
                       text=step.get('receipt',{}).get('output','No diagnostic output')[-7000:]
-                      text=text.replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+                      text=text.encode('ascii','backslashreplace').decode().replace('%','%25').replace('\r','%0D').replace('\n','%0A')
                       print('::error title=Offline test diagnostics::'+text)
+          console=path.parent/'runner-console.log'
+          if console.exists():
+              text=console.read_text(encoding='utf8',errors='replace')[-7000:]
+              text=text.encode('ascii','backslashreplace').decode().replace('%','%25').replace('\r','%0D').replace('\n','%0A')
+              print('::error title=Offline runner diagnostics::'+text)
       - uses: actions/upload-artifact@v4
         if: always()
         with:
